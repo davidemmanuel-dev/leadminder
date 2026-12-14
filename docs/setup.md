@@ -73,9 +73,40 @@ Do not experiment with real customer data in development.
 
 ## Supabase dashboard settings (managed by the product owner)
 
-These live in the Supabase dashboard, not in code, so record any change here:
+These live in the Supabase dashboard, not in code. Apply them to every hosted project (development now, production later), and record changes here. The local stack gets the same settings from `supabase/config.jsonc`.
 
-- Authentication → minimum password length: **8** (to be confirmed by owner)
-- Email confirmation: **enabled**
-- Custom SMTP: **not yet configured**. The built-in email sender is for testing only. Configure SMTP before real users sign up.
-- Leaked-password protection: **off** (likely requires the Pro plan; enable in production)
+### 1. URL configuration (Authentication → URL Configuration)
+
+- **Site URL:** the address the app runs on. For development this is `http://localhost:3000`; production gets its real domain. Email links are built from it.
+- **Redirect URLs:** add `http://localhost:3000/**`. Add each deployed domain later.
+
+### 2. Email templates (Authentication → Emails → Templates)
+
+The app confirms email links on the server at `/auth/confirm`, so the links must carry a token hash. Copy the body of each file into the matching template:
+
+| Template | Subject | Body from |
+|---|---|---|
+| Confirm signup | Confirm your LeadMinder account | `supabase/templates/confirmation.html` |
+| Reset password | Reset your LeadMinder password | `supabase/templates/recovery.html` |
+
+If a template still uses `{{ .ConfirmationURL }}`, confirmation links will not sign users in.
+
+### 3. Password and sign-in rules
+
+- Minimum password length: **8** (Authentication → Sign In / Providers → Email). The app checks this too, but the server setting is what actually enforces it.
+- Confirm email: **on**.
+- Leaked-password protection: **off** for now. It likely requires the Pro plan; enable it in production.
+
+### 4. Email delivery (SMTP)
+
+The built-in sender is for testing: it is heavily rate-limited and may only deliver to your own team's addresses. Before anyone else signs up, configure a custom SMTP provider (Authentication → Emails → SMTP Settings). This needs an account with an email provider, which the owner chooses.
+
+### Current status of the development project
+
+| Setting | Status |
+|---|---|
+| Email confirmation | On |
+| Site URL / redirect URLs | Not checked yet: owner to confirm |
+| Email templates (token-hash links) | **Not yet updated: required for Milestone 2** |
+| Minimum password length 8 | Not yet set |
+| Custom SMTP | Not configured |

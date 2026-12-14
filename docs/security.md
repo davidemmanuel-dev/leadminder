@@ -39,12 +39,23 @@ For every application table:
 
 | Item | Status |
 |---|---|
+| Hosted email templates use token-hash links | **Owner action needed**: see setup.md |
 | Custom SMTP for auth emails | Not configured |
 | Leaked-password protection | Off (Supabase advisor warning) |
 | Server-side minimum password length | To be set in Supabase dashboard |
 | CAPTCHA on sign-up | Planned before public launch |
 | Security headers / CSP | Planned before launch |
 | Rate limiting | Supabase Auth built-in limits only |
+
+## Authentication: how it is implemented
+
+- Sign-up, sign-in, password reset and profile changes run as **Server Actions**. Each validates input with Zod (`lib/validation/auth.ts`) on the server, whatever the browser sent.
+- Error messages come from `lib/auth/errors.ts`; raw Supabase errors are never shown.
+- Sign-up and forgot-password give the same answer whether or not an email is registered, so they cannot be used to discover accounts.
+- Email links go to `/auth/confirm`, which verifies the token hash and only redirects to same-site paths (`lib/auth/redirect.ts`).
+- Sign-out is POST-only (`/auth/signout`).
+- `proxy.ts` refreshes the session and redirects early. The signed-in layout (`app/(app)/layout.tsx`) and each action verify the user again with `getClaims()`.
+- The user's name lives in Supabase user metadata for **display only**. It is never used for permissions.
 
 ## Reporting a problem
 
