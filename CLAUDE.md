@@ -15,9 +15,10 @@ LeadMinder is a simple CRM for managing clients, leads and follow-ups. It is bui
 - `npm run lint`: ESLint (flat config with `eslint-config-next` core-web-vitals + typescript)
 - `npm run typecheck`: `next typegen && tsc --noEmit` (plain `tsc` fails without the generated `LayoutProps` types)
 - `npm test`: Vitest unit tests, run once (`npm run test:watch` to watch). Tests live in `tests/unit/`.
+- `npm run test:e2e`: Playwright browser tests in `tests/e2e/` against a production build (run `npm run build` first). The full auth journey needs the local Supabase stack (`MAILPIT_URL`) and runs in CI.
 - `npx supabase ...`: Supabase CLI, pinned as a dev dependency. Config is `supabase/config.jsonc`; migrations go in `supabase/migrations/`, pgTAP tests in `supabase/tests/`.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests and build on every pull request and on pushes to `main`. See `docs/testing.md`.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests and build, plus the Playwright tests against a temporary local Supabase, on every pull request and on pushes to `main`. See `docs/testing.md`.
 
 ## Next.js version notes
 
@@ -34,13 +35,19 @@ This Next.js version differs from older releases. Read the bundled docs in `node
 - `lib/supabase/env.ts`: `getSupabaseEnv()` validates the two public env vars and throws a clear error naming any that are missing (never their values). All Supabase clients use it; don't read the env vars with `!` elsewhere.
 - `lib/supabase/client.ts`: `createClient()` for Client Components (browser client).
 - `lib/supabase/server.ts`: async `createClient()` for Server Components, Server Actions and Route Handlers. It reads `cookies()` from `next/headers`. `setAll` swallows errors because Server Components can't write cookies.
-- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getUser()` to refresh the session. It writes the refreshed cookies onto both the request and the response. Keep the `supabaseResponse` pattern intact (don't create a new `NextResponse` without copying cookies), or sessions will drop.
+- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/profile`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`.
+- `lib/auth/user.ts`: `getCurrentUser()` / `requireUser()` (server-only, verified via `getClaims()`). With `cacheComponents` on, call them inside a component wrapped in `<Suspense>`.
 
 Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/client`).
 
 **Environment** (`.env.local`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
-**Routes:** `app/register/page.tsx` is a client-side sign-up form that calls `supabase.auth.signUp`, stores `full_name` in user metadata, and relies on email verification. It links to `/login`, which doesn't exist yet. `app/page.tsx` is still the create-next-app starter page.
+**Routes:**
+- `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
+- `app/auth/confirm/route.ts`: verifies email links (`token_hash` + `type`) and redirects only to safe same-site paths. Hosted email templates must use the token-hash links in `supabase/templates/`.
+- `app/auth/signout/route.ts`: POST-only sign-out.
+- `app/(app)/`: the signed-in area (`today`, `profile`); its layout wraps everything in `requireUser()`.
+- Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 
 UI style so far: dark `slate-950` background with `violet` accents.
 

@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import {
+  emailOnlySchema,
+  newPasswordSchema,
+  profileSchema,
+  readFields,
+  signInSchema,
+  signUpSchema,
+  toFieldErrors,
+} from "@/lib/validation/auth";
+
+const valid = {
+  fullName: "Ada Obi",
+  email: "ada@example.com",
+  password: "correct horse",
+  confirmPassword: "correct horse",
+};
+
+function errorsFor(result: ReturnType<typeof signUpSchema.safeParse>) {
+  if (result.success) throw new Error("expected validation to fail");
+  return toFieldErrors(result.error);
+}
+
+describe("signUpSchema", () => {
+  it("accepts valid input and normalises name and email", () => {
+    const result = signUpSchema.safeParse({
+      ...valid,
+      fullName: "  Ada Obi ",
+      email: "  Ada@Example.COM ",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.fullName).toBe("Ada Obi");
+      expect(result.data.email).toBe("ada@example.com");
+    }
+  });
+
+  it("does not trim passwords, because spaces can be part of them", () => {
+    const result = signUpSchema.safeParse({
+      ...valid,
+      password: " padded pw ",
+      confirmPassword: " padded pw ",
+    });
+    expect(result.success && result.data.password).toBe(" padded pw ");
+  });
+
+  it("requires every field", () => {
+    const errors = errorsFor(signUpSchema.safeParse({}));
+    expect(Object.keys(errors).sort()).toEqual(
+      ["confirmPassword", "email", "fullName", "password"].sort(),
+    );
+  });
+
+  it("rejects a blank name", () => {
+    expect(errorsFor(signUpSchema.safeParse({ ...valid, fullName: "   " })).fullName).toMatch(
+      /full name/,
+    );
+  });
+
+  it("rejects an invalid email", () => {
+    expect(errorsFor(signUpSchema.safeParse({ ...valid, email: "ada@" })).email).toMatch(
+      /valid email/,
+    );
+  });
+
+  it("enforces the password length boundaries (8 to 72)", () => {
+    const at = (n: number) => "a".repeat(n);
+    expect(signUpSchema.safeParse({ ...valid, password: at(7), confirmPassword: at(7) }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...valid, password: at(8), confirmPassword: at(8) }).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...valid, password: at(72), confirmPassword: at(72) }).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...valid, password: at(73), confirmPassword: at(73) }).success).toBe(false);
+  });
+
+  it("reports mismatched passwords on the confirmation field", () => {
+    const errors = errorsFor(signUpSchema.safeParse({ ...valid, confirmPassword: "different" }));
+    expect(errors).toEqual({ confirmPassword: "The passwords don't match." });
+  });
+
+  it("rejects names longer than 100 characters", () => {
+    expect(signUpSchema.safeParse({ ...valid, fullName: "x".repeat(101) }).success).toBe(false);
+  });
+});
+
+describe("signInSchema", () => {
+  it("accepts any non-empty password, including short legacy ones", () => {
+    expect(signInSchema.safeParse({ email: "a@b.co", password: "x" }).success).toBe(true);
+  });
+
+  it("requires a password", () => {
+    const result = signInSchema.safeParse({ email: "a@b.co", password: "" });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("other schemas", () => {
+  it("emailOnlySchema normalises the email", () => {
+    const result = emailOnlySchema.safeParse({ email: " A@B.CO " });
+    expect(result.success && result.data.email).toBe("a@b.co");
+  });
+
+  it("newPasswordSchema checks length and match", () => {
+    expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "longenough" }).success).toBe(true);
+    expect(newPasswordSchema.safeParse({ password: "short", confirmPassword: "short" }).success).toBe(false);
+    expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "other" }).success).toBe(false);
+  });
+
+  it("profileSchema trims the name", () => {
+    const result = profileSchema.safeParse({ fullName: "  Tolu  " });
+    expect(result.success && result.data.fullName).toBe("Tolu");
+  });
+});
+
+describe("readFields", () => {
+  it("reads strings and treats missing fields and files as undefined", () => {
+    const formData = new FormData();
+    formData.set("email", "a@b.co");
+    formData.set("upload", new Blob(["x"]));
+    expect(readFields(formData, ["email", "password", "upload"])).toEqual({
+      email: "a@b.co",
+      password: undefined,
+      upload: undefined,
+    });
+  });
+});

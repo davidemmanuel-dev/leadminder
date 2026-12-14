@@ -20,11 +20,10 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Area | Status |
 |---|---|
 | Supabase clients (`lib/supabase/client.ts`, `lib/supabase/server.ts`) | Done; follow the official `@supabase/ssr` pattern |
-| Session refresh (`proxy.ts`) | Done; refreshes cookies on every request. No route protection yet. |
-| Registration (`app/register/page.tsx`) | Partial: browser-only validation, no confirmation callback |
-| Login, logout, password reset, protected area | Not started |
+| Session refresh (`proxy.ts`) | Done; uses `getClaims()`, redirects signed-out visitors from protected pages |
+| Authentication | Done (Milestone 2): register, confirm email, login, logout, forgot/reset password, profile (name, password), protected `(app)` area |
 | Database schema, migrations, RLS | Supabase CLI and `supabase/migrations/` ready; no tables yet |
-| Tests and CI | Vitest unit tests and GitHub Actions CI in place; database (pgTAP) and browser (Playwright) tests to come |
+| Tests and CI | Vitest unit tests, Playwright browser tests and GitHub Actions CI (with a local Supabase stack); database (pgTAP) tests to come |
 
 ## Target folder structure
 
