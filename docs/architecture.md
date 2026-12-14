@@ -23,7 +23,7 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Session refresh (`proxy.ts`) | Done; uses `getClaims()`, redirects signed-out visitors from protected pages |
 | Authentication | Done (Milestone 2): register, confirm email, login, logout, forgot/reset password, profile (name, password), protected `(app)` area |
 | Workspaces (Milestone 3) | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` with RLS and membership functions (`supabase/migrations/20261214180657_workspaces.sql`); onboarding, team page, invitation links, workspace switcher |
-| Contacts (Milestone 4) | `contacts` table with RLS (`supabase/migrations/20261214184500_contacts.sql`); list with search, status filter and pages, add, edit, delete, one-tap call/WhatsApp/email links (`app/(app)/contacts/`, `lib/contacts/`) |
+| Contacts (Milestone 4) | `contacts` table with RLS (`supabase/migrations/20261214185106_contacts.sql`); list with search, status filter and pages, add, edit, delete, one-tap call/WhatsApp/email links (`app/(app)/contacts/`, `lib/contacts/`) |
 | Tests and CI | Vitest unit tests, Playwright browser tests and GitHub Actions CI (with a local Supabase stack); pgTAP database security tests (`supabase/tests/`) |
 
 ## Target folder structure

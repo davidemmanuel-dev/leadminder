@@ -6,7 +6,7 @@
 -- workspace, and its owner must be a member of the same workspace.
 --
 -- Only creates new objects; changes no existing data. Undo on a development
--- database (deletes all contacts): supabase/rollbacks/20261214184500_contacts_down.sql
+-- database (deletes all contacts): supabase/rollbacks/20261214185106_contacts_down.sql
 
 create table public.contacts (
   id uuid primary key default gen_random_uuid(),
