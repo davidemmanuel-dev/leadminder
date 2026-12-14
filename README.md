@@ -36,6 +36,7 @@ Requirements: Node.js 22 or newer, npm, and access to the LeadMinder Supabase de
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate Next.js route types, then run the TypeScript compiler |
+| `npm test` | Run the unit tests once (`npm run test:watch` to keep watching) |
 
 ## Documentation
 
@@ -43,5 +44,6 @@ Requirements: Node.js 22 or newer, npm, and access to the LeadMinder Supabase de
 - [Architecture](docs/architecture.md)
 - [Security](docs/security.md)
 - [Product requirements](docs/product-requirements.md)
+- [Testing](docs/testing.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decision records](docs/adr/)

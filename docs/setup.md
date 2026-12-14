@@ -46,7 +46,21 @@ npm run typecheck
 npm run build
 ```
 
-`typecheck` runs `next typegen` first, because Next.js generates global types such as `LayoutProps` that plain `tsc` cannot see.
+```bash
+npm test
+```
+
+`typecheck` runs `next typegen` first, because Next.js generates global types such as `LayoutProps` that plain `tsc` cannot see. The same checks run automatically on GitHub for every pull request. See [testing.md](testing.md).
+
+## Supabase CLI
+
+The Supabase CLI is installed as a dev dependency, so use it through `npx`:
+
+```bash
+npx supabase --version
+```
+
+`supabase/config.jsonc` configures a **local** Supabase stack. Its auth settings mirror the hosted project: email confirmation on, minimum password length 8. Running that stack (`npx supabase start`) needs Docker. You don't need it on your laptop: the database tests will run in GitHub Actions instead (from Milestone 3).
 
 ## Environments
 
