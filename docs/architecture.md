@@ -23,8 +23,8 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Session refresh (`proxy.ts`) | Done; refreshes cookies on every request. No route protection yet. |
 | Registration (`app/register/page.tsx`) | Partial: browser-only validation, no confirmation callback |
 | Login, logout, password reset, protected area | Not started |
-| Database schema, migrations, RLS | Not started (database has no application tables) |
-| Tests and CI | Not started |
+| Database schema, migrations, RLS | Supabase CLI and `supabase/migrations/` ready; no tables yet |
+| Tests and CI | Vitest unit tests and GitHub Actions CI in place; database (pgTAP) and browser (Playwright) tests to come |
 
 ## Target folder structure
 

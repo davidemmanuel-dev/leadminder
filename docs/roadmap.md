@@ -4,8 +4,8 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 
 | # | Milestone | Status |
 |---|---|---|
-| M0 | Safeguard and hygiene: code in Git, README, `.env.example`, metadata, docs | In progress |
-| M1 | Tooling and CI: Supabase CLI and migrations folder, Vitest, GitHub Actions | Not started |
+| M0 | Safeguard and hygiene: code in Git, README, `.env.example`, metadata, docs | Done |
+| M1 | Tooling and CI: Supabase CLI and migrations folder, Vitest, GitHub Actions | In review |
 | M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, SMTP, Playwright tests | Not started |
 | M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Not started |
 | M4 | Contacts | Not started |
