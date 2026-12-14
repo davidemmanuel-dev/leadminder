@@ -4,13 +4,15 @@ import { z } from "zod";
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 72;
 
-const email = z
+/** A trimmed, lower-cased email address. */
+export const emailSchema = z
   .string({ error: "Enter your email address." })
   .trim()
   .toLowerCase()
   .min(1, "Enter your email address.")
   .max(254, "That email address is too long.")
   .pipe(z.email("Enter a valid email address, like name@example.com."));
+const email = emailSchema;
 
 const newPassword = z
   .string({ error: "Enter a password." })

@@ -13,7 +13,7 @@ LeadMinder stores businesses' customer data. A leak between workspaces would be 
 7. **Never show raw errors to users.** Log a short code, not personal data.
 8. **Never commit secrets.** `.env*` is git-ignored except `.env.example`, which holds placeholders only.
 
-## Role model (MVP, planned)
+## Role model (built in Milestone 3)
 
 | Action | Owner | Admin | Member |
 |---|---|---|---|
@@ -21,7 +21,8 @@ LeadMinder stores businesses' customer data. A leak between workspaces would be 
 | Edit business settings | ✓ | ✓ | ✗ |
 | Invite and remove members | ✓ | ✓ (members only) | ✗ |
 | Change roles | ✓ | ✗ | ✗ |
-| Delete workspace | ✓ | ✗ | ✗ |
+| Delete workspace | ✓ (arrives in M11) | ✗ | ✗ |
+| Leave a workspace | ✓ (if another owner remains) | ✓ | ✓ |
 
 Membership changes happen only through database functions. Nobody can raise their own role, and a workspace always keeps at least one owner.
 
@@ -35,6 +36,16 @@ For every application table:
 - A member cannot change their own role, and an admin cannot create an owner.
 - The last owner cannot be removed or demoted.
 
+## Workspaces: how they are implemented
+
+- Migration `supabase/migrations/20261214180000_workspaces.sql`. Undo script (development only, deletes data): `supabase/rollbacks/20261214180000_workspaces_down.sql`.
+- RLS is on for every table. Signed-in users can only **read** their own workspaces, their teammates' memberships and profiles, and (owners and admins) open invitations. Owners and admins can **update** only the workspace's name, currency and time zone.
+- No one can insert, delete or edit membership or invitation rows directly. Those changes go through `SECURITY DEFINER` functions with `search_path = ''`, which check the caller's role first. Anonymous visitors cannot call them.
+- Permission helpers (`private.is_member`, `private.has_role`, `private.shares_workspace`) live in the `private` schema, which the API does not expose.
+- **Invitations** are private links. The token is random (244 bits) and only its SHA-256 hash is stored; the hash column cannot be read through the API. A link works once, expires after 7 days, and can only be accepted by a signed-in user whose **confirmed** email matches the invited address. LeadMinder does not send invitation emails yet: the inviter copies the link.
+- The active workspace cookie (`lm_workspace`) is a preference only, checked against real memberships on every request. The pending-invite cookie (`lm_invite`) only lets onboarding offer the invitation again; it grants nothing.
+- Profiles (names) are copied from the account's name by a database trigger. Names are for display only and are never used for permissions.
+
 ## Known open items
 
 | Item | Status |
@@ -45,7 +56,8 @@ For every application table:
 | Server-side minimum password length | To be set in Supabase dashboard |
 | CAPTCHA on sign-up | Planned before public launch |
 | Security headers / CSP | Planned before launch |
-| Rate limiting | Supabase Auth built-in limits only |
+| Rate limiting | Supabase Auth built-in limits only. Workspaces: at most 10 owned per user and 50 open invitations per workspace |
+| Deleting an account that is a workspace's only owner | To handle in M11 (account deletion): today the workspace would be left without an owner |
 
 ## Authentication: how it is implemented
 

@@ -1,9 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { PENDING_INVITE_COOKIE } from "@/lib/workspace/active";
 
 /** Pages that need a signed-in user. The pages check again on the server; this is an early redirect. */
-const PROTECTED_PREFIXES = ["/today", "/profile"];
+const PROTECTED_PREFIXES = ["/today", "/profile", "/team", "/onboarding"];
+/** Invitation links: /invite/<64 hex characters>. */
+const INVITE_PATH = /^\/invite\/([0-9a-f]{64})$/;
 /** Pages that make no sense once signed in. */
 const SIGNED_OUT_ONLY = ["/login", "/register", "/forgot-password"];
 
@@ -50,6 +53,20 @@ export async function proxy(request: NextRequest) {
 
   if (isSignedIn && matches(pathname, SIGNED_OUT_ONLY)) {
     return redirectKeepingCookies(new URL("/today", request.url), supabaseResponse);
+  }
+
+  // Remember an invitation opened while signed out, so that after registering and
+  // confirming their email the person is offered it again (see /onboarding).
+  // The token alone grants nothing: accepting it requires the invited email address.
+  const invite = INVITE_PATH.exec(pathname);
+  if (invite && !isSignedIn) {
+    supabaseResponse.cookies.set(PENDING_INVITE_COOKIE, invite[1], {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
   }
 
   return supabaseResponse;

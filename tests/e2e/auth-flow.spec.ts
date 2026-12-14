@@ -41,11 +41,15 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await signIn(page, firstPassword);
   await expect(alert(page, "confirm your email")).toBeVisible();
 
-  // 3. The confirmation link signs the user in and opens Today.
+  // 3. The confirmation link signs the user in. With no workspace yet, they set one up first.
   const confirmLink = await waitForEmailLink(email, "Confirm your LeadMinder account");
   await page.goto(confirmLink);
+  await expect(page).toHaveURL("/onboarding");
+  await page.getByLabel("Business name").fill("Ada's Studio");
+  await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page).toHaveURL("/today");
   await expect(page.getByRole("heading", { name: "Hello, Ada" })).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Ada's Studio");
 
   // 4. Signed-in users are sent away from the login page.
   await page.goto("/login");

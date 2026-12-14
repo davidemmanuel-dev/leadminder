@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
-import { requireUser } from "@/lib/auth/user";
+import { WorkspaceSwitcher } from "@/components/workspace/workspace-switcher";
+import { requireWorkspace } from "@/lib/workspace/current";
 
 /**
- * The signed-in area. Everything inside waits for a verified user; visitors
- * without one are sent to /login. proxy.ts redirects earlier as a convenience,
+ * The signed-in area. Everything inside waits for a verified user and their
+ * workspace: visitors are sent to /login, and users without a workspace to
+ * /onboarding. proxy.ts redirects earlier as a convenience,
  * but this check (and database security) is what actually protects the pages.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -19,18 +21,22 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 }
 
 async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
+  const { user, memberships, membership } = await requireWorkspace();
   const displayName = user.fullName || user.email;
 
   return (
     <>
       <header className="border-b border-slate-800">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-8">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Brand href="/today" />
+            <WorkspaceSwitcher memberships={memberships} activeId={membership.workspace.id} />
             <nav aria-label="Main" className="flex gap-5 text-sm">
               <Link href="/today" className="text-slate-300 hover:text-white">
                 Today
+              </Link>
+              <Link href="/team" className="text-slate-300 hover:text-white">
+                Team
               </Link>
               <Link href="/profile" className="text-slate-300 hover:text-white">
                 Profile

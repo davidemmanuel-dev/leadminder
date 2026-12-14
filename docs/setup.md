@@ -62,6 +62,25 @@ npx supabase --version
 
 `supabase/config.jsonc` configures a **local** Supabase stack. Its auth settings mirror the hosted project: email confirmation on, minimum password length 8. Running that stack (`npx supabase start`) needs Docker. You don't need it on your laptop: the database tests will run in GitHub Actions instead (from Milestone 3).
 
+## Database migrations
+
+Database changes are SQL files in `supabase/migrations/`, applied in name order. CI applies them to a temporary database and runs the security tests on every pull request.
+
+Applying a migration to a **hosted** project changes the real database, so it always needs the product owner's approval first, and production waits until launch. To apply to the development project (with approval):
+
+```bash
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+`npx supabase db push --dry-run` lists what would be applied, without changing anything. Undo scripts for development live in `supabase/rollbacks/`. They delete data, so never run one on production.
+
+After the schema changes, regenerate the TypeScript types:
+
+```bash
+npx supabase gen types typescript --linked > types/database.ts
+```
+
 ## Environments
 
 | Environment | Supabase project | Hosting |

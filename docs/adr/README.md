@@ -8,3 +8,4 @@ Short records of important decisions: the context, the decision and its conseque
 | [0002](0002-workspace-multi-tenancy-with-rls.md) | Workspace multi-tenancy enforced by RLS | Accepted |
 | [0003](0003-contacts-and-deals-model.md) | One contact, many deals; leads are a lifecycle status | Proposed |
 | [0004](0004-money-handling.md) | Money stored as numeric and calculated in the database | Proposed |
+| [0005](0005-invitations-and-active-workspace.md) | Invitation links and the active workspace | Proposed |

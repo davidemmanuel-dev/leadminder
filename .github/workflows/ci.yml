@@ -58,7 +58,7 @@ jobs:
         run: npm run build
 
   e2e:
-    name: Browser tests (local Supabase)
+    name: Database security and browser tests (local Supabase)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -78,6 +78,10 @@ jobs:
 
       - name: Start local Supabase (database, auth and test inbox only)
         run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Database security tests (pgTAP)
+        # Applies supabase/migrations to the temporary database, then runs supabase/tests.
+        run: npx supabase test db
 
       - name: Point the app at local Supabase
         # Exports only the public URL, publishable key and inbox URL. Secret keys are never exported.
