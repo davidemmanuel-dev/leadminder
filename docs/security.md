@@ -46,6 +46,16 @@ For every application table:
 - The active workspace cookie (`lm_workspace`) is a preference only, checked against real memberships on every request. The pending-invite cookie (`lm_invite`) only lets onboarding offer the invitation again; it grants nothing.
 - Profiles (names) are copied from the account's name by a database trigger. Names are for display only and are never used for permissions.
 
+## Contacts: how they are implemented (Milestone 4)
+
+- Migration `supabase/migrations/20261214184500_contacts.sql`. Undo script (development only, deletes every contact): `supabase/rollbacks/20261214184500_contacts_down.sql`.
+- RLS is on. Any member of a workspace can read, add, edit and delete that workspace's contacts (all four policies call `private.is_member`). Non-members and anonymous visitors see nothing.
+- Column grants stop a few things even for members: a contact can never be **moved** to another workspace (`workspace_id` is not updatable), its `id` and `created_by` are set by the database and cannot be chosen or forged, and timestamps are set by the database.
+- The owner of a contact must be a member of the same workspace (a composite foreign key to `workspace_members`). When someone leaves, their contacts stay and simply have no owner.
+- The app takes the workspace from `requireWorkspace()` and always adds `workspace_id` to its queries, but the database rules above are what protect the data.
+- Search text is cleaned before it reaches the database filter (`sanitizeSearch`) so it cannot change the query.
+- Tests: `supabase/tests/03_contacts.test.sql` (31 checks), including a person who belongs to two workspaces trying to move a contact between them.
+
 ## Known open items
 
 | Item | Status |
