@@ -75,6 +75,8 @@ npx supabase db push
 
 `npx supabase db push --dry-run` lists what would be applied, without changing anything. Undo scripts for development live in `supabase/rollbacks/`. They delete data, so never run one on production.
 
+Applied to the development project so far: `20261214180657_workspaces` (Milestone 3). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
+
 After the schema changes, regenerate the TypeScript types:
 
 ```bash
