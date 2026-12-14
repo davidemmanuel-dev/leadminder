@@ -13,6 +13,7 @@ LeadMinder is a simple CRM for managing clients, leads and follow-ups. It is bui
 - `npm run dev`: start the dev server at http://localhost:3000
 - `npm run build`: production build (also type-checks)
 - `npm run lint`: ESLint (flat config with `eslint-config-next` core-web-vitals + typescript)
+- `npm run typecheck`: `next typegen && tsc --noEmit` (plain `tsc` fails without the generated `LayoutProps` types)
 
 There is no test framework set up yet.
 
@@ -39,3 +40,20 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 **Routes:** `app/register/page.tsx` is a client-side sign-up form that calls `supabase.auth.signUp`, stores `full_name` in user metadata, and relies on email verification. It links to `/login`, which doesn't exist yet. `app/page.tsx` and the metadata in `app/layout.tsx` are still the create-next-app defaults.
 
 UI style so far: dark `slate-950` background with `violet` accents.
+
+## Project docs
+
+Read these before planning work; they hold decisions that must not be lost between sessions:
+
+- `docs/architecture.md`: structure, conventions, planned data model
+- `docs/security.md`: non-negotiable security rules and required RLS tests
+- `docs/product-requirements.md`: MVP scope (and what is out of scope)
+- `docs/roadmap.md`: milestones and what needs owner approval
+- `docs/adr/`: architecture decision records
+
+## Working rules
+
+- The product owner is a beginner: explain decisions in plain language.
+- Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
+- Never print or commit `.env.local` or credential values.
+- Every new table needs RLS policies and isolation tests before it ships.
