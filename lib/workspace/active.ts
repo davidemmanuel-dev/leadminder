@@ -1,0 +1,22 @@
+import type { Role } from "@/lib/validation/workspace";
+
+export const ACTIVE_WORKSPACE_COOKIE = "lm_workspace";
+export const PENDING_INVITE_COOKIE = "lm_invite";
+
+export type WorkspaceSummary = {
+  id: string;
+  name: string;
+  currency: string;
+  timezone: string;
+};
+
+export type Membership = { role: Role; workspace: WorkspaceSummary };
+
+/**
+ * Chooses the workspace to show. The cookie is only a preference: it is used
+ * only if it names a workspace the user really belongs to (memberships come
+ * from the database), otherwise the first workspace is used.
+ */
+export function pickActiveMembership(memberships: Membership[], preferredId: string | undefined) {
+  return memberships.find((m) => m.workspace.id === preferredId) ?? memberships[0] ?? null;
+}

@@ -6,8 +6,8 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 |---|---|---|
 | M0 | Safeguard and hygiene: code in Git, README, `.env.example`, metadata, docs | Done |
 | M1 | Tooling and CI: Supabase CLI and migrations folder, Vitest, GitHub Actions | Done |
-| M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, Playwright tests (SMTP and dashboard settings: owner action) | In review |
-| M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Not started |
+| M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, Playwright tests (SMTP and dashboard settings: owner action) | Done |
+| M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | In review (migration not yet applied to the hosted project) |
 | M4 | Contacts | Not started |
 | M5 | Deals and pipeline | Not started |
 | M6 | Follow-ups and Today view | Not started |

@@ -35,7 +35,7 @@ This Next.js version differs from older releases. Read the bundled docs in `node
 - `lib/supabase/env.ts`: `getSupabaseEnv()` validates the two public env vars and throws a clear error naming any that are missing (never their values). All Supabase clients use it; don't read the env vars with `!` elsewhere.
 - `lib/supabase/client.ts`: `createClient()` for Client Components (browser client).
 - `lib/supabase/server.ts`: async `createClient()` for Server Components, Server Actions and Route Handlers. It reads `cookies()` from `next/headers`. `setAll` swallows errors because Server Components can't write cookies.
-- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/profile`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`.
+- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/profile`, `/team`, `/onboarding`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`. It also remembers invitation links opened while signed out (`lm_invite` cookie).
 - `lib/auth/user.ts`: `getCurrentUser()` / `requireUser()` (server-only, verified via `getClaims()`). With `cacheComponents` on, call them inside a component wrapped in `<Suspense>`.
 
 Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/client`).
@@ -46,7 +46,9 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
 - `app/auth/confirm/route.ts`: verifies email links (`token_hash` + `type`) and redirects only to safe same-site paths. Hosted email templates must use the token-hash links in `supabase/templates/`.
 - `app/auth/signout/route.ts`: POST-only sign-out.
-- `app/(app)/`: the signed-in area (`today`, `profile`); its layout wraps everything in `requireUser()`.
+- `app/(app)/`: the signed-in area (`today`, `team`, `profile`); its layout wraps everything in `requireWorkspace()` (`lib/workspace/current.ts`), which sends users without a workspace to `/onboarding`.
+- `app/onboarding/`: create a workspace. `app/invite/[token]/`: view and accept an invitation link.
+- Workspace actions: `lib/workspace/actions.ts` (create, switch, accept) and `app/(app)/team/actions.ts` (invite, revoke, change role, remove). They use the workspace from `requireWorkspace()`, never one sent by the browser, and call the Postgres membership functions via `supabase.rpc`. Error codes map to messages in `lib/workspace/errors.ts`.
 - Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 
 UI style so far: dark `slate-950` background with `violet` accents.
@@ -66,4 +68,4 @@ Read these before planning work; they hold decisions that must not be lost betwe
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
 - Never print or commit `.env.local` or credential values.
-- Every new table needs RLS policies and isolation tests before it ships.
+- Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.

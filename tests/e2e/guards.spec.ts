@@ -4,13 +4,31 @@ import { alert } from "./helpers";
 // These tests need no database: they check redirects, pages and server-side validation.
 
 test.describe("route protection", () => {
-  for (const path of ["/today", "/profile"]) {
+  for (const path of ["/today", "/profile", "/team", "/onboarding"]) {
     test(`signed-out visitors to ${path} are sent to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(`/login?next=${encodeURIComponent(path)}`);
       await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     });
   }
+
+  test("an invitation link explains itself to signed-out visitors", async ({ page }) => {
+    const token = "a".repeat(64);
+    await page.goto(`/invite/${token}`);
+    await expect(page.getByRole("heading", { name: "You've been invited" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in to accept" })).toHaveAttribute(
+      "href",
+      `/login?next=${encodeURIComponent(`/invite/${token}`)}`,
+    );
+    const cookies = await page.context().cookies();
+    expect(cookies.find((c) => c.name === "lm_invite")).toMatchObject({ value: token, httpOnly: true });
+  });
+
+  test("a malformed invitation link is not remembered", async ({ page }) => {
+    await page.goto("/invite/not-a-real-token");
+    const cookies = await page.context().cookies();
+    expect(cookies.find((c) => c.name === "lm_invite")).toBeUndefined();
+  });
 
   test("sign-out only accepts POST", async ({ request }) => {
     const response = await request.get("/auth/signout", { maxRedirects: 0 });
