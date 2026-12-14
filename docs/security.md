@@ -56,6 +56,16 @@ For every application table:
 - Search text is cleaned before it reaches the database filter (`sanitizeSearch`) so it cannot change the query.
 - Tests: `supabase/tests/03_contacts.test.sql` (31 checks), including a person who belongs to two workspaces trying to move a contact between them.
 
+## Deals: how they are implemented (Milestone 5)
+
+- Migration `supabase/migrations/20261214204000_deals.sql`. Undo script (development only, deletes every deal): `supabase/rollbacks/20261214204000_deals_down.sql`.
+- RLS is on, with the same four member-only policies as contacts. Non-members and anonymous visitors see nothing.
+- Composite foreign keys mean a deal can only point at a contact **and** an owner in its own workspace. A deal can never be moved to another workspace (`workspace_id` is not updatable).
+- The database sets `id`, `created_by`, `currency` (copied from the workspace), `stage_changed_at`, `closed_at` and the timestamps; users cannot choose or forge them.
+- The pipeline-total functions run as the caller (`SECURITY INVOKER`), so RLS decides which deals count; anonymous visitors cannot call them. No new `SECURITY DEFINER` functions were added.
+- The "won deal makes the contact a customer" trigger also runs as the caller, so it can only change contacts the user could change anyway.
+- Tests: `supabase/tests/04_deals.test.sql` (47 checks), including linking a deal to another workspace's contact, forging the currency, and a person in two workspaces trying to move a deal between them.
+
 ## Known open items
 
 | Item | Status |
@@ -68,7 +78,7 @@ For every application table:
 | Security headers / CSP | Planned before launch |
 | Rate limiting | Supabase Auth built-in limits only. Workspaces: at most 10 owned per user and 50 open invitations per workspace |
 | Supabase advisor: "signed-in users can execute SECURITY DEFINER function" (8 warnings) | **Intended.** These are the membership functions; each checks the caller's role itself, and anonymous visitors cannot call them (ADR 0002). Covered by `supabase/tests/02_membership_functions.test.sql` |
-| Supabase advisor: unindexed foreign keys (`invited_by`, `accepted_by`, `created_by`) | Low priority. Add indexes in a later migration |
+| Supabase advisor: unindexed foreign keys (`invited_by`, `accepted_by`, `created_by`) | Low priority. Add indexes in a later migration (`deals.created_by` is indexed) |
 | Deleting an account that is a workspace's only owner | To handle in M11 (account deletion): today the workspace would be left without an owner |
 
 ## Authentication: how it is implemented

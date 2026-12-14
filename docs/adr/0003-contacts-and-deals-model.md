@@ -1,6 +1,6 @@
 # ADR 0003: One contact, many deals; leads are a lifecycle status
 
-- Status: Accepted (2026-12-14), when the owner started Milestone 4. The `contacts` part is built in M4; `deals` and the "won deal makes the contact a customer" rule come in M5.
+- Status: Accepted (2026-12-14), when the owner started Milestone 4. The `contacts` part is built in M4; `deals` and the "won deal makes the contact a customer" rule are built in M5.
 
 ## Context
 The brief lists both "leads" and "contacts". A separate `leads` table duplicates fields and needs a lossy "convert lead" step, which confuses freelancers.
@@ -19,3 +19,4 @@ The brief lists both "leads" and "contacts". A separate `leads` table duplicates
 ## Consequences
 - "Leads" in the interface is a filtered view of contacts.
 - History for a person stays in one place across multiple deals.
+- Built in M5: winning a deal makes its contact a customer (a database trigger); reopening the deal does not change the contact back. Losing a deal needs a short reason. Deleting a contact also deletes their deals, and the app warns before it does.

@@ -36,7 +36,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirmMe
       <button
         type="submit"
         disabled={pending}
-        className={`rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-60 ${styles}`}
+        className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-60 ${styles}`}
       >
         {pending ? pendingLabel : children}
       </button>

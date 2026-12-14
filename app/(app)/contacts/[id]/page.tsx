@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactLinks } from "@/components/contacts/contact-links";
+import { StageBadge } from "@/components/deals/stage-badge";
 import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
 import { ActionButton } from "@/components/ui/action-button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { deleteContact } from "@/lib/contacts/actions";
 import { getContact, listTeammates } from "@/lib/contacts/queries";
+import { listContactDeals } from "@/lib/deals/queries";
+import { formatMoney } from "@/lib/format/money";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Contact" };
@@ -33,7 +36,10 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
   if (!contact) notFound();
 
   const { saved } = await searchParams;
-  const teammates = await listTeammates(membership.workspace.id);
+  const [teammates, deals] = await Promise.all([
+    listTeammates(membership.workspace.id),
+    listContactDeals(membership.workspace.id, contact.id),
+  ]);
   const owner = teammates.find((t) => t.id === contact.owner_id);
   const added = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: membership.workspace.timezone }).format(
     new Date(contact.created_at),
@@ -80,18 +86,58 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         </div>
       </dl>
 
+      <section aria-labelledby="deals-heading" className="space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="deals-heading" className="text-xl font-semibold">
+            Deals
+          </h2>
+          <Link
+            href={`/deals/new?contact=${contact.id}`}
+            className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
+          >
+            Add deal
+          </Link>
+        </div>
+        {deals.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">
+            No deals with {contact.full_name} yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+            {deals.map((deal) => (
+              <li key={deal.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Link href={`/deals/${deal.id}`} className="break-words font-medium text-white hover:text-violet-200 hover:underline">
+                    {deal.title}
+                  </Link>
+                  <StageBadge stage={deal.stage} />
+                </div>
+                <span className="text-slate-200">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="danger-heading" className="flex flex-col gap-3 border-t border-slate-800 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="danger-heading" className="font-semibold">
             Delete contact
           </h2>
-          <p className="text-sm text-slate-400">This can&apos;t be undone. Mark them inactive instead to keep their history.</p>
+          <p className="text-sm text-slate-400">
+            This can&apos;t be undone{deals.length > 0 && <> and also deletes their {deals.length === 1 ? "deal" : `${deals.length} deals`}</>}. Mark
+            them inactive instead to keep their history.
+          </p>
         </div>
         <ActionButton
           action={deleteContact}
           fields={{ contactId: contact.id }}
           pendingLabel="Deleting…"
-          confirmMessage={`Delete ${contact.full_name}? This can't be undone.`}
+          confirmMessage={
+            deals.length > 0
+              ? `Delete ${contact.full_name} and their ${deals.length === 1 ? "deal" : `${deals.length} deals`}? This can't be undone.`
+              : `Delete ${contact.full_name}? This can't be undone.`
+          }
           tone="danger"
         >
           Delete contact

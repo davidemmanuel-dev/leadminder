@@ -80,6 +80,86 @@ export type Database = {
           },
         ]
       }
+      deals: {
+        Row: {
+          closed_at: string | null
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          expected_close_date: string | null
+          id: string
+          lost_reason: string | null
+          owner_id: string | null
+          service: string | null
+          stage: string
+          stage_changed_at: string
+          title: string
+          updated_at: string
+          value: number | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expected_close_date?: string | null
+          id?: string
+          lost_reason?: string | null
+          owner_id?: string | null
+          service?: string | null
+          stage?: string
+          stage_changed_at?: string
+          title: string
+          updated_at?: string
+          value?: number | null
+          workspace_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expected_close_date?: string | null
+          id?: string
+          lost_reason?: string | null
+          owner_id?: string | null
+          service?: string | null
+          stage?: string
+          stage_changed_at?: string
+          title?: string
+          updated_at?: string
+          value?: number | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deals_workspace_id_contact_id_fkey"
+            columns: ["workspace_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["workspace_id", "id"]
+          },
+          {
+            foreignKeyName: "deals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_workspace_id_owner_id_fkey"
+            columns: ["workspace_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_members"
+            referencedColumns: ["workspace_id", "user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -243,6 +323,23 @@ export type Database = {
           workspace_timezone?: string
         }
         Returns: string
+      }
+      deal_open_pipeline_total: {
+        Args: { target_workspace_id: string }
+        Returns: {
+          currency: string
+          deal_count: number
+          total_value: string
+        }[]
+      }
+      deal_stage_totals: {
+        Args: { target_workspace_id: string }
+        Returns: {
+          currency: string
+          deal_count: number
+          stage: string
+          total_value: string
+        }[]
       }
       get_invitation: {
         Args: { invitation_token: string }
