@@ -1,0 +1,24 @@
+# Roadmap
+
+Each milestone ends with lint, typecheck, build and relevant tests passing; a short manual test script; updated docs; and a commit or pull request for owner review.
+
+| # | Milestone | Status |
+|---|---|---|
+| M0 | Safeguard and hygiene: code in Git, README, `.env.example`, metadata, docs | In progress |
+| M1 | Tooling and CI: Supabase CLI and migrations folder, Vitest, GitHub Actions | Not started |
+| M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, SMTP, Playwright tests | Not started |
+| M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Not started |
+| M4 | Contacts | Not started |
+| M5 | Deals and pipeline | Not started |
+| M6 | Follow-ups and Today view | Not started |
+| M7 | Contact profile and activity history | Not started |
+| M8 | Dashboard | Not started |
+| M9 | Business settings (currency, time zone, logo) | Not started |
+| M10 | Quotations | Not started |
+| M11 | CSV export and account deletion | Not started |
+| M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |
+| M13 | Launch readiness: production project, backups, monitoring, legal, pricing | Not started |
+
+## Actions that always need owner approval
+
+Production deployments; database migrations on production; destructive migrations anywhere; paid services or plan upgrades; billing changes; deleting data; irreversible Git operations.
