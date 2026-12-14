@@ -48,7 +48,7 @@ For every application table:
 
 ## Contacts: how they are implemented (Milestone 4)
 
-- Migration `supabase/migrations/20261214184500_contacts.sql`. Undo script (development only, deletes every contact): `supabase/rollbacks/20261214184500_contacts_down.sql`.
+- Migration `supabase/migrations/20261214185106_contacts.sql`. Undo script (development only, deletes every contact): `supabase/rollbacks/20261214185106_contacts_down.sql`.
 - RLS is on. Any member of a workspace can read, add, edit and delete that workspace's contacts (all four policies call `private.is_member`). Non-members and anonymous visitors see nothing.
 - Column grants stop a few things even for members: a contact can never be **moved** to another workspace (`workspace_id` is not updatable), its `id` and `created_by` are set by the database and cannot be chosen or forged, and timestamps are set by the database.
 - The owner of a contact must be a member of the same workspace (a composite foreign key to `workspace_members`). When someone leaves, their contacts stay and simply have no owner.
