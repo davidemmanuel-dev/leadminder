@@ -38,6 +38,9 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
               <Link href="/contacts" className="text-slate-300 hover:text-white">
                 Contacts
               </Link>
+              <Link href="/deals" className="text-slate-300 hover:text-white">
+                Deals
+              </Link>
               <Link href="/team" className="text-slate-300 hover:text-white">
                 Team
               </Link>
