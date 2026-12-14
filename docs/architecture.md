@@ -23,6 +23,7 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Session refresh (`proxy.ts`) | Done; uses `getClaims()`, redirects signed-out visitors from protected pages |
 | Authentication | Done (Milestone 2): register, confirm email, login, logout, forgot/reset password, profile (name, password), protected `(app)` area |
 | Workspaces (Milestone 3) | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` with RLS and membership functions (`supabase/migrations/20261214180657_workspaces.sql`); onboarding, team page, invitation links, workspace switcher |
+| Contacts (Milestone 4) | `contacts` table with RLS (`supabase/migrations/20261214184500_contacts.sql`); list with search, status filter and pages, add, edit, delete, one-tap call/WhatsApp/email links (`app/(app)/contacts/`, `lib/contacts/`) |
 | Tests and CI | Vitest unit tests, Playwright browser tests and GitHub Actions CI (with a local Supabase stack); pgTAP database security tests (`supabase/tests/`) |
 
 ## Target folder structure
@@ -65,7 +66,7 @@ proxy.ts
 
 ## Data model
 
-Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3). The rest is planned. See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
+Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3) and `contacts` (Milestone 4). The rest is planned. See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
 
 ```
 auth.users 1─1 profiles
@@ -85,6 +86,13 @@ Every business table has a `workspace_id`. Child tables reference parents with c
 - The active workspace is remembered in the `lm_workspace` cookie, but only as a preference: it is used only if it names one of the user's real memberships (`pickActiveMembership`).
 - Server Actions use the workspace returned by `requireWorkspace()`, never a workspace id from the form. The database functions check the role again.
 - Membership changes call the Postgres functions (`create_workspace`, `create_invitation`, `accept_invitation`, `revoke_invitation`, `change_member_role`, `remove_member`) through `supabase.rpc`. Their error codes are mapped to messages in `lib/workspace/errors.ts`.
+
+## Contacts: how the app uses them
+
+- "Leads" are contacts whose status (`lifecycle`) is `lead` (ADR 0003). There is no separate leads table.
+- Reading: `lib/contacts/queries.ts` (server-only). Writing: Server Actions in `lib/contacts/actions.ts`, which take the workspace from `requireWorkspace()` and validate with `lib/validation/contact.ts`.
+- Search, status and page live in the URL (`/contacts?q=…&status=lead&page=2`), so a filtered list can be bookmarked or shared with a teammate.
+- WhatsApp links need an international number. A local number such as `0803…` gets the country code that matches the workspace currency (NGN → +234, GHS → +233, KES → +254, ZAR → +27, GBP → +44); see `lib/contacts/links.ts`.
 
 ## Future integrations (designed for, not built)
 

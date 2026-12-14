@@ -25,6 +25,7 @@ Real keys must never be committed.
 - `tests/e2e/guards.spec.ts` covers redirects, server-side validation and safe redirects. It needs no database, so it runs anywhere and checks a mobile viewport too.
 - `tests/e2e/auth-flow.spec.ts` is the full sign-up and password-reset journey. It needs the local Supabase stack and its inbox (`MAILPIT_URL`), so it is skipped elsewhere and **required** in CI.
 - `tests/e2e/workspace-flow.spec.ts` is the team journey: create a workspace, invite a teammate by link, the teammate registers and joins, roles change, the last owner cannot leave. Same requirements as the auth flow.
+- `tests/e2e/contacts-flow.spec.ts` is the contacts journey: add contacts, check the WhatsApp and email links, search, filter by status, edit, delete, and confirm that another business cannot open the contact's page. Same requirements as the auth flow.
 
 Run them locally after a build:
 
@@ -39,6 +40,7 @@ npm run test:e2e
 
 - `01_workspace_isolation.test.sql`: one workspace cannot read or change another's data; anonymous visitors and non-members see nothing; nobody can write membership rows directly.
 - `02_membership_functions.test.sql`: creating workspaces, invitations (who can invite whom, email must match, expiry, single use), role changes and removals, and that a workspace always keeps an owner.
+- `03_contacts.test.sql`: members can add, edit and delete their own workspace's contacts; other workspaces, non-members and anonymous visitors cannot; a contact cannot be moved between workspaces; its owner must be a teammate; when someone leaves the team their contacts stay.
 
 They run in CI. To run them on your own computer you need Docker:
 

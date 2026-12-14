@@ -8,7 +8,7 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M1 | Tooling and CI: Supabase CLI and migrations folder, Vitest, GitHub Actions | Done |
 | M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, Playwright tests (SMTP and dashboard settings: owner action) | Done |
 | M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Done (applied to the development project on 2026-12-14) |
-| M4 | Contacts | Not started |
+| M4 | Contacts: table, RLS, isolation tests, list with search, filter and pages, add, edit, delete, call/WhatsApp/email links | In review (migration not yet applied to the development project) |
 | M5 | Deals and pipeline | Not started |
 | M6 | Follow-ups and Today view | Not started |
 | M7 | Contact profile and activity history | Not started |
