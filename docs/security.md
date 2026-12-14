@@ -38,7 +38,7 @@ For every application table:
 
 ## Workspaces: how they are implemented
 
-- Migration `supabase/migrations/20261214180000_workspaces.sql`. Undo script (development only, deletes data): `supabase/rollbacks/20261214180000_workspaces_down.sql`.
+- Migration `supabase/migrations/20261214180657_workspaces.sql`. Undo script (development only, deletes data): `supabase/rollbacks/20261214180657_workspaces_down.sql`.
 - RLS is on for every table. Signed-in users can only **read** their own workspaces, their teammates' memberships and profiles, and (owners and admins) open invitations. Owners and admins can **update** only the workspace's name, currency and time zone.
 - No one can insert, delete or edit membership or invitation rows directly. Those changes go through `SECURITY DEFINER` functions with `search_path = ''`, which check the caller's role first. Anonymous visitors cannot call them.
 - Permission helpers (`private.is_member`, `private.has_role`, `private.shares_workspace`) live in the `private` schema, which the API does not expose.
@@ -57,6 +57,8 @@ For every application table:
 | CAPTCHA on sign-up | Planned before public launch |
 | Security headers / CSP | Planned before launch |
 | Rate limiting | Supabase Auth built-in limits only. Workspaces: at most 10 owned per user and 50 open invitations per workspace |
+| Supabase advisor: "signed-in users can execute SECURITY DEFINER function" (8 warnings) | **Intended.** These are the membership functions; each checks the caller's role itself, and anonymous visitors cannot call them (ADR 0002). Covered by `supabase/tests/02_membership_functions.test.sql` |
+| Supabase advisor: unindexed foreign keys (`invited_by`, `accepted_by`, `created_by`) | Low priority. Add indexes in a later migration |
 | Deleting an account that is a workspace's only owner | To handle in M11 (account deletion): today the workspace would be left without an owner |
 
 ## Authentication: how it is implemented

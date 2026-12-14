@@ -1,4 +1,4 @@
--- Undo 20261214180000_workspaces.sql.
+-- Undo 20261214180657_workspaces.sql.
 --
 -- WARNING: this deletes every workspace, membership, invitation and profile.
 -- Only run it on a development database with no real data, and only with the

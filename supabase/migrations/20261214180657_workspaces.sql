@@ -11,7 +11,7 @@
 --
 -- This migration only creates new objects. It does not change or delete any
 -- existing data. To undo it on a database with no real workspace data, run
--- supabase/rollbacks/20261214180000_workspaces_down.sql.
+-- supabase/rollbacks/20261214180657_workspaces_down.sql.
 
 create schema if not exists private;
 revoke all on schema private from public;
