@@ -71,9 +71,11 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await ownerPage.getByRole("button", { name: "Leave" }).click();
   await expect(alert(ownerPage, "at least one owner")).toBeVisible();
 
-  await ownerPage.getByLabel(`Role for ${teammate.name}`).selectOption("owner");
-  await ownerPage.getByRole("listitem").filter({ hasText: teammate.email }).getByRole("button", { name: "Save role" }).click();
-  await expect(ownerPage.getByLabel(`Role for ${teammate.name}`)).toHaveValue("owner");
+  const teammateRow = ownerPage.getByRole("listitem").filter({ hasText: teammate.email });
+  await teammateRow.getByLabel(`Role for ${teammate.name}`).selectOption("owner");
+  await teammateRow.getByRole("button", { name: "Save role" }).click();
+  // Wait for the save to finish before checking from the teammate's side.
+  await expect(teammateRow.getByRole("status").filter({ hasText: "Role updated." })).toBeVisible();
 
   await teammatePage.reload();
   await expect(teammatePage.getByText("You are an owner")).toBeVisible();

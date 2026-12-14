@@ -43,6 +43,11 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
           {state.message}
         </p>
       )}
+      {state.status === "success" && state.message && !pending && (
+        <p role="status" className="text-right text-xs text-emerald-300">
+          {state.message}
+        </p>
+      )}
     </form>
   );
 }
