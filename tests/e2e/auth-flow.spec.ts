@@ -43,7 +43,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await expect(alert(page, "confirm your email")).toBeVisible();
 
   // 3. The confirmation link signs the user in. With no workspace yet, they set one up first.
-  const confirmLink = await waitForEmailLink(email, "Confirm your LeadMinder account");
+  const confirmLink = await waitForEmailLink(email, "confirm");
   await page.goto(confirmLink);
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill("Ada's Studio");
@@ -83,7 +83,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("status").filter({ hasText: "we've sent a link" })).toBeVisible();
 
-  const resetLink = await waitForEmailLink(email, "Reset your LeadMinder password");
+  const resetLink = await waitForEmailLink(email, "reset");
   await page.goto(resetLink);
   await expect(page).toHaveURL("/reset-password");
   await page.getByLabel("New password", { exact: true }).fill(secondPassword);
@@ -120,5 +120,37 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   // 11. A used confirmation link can't be reused.
   await signOut(page);
   await page.goto(confirmLink);
-  await expect(page).toHaveURL("/login?error=link");
+  await expect(page).toHaveURL(/\/login\?error=link/);
+  await expect(alert(page, "expired or was already used")).toBeVisible();
+});
+
+test("email links opened in another browser", async ({ browser }) => {
+  const register = async (address: string) => {
+    const page = await (await browser.newContext()).newPage();
+    await page.goto("/register");
+    await page.getByLabel("Full name").fill("Tola Ade");
+    await page.getByLabel("Email").fill(address);
+    await page.getByLabel("Password", { exact: true }).fill(firstPassword);
+    await page.getByLabel("Confirm password").fill(firstPassword);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Check your email")).toBeVisible();
+    return waitForEmailLink(address, "confirm");
+  };
+  const other = await (await browser.newContext()).newPage();
+
+  // The default link confirms the email, but only the first browser is signed in.
+  const defaultEmail = `other-${email}`;
+  await other.goto(await register(defaultEmail));
+  await expect(other).toHaveURL(/\/login\?confirmed=1/);
+  await expect(other.getByText("Your email is confirmed. Sign in to continue.")).toBeVisible();
+  await other.getByLabel("Email").fill(defaultEmail);
+  await other.getByLabel("Password").fill(firstPassword);
+  await other.getByRole("button", { name: "Sign in" }).click();
+  await expect(other).toHaveURL("/onboarding");
+  await other.context().clearCookies();
+
+  // Links from our own templates (token hash) sign in from any browser.
+  const token = new URL(await register(`hash-${email}`)).searchParams.get("token");
+  await other.goto(`/auth/confirm?token_hash=${token}&type=email`);
+  await expect(other).toHaveURL("/onboarding");
 });

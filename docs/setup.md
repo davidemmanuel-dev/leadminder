@@ -103,14 +103,14 @@ These live in the Supabase dashboard, not in code. Apply them to every hosted pr
 
 ### 2. Email templates (Authentication → Emails → Templates)
 
-The app confirms email links on the server at `/auth/confirm`, so the links must carry a token hash. Copy the body of each file into the matching template:
+**Nothing to change until custom SMTP is set up.** Supabase only allows editing templates with custom SMTP, and the app works with its default emails. With those, a confirmation link opened in a different browser confirms the email and then asks the person to sign in; a password reset link must be opened in the browser that asked for it.
+
+Once SMTP is set up, these templates add LeadMinder wording and links that work in any browser. Copy the body of each file into the matching template:
 
 | Template | Subject | Body from |
 |---|---|---|
 | Confirm signup | Confirm your LeadMinder account | `supabase/templates/confirmation.html` |
 | Reset password | Reset your LeadMinder password | `supabase/templates/recovery.html` |
-
-If a template still uses `{{ .ConfirmationURL }}`, confirmation links will not sign users in.
 
 ### 3. Password and sign-in rules
 
@@ -129,7 +129,7 @@ The built-in sender is for testing: it is heavily rate-limited and may only deli
 |---|---|
 | Email confirmation | On |
 | Site URL / redirect URLs | Not checked yet: owner to confirm |
-| Email templates (token-hash links) | **Not yet updated: required for Milestone 2** |
+| Email templates | Supabase defaults; our own wait for custom SMTP |
 | Minimum password length 8 | Not yet set |
 | Require current password to change it | Not yet set |
 | Custom SMTP | Not configured |

@@ -44,7 +44,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 
 **Routes:**
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
-- `app/auth/confirm/route.ts`: verifies email links (`token_hash` + `type`) and redirects only to safe same-site paths. Hosted email templates must use the token-hash links in `supabase/templates/`.
+- `app/auth/confirm/route.ts`: handles email links and redirects only to safe same-site paths. Supabase's default emails arrive with a `code`; the templates in `supabase/templates/` (`token_hash` + `type`) need custom SMTP.
 - `app/auth/signout/route.ts`: POST-only sign-out.
 - `app/(app)/`: the signed-in area (`today`, `contacts`, `deals`, `team`, `profile`); its layout wraps everything in `requireWorkspace()` (`lib/workspace/current.ts`), which sends users without a workspace to `/onboarding`.
 - `app/onboarding/`: create a workspace. `app/invite/[token]/`: view and accept an invitation link.
@@ -70,5 +70,16 @@ Read these before planning work; they hold decisions that must not be lost betwe
 
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
+- **Stop before any UI or design work.** Before writing code for it, tell the owner in plain words which screens are involved, what each one needs to do, and who uses it. Then wait: the owner will come back with a design direction from their senior UI/UX designer. Build nothing for those screens until they do.
 - Never print or commit `.env.local` or credential values.
 - Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.
+
+## Token saving
+
+- Keep replies short. No long summaries of what you did unless the owner asks.
+- Read only the files you need for the task. Search with grep first instead of opening whole folders.
+- Don't re-read a file you've already read in this chat unless it changed.
+- Don't run the full test suite after every small edit. Run only the tests for the files you changed, and the full suite once at the end.
+- Don't print long logs or command output. Show only the errors or the last few lines.
+- Before a big task, give a short plan of at most 5 steps and wait for the owner's OK.
+- When a task is finished, remind the owner to type /clear before the next one.

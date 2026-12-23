@@ -18,5 +18,5 @@ export async function registerAndConfirm(page: Page, user: { name: string; email
   await page.getByLabel("Confirm password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
-  await page.goto(await waitForEmailLink(user.email, "Confirm your LeadMinder account"));
+  await page.goto(await waitForEmailLink(user.email, "confirm"));
 }

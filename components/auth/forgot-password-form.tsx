@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
       ) : (
         expiredLink && (
           <FormAlert tone="error">
-            That reset link has expired or was already used. Enter your email to get a new one.
+            That reset link has expired, was already used, or was opened in a different browser. Enter your email to get a new one.
           </FormAlert>
         )
       )}

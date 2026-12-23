@@ -283,18 +283,8 @@
       //   "sender_name": "Admin"
       // },
 
-      // LeadMinder email templates. Links go to /auth/confirm with a token hash (server-side flow).
-      // The hosted project must use the same link format: see docs/setup.md.
-      "template": {
-        "confirmation": {
-          "subject": "Confirm your LeadMinder account",
-          "content_path": "./supabase/templates/confirmation.html"
-        },
-        "recovery": {
-          "subject": "Reset your LeadMinder password",
-          "content_path": "./supabase/templates/recovery.html"
-        }
-      },
+      // No custom templates: the hosted project can only use Supabase's default emails until it has
+      // custom SMTP, so local and CI tests use the same ones. See docs/setup.md.
 
       // Uncomment to customize notification email template
       // "notification": {
