@@ -5,9 +5,9 @@ import { DARK_QUERY, THEME_KEY } from "@/components/theme-script";
 
 const CHANGED = "lm-theme-changed";
 const CHOICES = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "auto", label: "Phone" },
+  { value: "light", label: "Light", means: "Always light." },
+  { value: "dark", label: "Dark", means: "Always dark. Easier on the eyes at night." },
+  { value: "auto", label: "Phone", means: "Light or dark, whichever your phone is using." },
 ] as const;
 type Theme = (typeof CHOICES)[number]["value"];
 
@@ -61,9 +61,9 @@ export function ThemeFollower() {
 export function ThemePicker() {
   const theme = useSyncExternalStore(subscribe, chosen, () => "light");
   return (
-    <section aria-labelledby="appearance-heading" className="flex flex-col gap-2">
-      <h2 id="appearance-heading" className="eyebrow">
-        Appearance
+    <section aria-labelledby="appearance-heading" className="flex flex-col gap-2 pt-6">
+      <h2 id="appearance-heading" className="look-heading text-ink-2">
+        Light or dark
       </h2>
       <div role="group" aria-labelledby="appearance-heading" className="segments">
         {CHOICES.map(({ value, label }) => (
@@ -72,6 +72,9 @@ export function ThemePicker() {
           </button>
         ))}
       </div>
+      <p aria-live="polite" className="look-body text-ink-2">
+        {CHOICES.find(({ value }) => value === theme)?.means}
+      </p>
     </section>
   );
 }

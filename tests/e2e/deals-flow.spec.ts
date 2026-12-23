@@ -61,6 +61,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
 
   await page.getByLabel("Deal title").fill("Wedding website");
   await page.getByLabel("Value in NGN (optional)").fill("250,000");
+  await page.getByText("More details (optional)").filter({ visible: true }).click();
   await page.getByLabel("Service (optional)").fill("Web design");
   await page.getByLabel("Expected close date (optional)").fill("2030-03-31");
   await page.getByRole("button", { name: "Save deal" }).click();

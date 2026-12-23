@@ -2,21 +2,28 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
-import { BackLink } from "@/components/ui/back-link";
+import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { updateContact } from "@/lib/contacts/actions";
 import { getContact, listTeammates } from "@/lib/contacts/queries";
+import { formatPhone } from "@/lib/format/phone";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Edit client" };
 
+const PAGE = { current: "/contacts", title: "Edit client" };
+
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (
-    <div className="space-y-6">
-      <Suspense fallback={<FormSkeleton fields={5} />}>
-        <EditContact params={params} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <FormSkeleton fields={5} />
+        </Page>
+      }
+    >
+      <EditContact params={params} />
+    </Suspense>
   );
 }
 
@@ -28,11 +35,7 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   const teammates = await listTeammates(membership.workspace.id);
 
   return (
-    <>
-      <div>
-        <BackLink href={`/contacts/${contact.id}`}>{contact.full_name}</BackLink>
-        <h1 className="mt-2 title">Edit client</h1>
-      </div>
+    <Page {...PAGE} business={membership.workspace.name} back={{ href: `/contacts/${contact.id}`, label: contact.full_name }}>
       <ContactForm
         action={updateContact}
         contactId={contact.id}
@@ -40,7 +43,7 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
         defaults={{
           fullName: contact.full_name,
           email: contact.email ?? "",
-          phone: contact.phone ?? "",
+          phone: contact.phone ? formatPhone(contact.phone) : "",
           companyName: contact.company_name ?? "",
           source: contact.source ?? "",
           lifecycle: contact.lifecycle,
@@ -50,6 +53,6 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
         submitLabel="Save changes"
         cancelHref={`/contacts/${contact.id}`}
       />
-    </>
+    </Page>
   );
 }

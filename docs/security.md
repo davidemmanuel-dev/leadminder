@@ -114,3 +114,12 @@ For every application table:
 ## Reporting a problem
 
 If you suspect a security issue or data exposure, stop and tell the product owner immediately. Do not test it against production data.
+
+## Supabase advisor warnings (reviewed 2026-12-23, development project)
+
+| Warning | Verdict |
+|---|---|
+| 8 membership functions run with raised rights and can be called by signed-in users | Intended. Each one checks who is calling, `anon` can't run them, `search_path` is empty, and `supabase/tests/` covers them. Moving the checks out would weaken them. |
+| Leaked-password protection is off | Matters before real customers. Needs Supabase's Pro plan. |
+| 3 foreign keys without an index (who created a workspace, who sent or accepted an invitation) | Only slows down deleting a user when there are many rows. Needs a migration, so the owner decides. |
+| 14 unused indexes | Expected: the project is almost empty. Keep them, and look again once there is real use. |

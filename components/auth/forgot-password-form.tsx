@@ -18,8 +18,8 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-5">
         <FormAlert tone="success">{state.message}</FormAlert>
-        <p className="text-center text-sm">
-          <Link href="/login" className="font-medium text-accent-500 hover:text-accent-500">
+        <p className="look-body text-center">
+          <Link href="/login" className="link inline-flex min-h-11 items-center">
             Back to sign in
           </Link>
         </p>
@@ -50,8 +50,8 @@ export function ForgotPasswordForm() {
       <SubmitButton pending={pending} pendingLabel="Sending…">
         Send reset link
       </SubmitButton>
-      <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-accent-500 hover:text-accent-500">
+      <p className="look-body text-center">
+        <Link href="/login" className="link inline-flex min-h-11 items-center">
           Back to sign in
         </Link>
       </p>

@@ -50,7 +50,7 @@ export async function createDeal(_prev: FormState, formData: FormData): Promise<
   const parsed = dealSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
 
-  const { membership } = await requireWorkspace("/deals/new");
+  const { membership } = await requireWorkspace(`/deals/new?contact=${parsed.data.contactId}`);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("deals")

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { FormButtons } from "@/components/ui/form-buttons";
 import { SelectField } from "@/components/ui/select-field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { LIFECYCLE_LABELS, LIFECYCLES, SOURCE_SUGGESTIONS } from "@/lib/validation/contact";
@@ -28,6 +28,7 @@ const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LA
 
 export function ContactForm({ action, defaults = {}, contactId, teammates, isNew = false, submitLabel, cancelHref }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("client");
   const errors = state.fieldErrors ?? {};
   const value = (name: keyof NonNullable<ContactFormProps["defaults"]>) => state.values?.[name] ?? defaults[name] ?? "";
   const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
@@ -63,7 +64,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
   );
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {contactId && <input type="hidden" name="contactId" value={contactId} />}
 
@@ -76,7 +77,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
           autoComplete="off"
           inputMode="tel"
           maxLength={40}
-          hint="Include the country code for WhatsApp, e.g. +234."
+          hint="Spaces are fine. For another country, start with +."
           defaultValue={value("phone")}
           error={errors.phone}
         />
@@ -100,7 +101,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
             </div>
           </fieldset>
           <details open={Boolean(errors.companyName || errors.source || errors.ownerId || errors.lifecycle)}>
-            <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent-500">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-accent-500">
               More details (optional)
             </summary>
             <div className="pt-3">{details}</div>
@@ -113,16 +114,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
         </>
       )}
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="btn btn-text text-ink-2">
-          Cancel
-        </Link>
-        <div className="sm:w-48">
-          <SubmitButton pending={pending} pendingLabel="Saving…">
-            {submitLabel}
-          </SubmitButton>
-        </div>
-      </div>
+      <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
     </form>
   );
 }

@@ -39,9 +39,10 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   const group = (name: string) => page.getByRole("region", { name, exact: true });
 
   // 1. Nothing planned yet: Today says what to do.
-  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Add a client" })).toBeHidden();
-  await page.getByRole("link", { name: "Add your first client" }).click();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
+  // The round + is hidden here, so there is only one way to add a client.
+  await expect(page.getByRole("link", { name: "Add a client" }).filter({ visible: true })).toHaveCount(1);
+  await page.getByRole("link", { name: "Add a client" }).filter({ visible: true }).click();
   await expect(page).toHaveURL("/contacts/new");
 
   // 2. Two people for today and one with no follow-up.
@@ -59,6 +60,16 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await expect(group("Today")).toContainText("Wants a website");
   await expect(group("Today")).toContainText("Tunde Bello");
   await expect(page.getByText("Quiet Person").filter({ visible: true })).toHaveCount(0);
+
+  // The most urgent person is open. Tapping another name opens theirs instead; chips narrow the list.
+  await expect(page.getByRole("link", { name: "Call Ada Obi" })).toHaveAttribute("href", "tel:08031234567");
+  await page.getByRole("button", { name: /Tunde Bello/, expanded: false }).click();
+  await expect(page.getByRole("link", { name: "Open Tunde's page" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Call Ada Obi" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Late 0" }).click();
+  await expect(page.getByText("Nobody is late.")).toBeVisible();
+  await page.getByRole("button", { name: "All 2" }).click();
+  await page.getByRole("button", { name: /Ada Obi/, expanded: false }).click();
 
   // 4. Finish Ada's: say what happened and when to follow up next.
   await page.getByRole("button", { name: "Mark Ada Obi done" }).click();
@@ -96,6 +107,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await expect(page.getByRole("button", { name: "I've reached Ada" })).toBeVisible();
   await page.goto("/today");
   await expect(group("Late")).toContainText("Send portfolio");
+  await expect(page.getByText("1 person has been waiting on you")).toBeVisible();
   await page.goto(adaUrl);
   await page.getByRole("link", { name: "Change follow-up: Send portfolio" }).click();
   await expect(page).toHaveURL(/\/follow-ups\/.+\/edit$/);
@@ -123,6 +135,16 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
 
   // 10. The dark look is remembered, and no page scrolls sideways on a small phone.
   await page.goto("/more");
+  // "Phone" follows the phone, even while the page is open, and is remembered.
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Phone" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Phone" })).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).not.toHaveAttribute("data-theme");
   await page.getByRole("button", { name: "Dark" }).click();
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/team", "/profile", "/more", "/more/messages", "/more/summary", "/more/summary/email", "/contacts/import", adaUrl]) {

@@ -50,7 +50,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.getByLabel("Business name").fill("Ada's Studio");
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page).toHaveURL("/today");
-  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   // 4. Signed-in users are sent away from the login page.
   await page.goto("/login");

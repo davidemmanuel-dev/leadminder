@@ -82,7 +82,7 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   const upload = (name: string, text: string) => page.getByLabel("Spreadsheet file").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 
   // 1. A file that isn't a spreadsheet.
-  await page.getByRole("link", { name: "Import from a spreadsheet" }).click();
+  await page.getByRole("link", { name: "Or import a spreadsheet" }).click();
   await upload("photo.pdf", "x");
   await expect(page.getByRole("heading", { name: "We couldn't open that file" })).toBeVisible();
   await page.getByRole("button", { name: "Choose another file" }).click();
@@ -117,10 +117,10 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   await expect(page.getByText("Twice in your spreadsheet · row 4")).toBeVisible();
   await page.getByRole("link", { name: "See your clients" }).click();
   await expect(page.getByText("2 clients", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Ada Obi/ })).toContainText("08031234567");
+  await expect(page.getByRole("link", { name: /Ada Obi/ })).toContainText("080 3123 4567");
 
   // 5. A real Excel file with the same two phone numbers adds nobody twice.
-  await page.getByRole("link", { name: "Import" }).click();
+  await page.getByRole("link", { name: "Import", exact: true }).click();
   await page.getByLabel("Spreadsheet file").setInputFiles("tests/fixtures/clients.xlsx");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Might already be in your clients as Ada Obi (same phone number)")).toBeVisible();
@@ -153,6 +153,12 @@ test("turn on the morning summary and see tomorrow's email", async ({ page }) =>
   await expect(email.getByRole("heading", { name: "Good morning, Chika." })).toBeVisible();
   await expect(email.getByText("Ada Obi")).toBeVisible();
   await expect(email.getByRole("link", { name: "Open Today in LeadMinder" })).toHaveAttribute("href", /\/today$/);
+  // The frame is exactly as tall as the email, on any screen: nothing cut off, nothing empty.
+  const spare = () => email.locator("body").evaluate((body) => window.innerHeight - body.getBoundingClientRect().bottom);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => Math.abs(await spare())).toBeLessThanOrEqual(2);
+  }
 
   await page.goto("/more/summary");
   await page.getByRole("switch").click();

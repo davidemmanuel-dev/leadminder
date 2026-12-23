@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { TopBar } from "@/components/look/top-bar";
 import { EmailFrame } from "@/components/summary/email-frame";
 import { BackLink } from "@/components/ui/back-link";
 import { ListSkeleton } from "@/components/ui/skeleton";
@@ -13,17 +14,29 @@ import { summaryEmail } from "@/supabase/functions/_shared/summary-email";
 
 export const metadata: Metadata = { title: "Tomorrow's email" };
 
+const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
+const TITLE = (
+  <>
+    <BackLink href="/more/summary">Morning summary</BackLink>
+    <h1 className="look-title flex min-h-11 items-center">Tomorrow&apos;s email</h1>
+  </>
+);
+
 export default function SummaryEmailPage() {
   return (
-    <div className="flex animate-slide-in flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <BackLink href="/more/summary">Back</BackLink>
-        <h1 className="small text-ink-3">Preview of the email</h1>
-      </div>
-      <Suspense fallback={<ListSkeleton label="Loading the email" />}>
-        <Email />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/more" />
+          <main className={PAGE}>
+            {TITLE}
+            <ListSkeleton label="Loading the email" />
+          </main>
+        </>
+      }
+    >
+      <Email />
+    </Suspense>
   );
 }
 
@@ -46,13 +59,18 @@ async function Email() {
   );
   return (
     <>
-      <div className="card">
-        <p className="small num text-ink-2 wrap-anywhere">
-          From <strong className="text-ink">LeadMinder</strong> · to {user.email} · {clockLabel(sendAt)}
-        </p>
-        <p className="num mt-1 text-lg font-extrabold">{subject}</p>
-      </div>
-      <EmailFrame html={html} title="Tomorrow's morning summary" />
+      <TopBar current="/more" business={membership.workspace.name} />
+      <main className={`${PAGE} animate-slide-in`}>
+        {TITLE}
+        <p className="look-body text-ink-2">This is what you&apos;ll get if nothing changes before then.</p>
+        <div className="pt-5 pb-3">
+          <p className="look-name num">{subject}</p>
+          <p className="small num font-semibold text-ink-2 wrap-anywhere">
+            From LeadMinder · to {user.email} · {clockLabel(sendAt)}
+          </p>
+        </div>
+        <EmailFrame html={html} title="Tomorrow's morning summary" />
+      </main>
     </>
   );
 }

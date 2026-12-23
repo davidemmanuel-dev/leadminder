@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FollowUpForm } from "@/components/follow-ups/follow-up-form";
+import { Page } from "@/components/look/page";
 import { ActionButton } from "@/components/ui/action-button";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { OpenPage } from "@/components/ui/open-page";
@@ -12,13 +13,19 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Change follow-up" };
 
+const PAGE = { current: "/today", title: "Change follow-up" };
+
 export default function EditFollowUpPage({ params }: PageProps<"/follow-ups/[id]/edit">) {
   return (
-    <div >
-      <Suspense fallback={<FormSkeleton fields={4} />}>
-        <EditFollowUp params={params} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <FormSkeleton fields={4} />
+        </Page>
+      }
+    >
+      <EditFollowUp params={params} />
+    </Suspense>
   );
 }
 
@@ -31,15 +38,21 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
   if (followUp.done) {
     return (
       <OpenPage href={`/contacts/${followUp.contact.id}`}>
-        <FormSkeleton fields={4} />
+        <Page {...PAGE}>
+          <FormSkeleton fields={4} />
+        </Page>
       </OpenPage>
     );
   }
   const teammates = await listTeammates(membership.workspace.id);
 
   return (
-    <div className="space-y-8">
-      <h1 className="wrap-anywhere title">Follow-up with {followUp.contact.full_name}</h1>
+    <Page
+      current="/today"
+      business={membership.workspace.name}
+      back={{ href: `/contacts/${followUp.contact.id}`, label: followUp.contact.full_name }}
+      title={`Follow-up with ${followUp.contact.full_name}`}
+    >
       <FollowUpForm
         action={updateFollowUp}
         defaults={{
@@ -54,8 +67,8 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
         submitLabel="Save changes"
         cancelHref={`/contacts/${followUp.contact.id}`}
       />
-      <div className="flex items-center justify-between gap-4 pt-4">
-        <p className="text-sm text-ink-2">Added by mistake? Deleting can&apos;t be undone.</p>
+      <div className="flex items-center justify-between gap-4 pt-6">
+        <p className="look-body text-ink-2">Added by mistake? Deleting can&apos;t be undone.</p>
         <ActionButton
           action={deleteFollowUp}
           fields={{ followUpId: followUp.id }}
@@ -66,6 +79,6 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
           Delete follow-up
         </ActionButton>
       </div>
-    </div>
+    </Page>
   );
 }

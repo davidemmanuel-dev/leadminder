@@ -33,14 +33,15 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await page.getByRole("link", { name: "Clients", exact: true }).click();
   await expect(page).toHaveURL("/contacts");
   await expect(page.getByRole("heading", { name: "No clients yet" })).toBeVisible();
-  // One button for one job: no floating + here, but it is there on Deals.
-  const plus = page.getByRole("link", { name: "Add a client", exact: true });
-  await expect(plus).toBeHidden();
+  // One button for one job: the big one here, and the floating + on Deals.
+  const plus = page.getByRole("link", { name: "Add a client", exact: true }).filter({ visible: true });
+  await expect(plus).toHaveCount(1);
+  await expect(plus).toHaveText("Add a client");
   await page.getByRole("link", { name: "Deals", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
   await expect(plus).toBeVisible();
   await page.getByRole("link", { name: "Clients", exact: true }).click();
-  await page.getByRole("link", { name: "Add your first client" }).click();
+  await plus.click();
 
   // 2. The name is required, checked on the server.
   await page.getByRole("button", { name: "Save client" }).click();
@@ -75,10 +76,13 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await page.goto("/contacts");
   await expect(page.getByText("2 clients")).toBeVisible();
   await expect(plus).toBeVisible();
+  const chips = page.getByRole("navigation", { name: "Filter by label" });
+  await expect(chips).toHaveText("All 2New leads 1Customers 1Inactive 0");
   await page.getByLabel("Search clients").fill("weddings");
   await expect(page).toHaveURL("/contacts?q=weddings");
   await expect(contactRow(page, "Ada Lead")).toBeVisible();
   await expect(contactRow(page, "Bola Customer")).toHaveCount(0);
+  await expect(chips).toHaveText("All 1New leads 1Customers 0Inactive 0");
 
   await page.goto("/contacts?status=lead");
   await expect(contactRow(page, "Ada Lead")).toBeVisible();

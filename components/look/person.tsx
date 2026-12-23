@@ -1,0 +1,74 @@
+import { initials } from "@/lib/format/name";
+
+export const WHEN_COLOURS = { late: "text-warn-600", today: "text-accent-700", soon: "text-ink-2" };
+
+const LABELS = {
+  lead: { text: "New lead", dot: "bg-(--dot-lead)" },
+  customer: { text: "Customer", dot: "bg-(--dot-paid)" },
+  inactive: { text: "Inactive", dot: "bg-ink-3" },
+  waiting: { text: "Waiting on payment", dot: "bg-(--dot-waiting)" },
+  paid: { text: "Paid", dot: "bg-(--dot-paid)" },
+};
+
+const TINTS = [
+  "bg-(--terracotta) text-(--on-terracotta)",
+  "bg-(--leaf) text-(--on-leaf)",
+  "bg-(--plum) text-(--on-plum)",
+  "bg-(--honey) text-(--on-honey)",
+];
+
+/** Someone's initials. The colour comes from their id, so it never changes. */
+export function PersonAvatar({ id, name, large = false }: { id: string; name: string; large?: boolean }) {
+  const tint = TINTS[Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % TINTS.length];
+  return (
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-black ${large ? "size-16 text-[22px]" : "size-[50px] text-[17px]"} ${tint}`}>
+      {initials(name)}
+    </span>
+  );
+}
+
+/** A label as a small pill: a coloured dot, always with its words. */
+export function PersonLabel({ label, note }: { label: keyof typeof LABELS; note?: string | null }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+      <span className="label">
+        <span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${LABELS[label].dot}`} />
+        {LABELS[label].text}
+      </span>
+      {note && <span className="small min-w-0 font-semibold text-ink-2 wrap-anywhere">{note}</span>}
+    </span>
+  );
+}
+
+export type PersonSummaryProps = {
+  id: string;
+  name: string;
+  /** What to do next. */
+  what: string;
+  when: string;
+  due: keyof typeof WHEN_COLOURS;
+  label: keyof typeof LABELS;
+  /** Said after the label, such as "for Bola". */
+  note?: string | null;
+  /** Shows all of `what`, however long. */
+  full?: boolean;
+};
+
+export const ROW = "flex w-full items-center gap-3 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-selected sm:rounded-card sm:px-6";
+
+/** The three lines of a person in a list. Goes inside a button or link with the ROW classes. */
+export function PersonSummary({ id, name, what, when, due, label, note, full = false }: PersonSummaryProps) {
+  return (
+    <>
+      <PersonAvatar id={id} name={name} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="look-name min-w-0">{name}</span>
+          <span className={`small num shrink-0 font-bold ${WHEN_COLOURS[due]}`}>{when}</span>
+        </span>
+        <span className={`look-body num text-ink-2 wrap-anywhere ${full ? "" : "line-clamp-2"}`}>{what}</span>
+        <PersonLabel label={label} note={note} />
+      </span>
+    </>
+  );
+}

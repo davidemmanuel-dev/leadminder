@@ -1,8 +1,11 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { Fragment, useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
+import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { BUBBLE } from "@/components/look/bubble";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
 import { firstName } from "@/lib/format/name";
@@ -14,34 +17,72 @@ type MessageListProps = { messages: MessageTemplate[]; businessName: string; sam
 
 export function MessageList({ messages, businessName, sampleName }: MessageListProps) {
   const [editing, setEditing] = useState<MessageTemplate | "new" | null>(null);
+  useReopen("message-", (id) => setEditing(id === "new" ? "new" : (messages.find((message) => message.id === id) ?? null)));
+  function close() {
+    forgetDraft();
+    setEditing(null);
+  }
+
   return (
     <>
-      {messages.length === 0 && (
-        <div className="flex flex-col items-center gap-2.5 px-3 py-8 text-center">
-          <h2 className="text-[19px] font-extrabold">No messages yet</h2>
-          <p className="max-w-72 text-[15px] text-ink-2">Save the things you type to clients again and again, like a quote or a payment reminder.</p>
-        </div>
+      {messages.length === 0 ? (
+        <>
+          <h1 className="sr-only">Ready-made messages</h1>
+          <section className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 text-center">
+            <ShopDrawing />
+            <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">No messages yet</h2>
+            <p className="look-body max-w-[300px] text-ink-2">Save the things you type to clients again and again, like a quote or a payment reminder.</p>
+            <button type="button" onClick={() => setEditing("new")} className="pill pill-main pill-big mt-1.5 w-full">
+              New message
+            </button>
+          </section>
+        </>
+      ) : (
+        <>
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <h1 className="look-title">Ready-made messages</h1>
+            <button type="button" onClick={() => setEditing("new")} className="pill pill-main">
+              New message
+            </button>
+          </div>
+          <p className="look-body pt-1.5 text-ink-2">
+            Everyone at {businessName} can use these. We swap <strong className="text-accent-700">{NAME_TAG}</strong> for the client&apos;s first name.
+          </p>
+          <ul className="-mx-4 pt-3 sm:-mx-6">
+            {messages.map((message) => (
+              <li key={message.id}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(message)}
+                  className="flex w-full flex-col gap-1.5 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-selected sm:rounded-card sm:px-6"
+                >
+                  <span className="look-name">{message.title}</span>
+                  <span className={BUBBLE}>
+                    <span className="line-clamp-3">
+                      <WithNameTag text={message.body} />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      {messages.length > 0 && (
-        <ul className="flex flex-col gap-3.5">
-          {messages.map((message) => (
-            <li key={message.id}>
-              <button type="button" onClick={() => setEditing(message)} className="press w-full rounded-[14px] bg-soft px-4 py-3.5 text-left whitespace-normal">
-                <span className="block font-bold wrap-anywhere">{message.title}</span>
-                <span className="mt-1 line-clamp-2 text-sm text-ink-2 wrap-anywhere">{message.body}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" onClick={() => setEditing("new")} className="btn btn-main">
-        New message
-      </button>
       {editing && (
-        <MessageEditor message={editing === "new" ? null : editing} businessName={businessName} sampleName={sampleName} onClose={() => setEditing(null)} />
+        <MessageEditor message={editing === "new" ? null : editing} businessName={businessName} sampleName={sampleName} onClose={close} />
       )}
     </>
   );
+}
+
+/** The text, with {name} standing out. */
+function WithNameTag({ text }: { text: string }) {
+  return text.split(NAME_TAG).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <strong className="font-extrabold text-accent-700">{NAME_TAG}</strong>}
+      {part}
+    </Fragment>
+  ));
 }
 
 type MessageEditorProps = { message: MessageTemplate | null; businessName: string; sampleName: string; onClose: () => void };
@@ -49,6 +90,7 @@ type MessageEditorProps = { message: MessageTemplate | null; businessName: strin
 function MessageEditor({ message, businessName, sampleName, onClose }: MessageEditorProps) {
   const id = useId();
   const bodyField = useRef<HTMLTextAreaElement>(null);
+  const draft = useDraft(`message-${message?.id ?? "new"}`);
   const [title, setTitle] = useState(message?.title ?? "");
   const [body, setBody] = useState(message?.body ?? "");
   const [problem, setProblem] = useState<string | null>(null);
@@ -106,6 +148,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
   return (
     <Sheet label={message ? "Edit message" : "New message"} onClose={onClose}>
       <form
+        ref={draft}
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -113,20 +156,17 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
         noValidate
         className="flex flex-col gap-3"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="look-title">{message ? "Edit message" : "New message"}</h2>
           <button type="button" onClick={onClose} className="min-h-11 text-ink-2">
             Cancel
-          </button>
-          <h2 className="text-[17px] font-extrabold">{message ? "Edit message" : "New message"}</h2>
-          <button type="submit" disabled={pending} className="min-h-11 font-extrabold text-accent-500">
-            {pending && !confirming ? "Saving…" : "Save"}
           </button>
         </div>
         <div>
           <label htmlFor={`${id}-title`} className="field-label">
             Name of the message
           </label>
-          <input id={`${id}-title`} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} autoComplete="off" placeholder="e.g. Payment reminder" className="field" />
+          <input id={`${id}-title`} name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} autoComplete="off" placeholder="e.g. Payment reminder" className="field" />
         </div>
         <div>
           <label htmlFor={`${id}-body`} className="field-label">
@@ -135,6 +175,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
           <textarea
             ref={bodyField}
             id={`${id}-body`}
+            name="body"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             rows={5}
@@ -143,25 +184,29 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
             className="field resize-none leading-snug"
           />
         </div>
-        <button type="button" onClick={addName} className="btn btn-soft self-start">
+        <button type="button" onClick={addName} className="pill self-start">
           + Client&apos;s first name
         </button>
-        <div className="rounded-xl bg-soft px-3.5 py-3">
-          <p className="small font-bold text-ink-3">{firstName(sampleName)} would see</p>
-          <p className="quote mt-1 pl-2 text-[15px] whitespace-pre-wrap wrap-anywhere">
-            {body.trim() ? `“${fillMessage(body.trim(), sampleName)}”` : "Your message will show here."}
-          </p>
+        <div>
+          <p className="small mb-1.5 font-semibold text-ink-2">{firstName(sampleName)} would see</p>
+          <p className={BUBBLE}>{body.trim() ? `“${fillMessage(body.trim(), sampleName)}”` : "Your message will show here."}</p>
         </div>
-        {problem && (
-          <p role="alert" className="text-sm font-semibold text-warn-600">
-            {problem}
-          </p>
-        )}
         {message && (
-          <button type="button" onClick={() => setConfirming(true)} className="btn btn-text text-warn-600">
+          <button type="button" onClick={() => setConfirming(true)} className="btn btn-text -ml-3 self-start text-warn-600">
             Delete this message
           </button>
         )}
+        {/* Stays in reach above the keyboard on small phones. */}
+        <div className="sticky bottom-0 flex flex-col gap-2 bg-surface py-2">
+          {problem && (
+            <p role="alert" className="text-sm font-semibold text-warn-600">
+              {problem}
+            </p>
+          )}
+          <button type="submit" disabled={pending} className="pill pill-main pill-big">
+            {pending && !confirming ? "Saving…" : "Save"}
+          </button>
+        </div>
       </form>
       {confirming && message && (
         <Sheet middle label="Delete message" onClose={() => setConfirming(false)}>

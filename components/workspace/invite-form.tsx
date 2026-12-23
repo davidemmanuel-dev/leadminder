@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { inviteMember } from "@/app/(app)/team/actions";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -12,6 +13,7 @@ import { ROLE_LABELS } from "@/lib/workspace/roles";
 
 export function InviteForm({ roles }: { roles: Role[] }) {
   const [state, formAction, pending] = useActionState(inviteMember, initialFormState);
+  const draft = useDraft("invite", state.status === "success" && state);
   const [copied, setCopied] = useState<string | null>(null);
   const errors = state.fieldErrors ?? {};
   const link = state.status === "success" ? state.values?.link : undefined;
@@ -30,7 +32,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
         <div className="space-y-3 rounded-card bg-accent-50 p-4">
-          <p role="status" className="text-sm text-accent-700">
+          <p role="status" className="look-body text-accent-700">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -47,14 +49,14 @@ export function InviteForm({ roles }: { roles: Role[] }) {
             <button
               type="button"
               onClick={() => copy(link)}
-              className="btn bg-accent-500 text-on-accent"
+              className="pill pill-main min-h-12 px-5"
             >
               {copied === link ? "Copied" : "Copy link"}
             </button>
           </div>
         </div>
       )}
-      <form action={formAction} className="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-start" noValidate>
+      <form ref={draft} action={formAction} className="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-start" noValidate>
         <Field
           name="email"
           type="email"
@@ -72,7 +74,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           error={errors.role}
         />
         <div className="sm:col-span-2">
-          <SubmitButton pending={pending} pendingLabel="Creating link…">
+          <SubmitButton pending={pending} pendingLabel="Creating link…" variant={link ? "secondary" : "primary"}>
             Create invitation link
           </SubmitButton>
         </div>

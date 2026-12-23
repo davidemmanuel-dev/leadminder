@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -15,11 +16,12 @@ const createAndOpen = thenOpen(createWorkspace, "/today");
 
 export function CreateWorkspaceForm({ timeZones }: { timeZones: string[] }) {
   const [state, formAction, pending] = useActionState(createAndOpen, initialFormState);
+  const draft = useDraft("workspace");
   const errors = state.fieldErrors ?? {};
   const timeZoneOptions = timeZones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       <Field
         name="name"

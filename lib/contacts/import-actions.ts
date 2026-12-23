@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanPhone } from "@/lib/format/phone";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspace } from "@/lib/workspace/current";
@@ -74,7 +75,7 @@ export async function importClients(input: unknown, addAnyway: number[]): Promis
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("contacts")
-      .insert(adding.map((r) => ({ workspace_id: workspaceId, full_name: r.name, phone: r.phone, email: r.email, owner_id: userId })))
+      .insert(adding.map((r) => ({ workspace_id: workspaceId, full_name: r.name, phone: cleanPhone(r.phone), email: r.email, owner_id: userId })))
       .select("created_at");
     if (error || !data) return { ok: false, message: GENERIC };
     return { ok: true, added: adding.length, skipped, importedAt: data[0]?.created_at ?? null };

@@ -1,8 +1,8 @@
-export function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+export function AuthHeading({ title, subtitle }: { title: string; subtitle?: React.ReactNode }) {
   return (
-    <div className="text-center">
-      <h1 className="title-sub">{title}</h1>
-      {subtitle && <p className="mt-2 text-sm text-ink-2">{subtitle}</p>}
+    <div className="mb-6">
+      <h1 className="look-headline">{title}</h1>
+      {subtitle && <p className="look-body mt-2 text-ink-2">{subtitle}</p>}
     </div>
   );
 }

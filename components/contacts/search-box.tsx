@@ -24,7 +24,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
   return (
     <form action="/contacts" method="get" role="search" className="relative" aria-busy={pending}>
       {status && <input type="hidden" name="status" value={status} />}
-      <Icon name="search" className="pointer-events-none absolute top-3.5 left-3.5 size-[18px] text-ink-3" weight={2.2} />
+      <Icon name="search" className="pointer-events-none absolute top-[15px] left-4 size-[18px] text-ink-3" weight={2.2} />
       <input
         name="q"
         type="search"
@@ -34,7 +34,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
         maxLength={100}
         autoComplete="off"
         placeholder="Search by name or business"
-        className="field border-line bg-soft pl-10"
+        className="field rounded-full border-transparent bg-soft pl-11"
       />
     </form>
   );

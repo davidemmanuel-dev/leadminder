@@ -54,7 +54,8 @@ export async function createFollowUp(_prev: FormState, formData: FormData): Prom
   const parsed = newFollowUpSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
 
-  const { membership } = await requireWorkspace("/follow-ups/new");
+  const about = new URLSearchParams({ contact: parsed.data.contactId, ...(parsed.data.dealId && { deal: parsed.data.dealId }) });
+  const { membership } = await requireWorkspace(`/follow-ups/new?${about}`);
   const supabase = await createClient();
   const { error } = await supabase.from("follow_ups").insert({
     ...toFollowUpRow(parsed.data),
@@ -111,7 +112,7 @@ export async function completeFollowUp(_prev: FormState, formData: FormData): Pr
     return { status: "error", message: parsed.error.issues[0]?.message ?? GENERIC, fieldErrors: toFieldErrors(parsed.error), values };
   }
 
-  const { membership } = await requireWorkspace("/today");
+  const { membership } = await requireWorkspace(returnPath(formData.get("from")));
   const supabase = await createClient();
   const { data: nextId, error } = await supabase.rpc("complete_follow_up", {
     target_follow_up_id: parsed.data.followUpId,

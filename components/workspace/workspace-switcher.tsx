@@ -12,32 +12,36 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
   const others = people - 1;
 
   return (
-    <details className="group rounded-card bg-soft">
-      <summary className="flex list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-500 font-extrabold text-on-accent">
+    <details className="rounded-card bg-selected">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-gold-500 text-[17px] font-black text-on-gold">
           {initials(name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="sr-only">Workspace: </span>
-          <span className="block text-[17px] font-bold wrap-anywhere">{name}</span>
-          <span className="num block text-sm text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
+          <span className="look-name block">{name}</span>
+          <span className="small num block font-semibold text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
         </span>
-        <span className="small font-bold text-accent-500">Switch</span>
+        <span className="text-sm font-bold text-accent-500">Switch</span>
       </summary>
       <div className="px-4 pb-3">
         <ul>
-          {memberships.map((m) => (
-            <li key={m.workspace.id}>
-              <form action={switchWorkspace}>
-                <input type="hidden" name="workspaceId" value={m.workspace.id} />
-                <button type="submit" aria-current={m.workspace.id === activeId ? "true" : undefined} className="min-h-11 w-full truncate text-left font-semibold aria-[current=true]:text-accent-700">
-                  {m.workspace.name}
-                </button>
-              </form>
-            </li>
-          ))}
+          {memberships.map((m) => {
+            const open = m.workspace.id === activeId;
+            return (
+              <li key={m.workspace.id}>
+                <form action={switchWorkspace}>
+                  <input type="hidden" name="workspaceId" value={m.workspace.id} />
+                  <button type="submit" aria-current={open ? "true" : undefined} className="look-body flex min-h-11 w-full items-center justify-between gap-3 text-left whitespace-normal aria-[current=true]:text-accent-700">
+                    <span className="min-w-0 wrap-anywhere">{m.workspace.name}</span>
+                    {open && <span className="small shrink-0 font-semibold">Open now</span>}
+                  </button>
+                </form>
+              </li>
+            );
+          })}
         </ul>
-        <Link href="/onboarding" className="btn btn-text -ml-3">
+        <Link href="/onboarding" className="link inline-flex min-h-11 items-center text-[15px]">
           Create a workspace
         </Link>
       </div>

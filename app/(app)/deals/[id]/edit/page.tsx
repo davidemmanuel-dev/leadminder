@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
-import { BackLink } from "@/components/ui/back-link";
+import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
 import { updateDeal } from "@/lib/deals/actions";
@@ -11,13 +11,19 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Edit deal" };
 
+const PAGE = { current: "/deals", title: "Edit deal" };
+
 export default function EditDealPage({ params }: PageProps<"/deals/[id]/edit">) {
   return (
-    <div className="space-y-6">
-      <Suspense fallback={<FormSkeleton fields={5} />}>
-        <EditDeal params={params} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <FormSkeleton fields={5} />
+        </Page>
+      }
+    >
+      <EditDeal params={params} />
+    </Suspense>
   );
 }
 
@@ -31,11 +37,7 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
   if (!contacts.some((c) => c.id === deal.contact.id)) contacts.unshift({ id: deal.contact.id, name: deal.contact.full_name });
 
   return (
-    <>
-      <div>
-        <BackLink href={`/deals/${deal.id}`}>{deal.title}</BackLink>
-        <h1 className="mt-2 title">Edit deal</h1>
-      </div>
+    <Page {...PAGE} business={membership.workspace.name} back={{ href: `/deals/${deal.id}`, label: deal.title }}>
       <DealForm
         action={updateDeal}
         dealId={deal.id}
@@ -55,6 +57,6 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
         submitLabel="Save changes"
         cancelHref={`/deals/${deal.id}`}
       />
-    </>
+    </Page>
   );
 }
