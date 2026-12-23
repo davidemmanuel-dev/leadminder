@@ -64,7 +64,7 @@ For every application table:
 - The database sets `id`, `created_by`, `currency` (copied from the workspace), `stage_changed_at`, `closed_at` and the timestamps; users cannot choose or forge them.
 - The pipeline-total functions run as the caller (`SECURITY INVOKER`), so RLS decides which deals count; anonymous visitors cannot call them. No new `SECURITY DEFINER` functions were added.
 - The "won deal makes the contact a customer" trigger also runs as the caller, so it can only change contacts the user could change anyway.
-- Tests: `supabase/tests/04_deals.test.sql` (47 checks), including linking a deal to another workspace's contact, forging the currency, and a person in two workspaces trying to move a deal between them.
+- Tests: `supabase/tests/04_deals.test.sql` (49 checks), including linking a deal to another workspace's contact, forging the currency, and a person in two workspaces trying to move a deal between them.
 
 ## Known open items
 
@@ -86,6 +86,7 @@ For every application table:
 - Sign-up, sign-in, password reset and profile changes run as **Server Actions**. Each validates input with Zod (`lib/validation/auth.ts`) on the server, whatever the browser sent.
 - Error messages come from `lib/auth/errors.ts`; raw Supabase errors are never shown.
 - Sign-up and forgot-password give the same answer whether or not an email is registered, so they cannot be used to discover accounts.
+- Changing a password while signed in needs the current password. Resetting a forgotten one relies on the emailed link instead.
 - Email links go to `/auth/confirm`, which verifies the token hash and only redirects to same-site paths (`lib/auth/redirect.ts`).
 - Sign-out is POST-only (`/auth/signout`).
 - `proxy.ts` refreshes the session and redirects early. The signed-in layout (`app/(app)/layout.tsx`) and each action verify the user again with `getClaims()`.

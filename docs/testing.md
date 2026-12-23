@@ -28,6 +28,8 @@ Real keys must never be committed.
 - `tests/e2e/contacts-flow.spec.ts` is the contacts journey: add contacts, check the WhatsApp and email links, search, filter by status, edit, delete, and confirm that another business cannot open the contact's page. Same requirements as the auth flow.
 - `tests/e2e/deals-flow.spec.ts` is the deals journey: add a contact and a deal from their page, server-side checks on the title and value, move a deal, see exact pipeline totals on the board, lose a deal with a reason and win one from the board (the contact becomes a customer), the list view, editing, another business cannot open the deal, and deleting. Same requirements as the auth flow.
 
+If port 3000 is busy, use another one for both the app and the links in emails: set `E2E_PORT=3100` for the tests and `SUPABASE_AUTH_SITE_URL=http://localhost:3100` before `npx supabase start`.
+
 Run them locally after a build:
 
 ```bash

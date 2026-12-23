@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  changePasswordSchema,
   emailOnlySchema,
   newPasswordSchema,
   profileSchema,
@@ -102,6 +103,16 @@ describe("other schemas", () => {
     expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "longenough" }).success).toBe(true);
     expect(newPasswordSchema.safeParse({ password: "short", confirmPassword: "short" }).success).toBe(false);
     expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "other" }).success).toBe(false);
+  });
+
+  it("changePasswordSchema needs the current password as well as a valid new one", () => {
+    const next = { password: "longenough", confirmPassword: "longenough" };
+    expect(changePasswordSchema.safeParse({ ...next, currentPassword: "x" }).success).toBe(true);
+    for (const currentPassword of [undefined, ""]) {
+      const result = changePasswordSchema.safeParse({ ...next, currentPassword });
+      expect(!result.success && toFieldErrors(result.error)).toEqual({ currentPassword: "Enter your current password." });
+    }
+    expect(changePasswordSchema.safeParse({ ...next, confirmPassword: "other", currentPassword: "x" }).success).toBe(false);
   });
 
   it("profileSchema trims the name", () => {

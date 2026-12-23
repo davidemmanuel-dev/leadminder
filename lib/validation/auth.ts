@@ -49,6 +49,15 @@ export const newPasswordSchema = z
   .object({ password: newPassword, confirmPassword })
   .refine(passwordsMatch, mismatch);
 
+/** Changing a password while signed in. Resetting a forgotten one uses newPasswordSchema. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string({ error: "Enter your current password." }).min(1, "Enter your current password."),
+    password: newPassword,
+    confirmPassword,
+  })
+  .refine(passwordsMatch, mismatch);
+
 export const profileSchema = z.object({ fullName });
 
 export type FieldErrors = Partial<Record<string, string>>;

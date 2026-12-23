@@ -2,7 +2,7 @@
 
 **Never miss a lead.** LeadMinder is a simple CRM for freelancers, agencies and small service businesses: manage every client, track every opportunity and never miss an important follow-up.
 
-> Status: early development. Registration exists; login, workspaces and CRM features are in progress. See [docs/roadmap.md](docs/roadmap.md).
+> Status: early development. Accounts, workspaces, invitations, contacts and deals work; follow-ups are next. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Tech stack
 
@@ -37,6 +37,7 @@ Requirements: Node.js 22 or newer, npm, and access to the LeadMinder Supabase de
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate Next.js route types, then run the TypeScript compiler |
 | `npm test` | Run the unit tests once (`npm run test:watch` to keep watching) |
+| `npm run test:e2e` | Run the browser tests against a production build ([details](docs/testing.md)) |
 
 ## Documentation
 
