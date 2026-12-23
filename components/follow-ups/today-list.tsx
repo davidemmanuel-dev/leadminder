@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReopen } from "@/components/drafts";
 import { DoneForm } from "@/components/follow-ups/done-form";
@@ -11,7 +10,6 @@ import { WhatsAppButton } from "@/components/messages/whatsapp-button";
 import { telLink } from "@/lib/contacts/links";
 import type { FollowUp } from "@/lib/follow-ups/queries";
 import { whenLabel } from "@/lib/format/greeting";
-import { firstName } from "@/lib/format/name";
 import type { MessageTemplate } from "@/lib/messages/queries";
 import type { Now } from "@/supabase/functions/_shared/due";
 
@@ -77,7 +75,7 @@ export function TodayList({ total, groups, ...shared }: Shared & { total: number
           {more && <p className="small num px-4 pt-2 text-ink-2 sm:px-6">{more}</p>}
         </section>
       ))}
-      <p className="small px-4 pt-4 text-center text-ink-3">Tap a name to WhatsApp, call or mark them done.</p>
+      <p className="px-4 pt-4 text-center text-[13px] font-semibold text-ink-3">Tap a name to WhatsApp, call or mark them done.</p>
     </div>
   );
 }
@@ -135,18 +133,13 @@ function Row({ item, due, open, onOpen, leaving, now, messages, callingCode }: R
       onToggle={() => onOpen(!open)}
       leaving={leaving}
     >
-      <WhatsAppButton contact={contact} messages={messages} callingCode={callingCode} />
+      <WhatsAppButton contact={contact} messages={messages} callingCode={callingCode} pageLink />
       {contact.phone && (
         <a href={telLink(contact.phone)} aria-label={`Call ${contact.full_name}`} className="pill">
           Call
         </a>
       )}
       <DoneForm followUpId={id} name={contact.full_name} from="/today" today={now.today} />
-      <div className="-mt-1.5 -mb-2.5 basis-full">
-        <Link href={`/contacts/${contact.id}`} className="link inline-flex min-h-11 items-center text-sm wrap-anywhere">
-          Open {firstName(contact.full_name)}&apos;s page
-        </Link>
-      </div>
     </ClientRow>
   );
 }

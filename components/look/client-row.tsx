@@ -34,7 +34,7 @@ export function ClientRow({ open, onToggle, leaving = false, onLeft, children, .
         <PersonSummary {...person} full={open} />
       </button>
       {open && (
-        <div id={panel} className="flex animate-open flex-wrap gap-2 pt-0.5 pr-4 pb-3.5 pl-[78px] sm:pl-[86px]">
+        <div id={panel} className="flex animate-open flex-wrap gap-2 pt-0.5 pr-4 pb-3.5 pl-[78px] max-[359px]:pl-4 sm:pl-[86px]">
           {children}
         </div>
       )}

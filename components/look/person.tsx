@@ -1,6 +1,6 @@
 import { initials } from "@/lib/format/name";
 
-export const WHEN_COLOURS = { late: "text-clay-900", today: "text-green-900", soon: "text-ink-2" };
+export const WHEN_COLOURS = { late: "text-clay-700", today: "text-green-900", soon: "text-ink-2" };
 
 const LABELS = {
   lead: { text: "New lead", dot: "bg-gold-500" },
@@ -64,7 +64,7 @@ export function PersonSummary({ id, name, what, when, due, label, note, full = f
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-baseline justify-between gap-2">
           <span className="look-name min-w-0">{name}</span>
-          <span className={`small num shrink-0 font-bold ${WHEN_COLOURS[due]}`}>{when}</span>
+          <span className={`num shrink-0 text-[13px] leading-[1.45] font-extrabold ${WHEN_COLOURS[due]}`}>{when}</span>
         </span>
         <span className={`look-body num text-ink-2 wrap-anywhere ${full ? "" : "line-clamp-2"}`}>{what}</span>
         <PersonLabel label={label} note={note} />

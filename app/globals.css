@@ -168,7 +168,7 @@
 
   /* Type, chips and pills from docs/leadminder-ui-brief.md. */
   /* A label, such as "New lead". Not for tapping, so smaller than a chip. */
-  .label { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--soft); padding: 2px 9px; font-family: var(--font-small); font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .label { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--soft); padding: 1px 9px; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
   .look-headline { font-size: 26px; line-height: 1.15; font-weight: 900; letter-spacing: -0.3px; overflow-wrap: anywhere; text-wrap: balance; }
   .look-title { font-size: 22px; line-height: 1.2; font-weight: 900; letter-spacing: -0.3px; }
   .look-name { font-size: 17px; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }

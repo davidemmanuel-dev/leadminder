@@ -11,7 +11,5 @@ export function firstName(fullName: string) {
 }
 
 export function initials(fullName: string) {
-  const parts = words(fullName);
-  const names = parts.length > 1 ? parts.filter((word) => !isTitle(word)) : parts;
-  return names.slice(0, 2).map((word) => Array.from(word)[0].toUpperCase()).join("");
+  return words(fullName).slice(0, 2).map((word) => Array.from(word)[0].toUpperCase()).join("");
 }

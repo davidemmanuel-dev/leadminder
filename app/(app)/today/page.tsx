@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
-import { DayProgress } from "@/components/follow-ups/day-progress";
+import { DayCleared, DayProgress } from "@/components/follow-ups/day-progress";
 import { DoneToast } from "@/components/follow-ups/done-toast";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
 import { TopBar } from "@/components/look/top-bar";
@@ -85,7 +85,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
       {left && <ArrivalToast params={["left"]} text="You've left the workspace." />}
       <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
-      <TopBar current="/today" business={businessName}>
+      <TopBar current="/today" business={businessName} progress={<DayProgress done={doneToday} left={dueTotal} />}>
         {!empty && (
           <>
             {greeting(now.time)}
@@ -111,7 +111,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
           <NoClients />
         ) : (
           <>
-            <DayProgress done={doneToday} left={dueTotal} name={everyone ? null : name} />
+            {dueTotal === 0 && <DayCleared done={doneToday} name={everyone ? null : name} />}
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
             )}

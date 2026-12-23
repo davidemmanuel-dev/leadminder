@@ -7,14 +7,14 @@ export function BottomMenu({ current }: { current: string }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 grid min-h-[78px] grid-cols-4 border-t border-line bg-page pb-[max(8px,env(safe-area-inset-bottom))] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid min-h-[86px] grid-cols-4 border-t border-line bg-page pb-[max(8px,env(safe-area-inset-bottom))] sm:hidden"
     >
       {TABS.map(({ href, label, icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
-          className="group flex flex-col items-center justify-center gap-1 font-small text-[13px] font-bold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
+          className="group flex flex-col items-center justify-center gap-1 text-[13px] font-extrabold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
         >
           <span className="flex h-[30px] w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-green-100">
             <Icon name={icon} className="size-[22px]" weight={icon === "more" ? 3 : 2} />

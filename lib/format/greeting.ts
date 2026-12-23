@@ -23,7 +23,8 @@ export function whenLabel(due: Due, now: Now) {
   const days = daysBetween(now.today, due.due_on);
   if (dueState(due, now) === "late") {
     if (days === 0) return `Was due ${clockLabel(due.due_time!)}`;
-    if (days >= -13) return `${-days} ${days === -1 ? "day" : "days"} late`;
+    if (days >= -3) return `${-days} ${days === -1 ? "day" : "days"} late`;
+    if (days > -7) return `Since ${weekday(due.due_on)}`;
     return `Since ${shortDay(due.due_on, now.today)}`;
   }
   if (days < 2 || days > 6) return dueLabel(due, now);

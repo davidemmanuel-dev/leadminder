@@ -12,13 +12,15 @@ type TopBarProps = {
   search?: boolean;
   /** One line, such as "Good evening, Tolu. 2 people have been waiting on you." */
   children?: React.ReactNode;
+  /** Under that line, such as how much of the day is done. */
+  progress?: React.ReactNode;
 };
 
 /** The green bar, edge to edge. On computers it also holds the menu. */
-export function TopBar({ business, current, search = true, children }: TopBarProps) {
+export function TopBar({ business, current, search = true, children, progress }: TopBarProps) {
   return (
     <header className="look-header">
-      <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3.5 sm:px-6 sm:pb-5">
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5">
         <div className="flex min-h-11 items-center gap-1.5">
           <Link href="/today" className="look-title mr-auto flex min-h-11 items-center">
             LeadMinder
@@ -48,7 +50,8 @@ export function TopBar({ business, current, search = true, children }: TopBarPro
             </Link>
           )}
         </div>
-        {children && <p className="num min-h-[45px] sm:min-h-0 text-base leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
+        {children && <p className="num text-base not-last:min-h-0 min-h-[45px] sm:min-h-0 leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
+        {progress}
       </div>
     </header>
   );

@@ -22,6 +22,7 @@ it("shortens names", () => {
   expect(firstName("Alhaji Musa Bello")).toBe(firstName("Alhaji Musa"));
   expect(firstName("  Ada   Obi ")).toBe("Ada");
   expect(initials("Ada Obi")).toBe("AO");
+  expect(initials("Alhaji Yusuf Bello")).toBe("AY");
 });
 
 it("needs a name and some words", () => {

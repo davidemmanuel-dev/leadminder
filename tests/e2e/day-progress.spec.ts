@@ -29,7 +29,8 @@ test("Today counts down to a finished day, and phone numbers are found however t
   }
 
   await page.goto("/today");
-  await expect(page.getByText("0 of 2 done today")).toBeVisible();
+  await expect(page.getByText("2 people to reach today.")).toBeVisible();
+  await expect(page.getByText(/done today/)).toHaveCount(0);
   for (const after of ["1 of 2 done today", "All 2 done today"]) {
     await page.getByRole("button", { name: /^Mark .* done$/ }).first().click();
     await page.getByRole("button", { name: "No more reminders" }).click();

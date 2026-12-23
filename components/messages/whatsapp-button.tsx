@@ -18,12 +18,14 @@ type WhatsAppButtonProps = {
   messages: MessageTemplate[];
   /** The business's country code, for numbers saved like 0803... */
   callingCode?: string;
+  /** Offers the way to the client's page, from lists. */
+  pageLink?: boolean;
   /** Bigger, for the client's page. */
   wide?: boolean;
 };
 
 /** Opens a sheet to pick or write a message, then hands it to WhatsApp. */
-export function WhatsAppButton({ contact, messages, callingCode, wide = false }: WhatsAppButtonProps) {
+export function WhatsAppButton({ contact, messages, callingCode, pageLink = false, wide = false }: WhatsAppButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -36,12 +38,12 @@ export function WhatsAppButton({ contact, messages, callingCode, wide = false }:
         <Icon name="whatsapp" className="size-4" />
         WhatsApp
       </button>
-      {open && <WhatsAppSheet contact={contact} messages={messages} callingCode={callingCode} onClose={() => setOpen(false)} />}
+      {open && <WhatsAppSheet contact={contact} messages={messages} callingCode={callingCode} pageLink={pageLink} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAppButtonProps, "wide"> & { onClose: () => void }) {
+function WhatsAppSheet({ contact, messages, callingCode, pageLink, onClose }: Omit<WhatsAppButtonProps, "wide"> & { onClose: () => void }) {
   const first = firstName(contact.full_name);
   const id = useId();
   const [draft, setDraft] = useState<{ title: string | null; text: string } | null>(null);
@@ -137,6 +139,11 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
               Choose a different message
             </button>
           </>
+        )}
+        {pageLink && (
+          <Link href={`/contacts/${contact.id}`} className="link flex min-h-11 items-center self-center text-[15px] wrap-anywhere">
+            Open {first}&apos;s page
+          </Link>
         )}
       </div>
     </Sheet>

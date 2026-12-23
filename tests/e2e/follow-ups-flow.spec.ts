@@ -64,7 +64,9 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   // The most urgent person is open. Tapping another name opens theirs instead; chips narrow the list.
   await expect(page.getByRole("link", { name: "Call Ada Obi" })).toHaveAttribute("href", "tel:08031234567");
   await page.getByRole("button", { name: /Tunde Bello/, expanded: false }).click();
+  await page.getByRole("button", { name: "WhatsApp Tunde Bello" }).click();
   await expect(page.getByRole("link", { name: "Open Tunde's page" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("link", { name: "Call Ada Obi" })).toHaveCount(0);
   await page.getByRole("button", { name: "Late 0" }).click();
   await expect(page.getByText("Nobody is late.")).toBeVisible();
@@ -90,7 +92,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await page.getByRole("button", { name: "Mark Ada Obi done" }).click();
   await page.getByLabel("What happened? (optional)").fill("Chose someone else");
   await page.getByRole("button", { name: "No more reminders" }).click();
-  await expect(page.getByText("Ada is off your list.")).toBeVisible();
+  await expect(page.getByText("Ada marked done.")).toBeVisible();
   await page.goto(adaUrl);
   await expect(group("History")).toContainText("Chose someone else");
 

@@ -49,8 +49,6 @@ One screen at a time: foundation, Today, Clients and client page, Deals and More
 Keep all Step 3 features and tests passing. One theme file for colours. Ask before any database change, new account or cost. No Claude author or co-author lines, branch names or PR notes.
 
 ## UX laws and motion
-Added by David on 23 December 2026. Apply these on every screen from now on. Where they differ from the text above, these win.
-
 Layout and choices
 - Proximity and common region: group a client's name, label and next step in one row or card.
 - Similarity: the same kind of thing always looks the same (all labels are pills, all main actions are green pills).
@@ -59,38 +57,35 @@ Layout and choices
 - Serial position: most important item first, second most important last.
 - Von Restorff: only one thing on a screen stands out (the main button or a Late label).
 - Recognition over recall: show ready-made messages and recent clients instead of asking people to type.
-- Default effect: pick sensible defaults (morning email at 7:00, WhatsApp first).
+- Default effect: sensible defaults (morning email at 7:00, WhatsApp first).
 - Jakob's law: work like WhatsApp and other apps agents already use.
 - Tesler's law: the app handles the hard parts (matching import columns, filling names into messages).
 - Postel's law: accept messy input (phone numbers with spaces, +234 or 0), save it clean.
-- Goal gradient and Zeigarnik: show progress ("3 of 8 done today") so people want to finish.
-- Peak-end rule: make finishing the day feel good (a small celebration when Today is cleared).
-- Fitts's law and bigger hit areas: tap targets at least 44px, with the tap zone bigger than the visible button where space allows.
+- Goal gradient and Zeigarnik: show progress ("3 of 8 done today").
+- Peak-end rule: finishing the day feels good (a small celebration when Today is cleared).
+- Fitts's law and bigger hit areas: tap targets at least 44px, tap zone bigger than the visible button where space allows.
 - Cognitive load, Occam's razor, Pareto: cut anything most agents won't use often.
 
 Speed and motion
-- Doherty threshold: respond within 400ms; show a skeleton or spinner if it takes longer.
+- Doherty threshold: respond within 400ms; show a skeleton or spinner if longer.
 - Snappy timing: most animations under 300ms; animate only transform and opacity.
 - Slow in, slow out: always ease, never one flat speed.
 - Anticipation and follow-through: a tiny pull back before a row slides away on Done, then it settles.
-- Squash and stretch, exaggerated feedback: keep it subtle (a button squishes slightly when tapped). The app should stay calm, not bouncy.
-- Arcs: sheets and the + button move on curves, not straight lines, where it looks natural.
+- Squash and stretch, exaggerated feedback: subtle only (a button squishes slightly when tapped). Calm, not bouncy.
+- Arcs: sheets and the + button move on curves where natural.
 - Staging: one thing moves at a time.
-- Secondary action: a small extra that backs up the main move (a check mark pops as the row slides away).
-- Frequency of use: the more often something is used, the less it animates. Today rows and tabs barely animate; rare moments (first client, day cleared) can do more.
-- Respect reduced motion: turn off non-essential animation when the phone asks for it.
+- Secondary action: a check mark pops as the row slides away.
+- Frequency of use: the more often something is used, the less it animates.
+- Respect reduced motion.
 
 ## Colour and craft rules
-Added by David on 23 December 2026. Where they differ from the text above, these win.
-- 60-30-10: cream background 60%, green and ink 30%, one accent 10%, used only on the main action of each screen. Nothing else uses the accent.
-- Shades: each colour has a 50 to 900 scale. 900 for pressed buttons and dark text, 700 for buttons, 500 for icons, 300 for borders, 100 for backgrounds, 50 for cards.
-- Define colours in OKLCH so shades look evenly spaced; mix gradients in OKLCH so they don't go grey in the middle.
+- 60-30-10: cream background 60%, green and ink 30%, one accent 10%, used only on the main action of each screen.
+- Shades: each colour has a 50 to 900 scale. 900 pressed buttons and dark text, 700 buttons, 500 icons, 300 borders, 100 backgrounds, 50 cards.
+- Define colours in OKLCH; mix gradients in OKLCH so they don't go grey in the middle.
 - Nested corners: inner radius = outer radius minus the padding between them.
-- Borders use alpha (for example ink at 10%), not solid hex, so they blend with any background.
+- Borders use alpha (for example ink at 10%), not solid hex.
 - Dark mode: show depth with lighter surfaces, not shadows.
-- Icons match the text weight next to them; no thin icons beside bold text.
-- When an icon swaps (like a check replacing a button), add a short blur and fade.
-- Scrolling rows of chips fade out at the edges with a mask.
+- Icons match the weight of the text next to them.
+- When an icon swaps, add a short blur and fade.
+- Scrolling rows of chips fade at the edges with a mask.
 - Full-height screens use svh or dvh, never 100vh.
-
-How the app does it: the accent is green 700. The + button is on most screens, so it is the deep green of the header and leaves the accent to the main action.

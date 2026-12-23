@@ -1,22 +1,33 @@
 import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 
-type DayProgressProps = { done: number; left: number; name: string | null };
+const PARTS = 12;
 
-/** How far along the day is, and a small celebration once nobody is waiting. */
-export function DayProgress({ done, left, name }: DayProgressProps) {
-  if (left > 0) {
-    const total = done + left;
-    return (
-      <div className="px-4 pt-3.5 sm:px-6">
-        <p className="look-body num text-ink-2">
-          {done} of {total} done today
-        </p>
-        <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-soft">
-          <div className="h-full origin-left rounded-full bg-green-500 transition-transform duration-240 ease-in-out" style={{ transform: `scaleX(${done / total})` }} />
-        </div>
+/** How far along the day is, in short bars like WhatsApp's status. Goes in the green bar. */
+export function DayProgress({ done, left }: { done: number; left: number }) {
+  // Before the first one is done there is no progress to show, only work.
+  if (done === 0 || left === 0) return null;
+  const total = done + left;
+  // One bar for each person; on a very long day, each bar stands for a few.
+  const parts = Math.min(total, PARTS);
+  const filled = Math.max(1, Math.floor((done / total) * parts));
+  return (
+    <div className="flex animate-fade items-center gap-3">
+      <p className="num shrink-0 text-sm font-extrabold">
+        {done} of {total} done today
+      </p>
+      <div aria-hidden="true" className="flex flex-1 gap-1">
+        {Array.from({ length: parts }, (_, part) => (
+          <span key={part} className="relative h-1 flex-1 overflow-hidden rounded-full bg-header-current">
+            <span className={`absolute inset-0 origin-left bg-header-sub transition-transform duration-240 ease-in-out ${part < filled ? "" : "scale-x-0"}`} />
+          </span>
+        ))}
       </div>
-    );
-  }
+    </div>
+  );
+}
+
+/** Nobody is waiting. A small celebration if that took some work today. */
+export function DayCleared({ done, name }: { done: number; name: string | null }) {
   return (
     <div className="mx-auto flex max-w-80 animate-fade flex-col items-center px-2 pt-6 pb-5 text-center">
       {done > 0 && <ShopDrawing celebrate />}

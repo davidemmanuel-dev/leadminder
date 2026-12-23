@@ -12,6 +12,6 @@ export async function DoneToast({ workspaceId, doneId, nextId, now }: { workspac
   ]);
   if (!done?.done) return null;
   const first = firstName(done.contact.full_name);
-  const text = next && !next.done ? `${first} moved to ${shortDay(next.due_on, now.today)}.` : `${first} is off your list.`;
+  const text = next && !next.done ? `${first} moved to ${shortDay(next.due_on, now.today)}.` : `${first} marked done.`;
   return <ArrivalToast params={["done", "next"]} text={text} undoFollowUp={{ id: done.id, nextId: next?.id ?? null }} />;
 }
