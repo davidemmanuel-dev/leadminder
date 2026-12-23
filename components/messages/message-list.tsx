@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { Sheet } from "@/components/ui/sheet";
@@ -78,7 +79,8 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
         if (result.status === "error") return setProblem(result.message ?? "Please check the message and try again.");
         showToast(message ? "Message updated." : "Message saved. It's ready on every client.");
         onClose();
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error); // Signed out: go to sign in.
         setProblem("We couldn't save that. Check your connection and try again.");
       }
     });
@@ -93,7 +95,8 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
         if (result.status === "error") return setProblem(result.message ?? null);
         showToast("Message deleted.");
         onClose();
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error); // Signed out: go to sign in.
         setConfirming(false);
         setProblem("We couldn't delete that. Check your connection and try again.");
       }

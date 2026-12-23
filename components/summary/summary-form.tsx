@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { showToast } from "@/components/ui/toast";
 import type { FormState } from "@/lib/auth/form-state";
@@ -20,9 +21,10 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
   function save(next: Setting) {
     startSaving(async () => {
       setSetting(next);
-      const answer = await saveSummarySetting(next).catch(
-        (): FormState => ({ status: "error", message: "We couldn't save that. Check your connection and try again." }),
-      );
+      const answer = await saveSummarySetting(next).catch((error): FormState => {
+        unstable_rethrow(error); // Signed out: go to sign in.
+        return { status: "error", message: "We couldn't save that. Check your connection and try again." };
+      });
       if (answer.status === "success") setSaved(next);
       setResult(answer);
     });
@@ -30,7 +32,10 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
 
   function sendTest() {
     startSending(async () => {
-      const answer = await sendTestSummary().catch((): FormState => ({ status: "error" }));
+      const answer = await sendTestSummary().catch((error): FormState => {
+        unstable_rethrow(error);
+        return { status: "error" };
+      });
       showToast(answer.message ?? "We couldn't send the test. Check your connection and try again.");
     });
   }

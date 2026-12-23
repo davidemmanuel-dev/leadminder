@@ -3,10 +3,9 @@
 import { refresh } from "next/cache";
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
+import { requireUser } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
 import { changePasswordSchema, profileSchema, readFields, toFieldErrors } from "@/lib/validation/auth";
-
-const SIGNED_OUT = "Your session has ended. Please sign in again.";
 
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = readFields(formData, ["fullName"] as const);
@@ -15,10 +14,8 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
     return { status: "error", fieldErrors: toFieldErrors(parsed.error), values: { fullName: raw.fullName ?? "" } };
   }
 
+  await requireUser("/profile");
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return { status: "error", message: SIGNED_OUT };
-
   const { error } = await supabase.auth.updateUser({ data: { full_name: parsed.data.fullName } });
   if (error) {
     return { status: "error", message: authErrorMessage(error), values: { fullName: parsed.data.fullName } };
@@ -38,14 +35,13 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
     return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
   }
 
+  const user = await requireUser("/profile");
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub || !data.claims.email) return { status: "error", message: SIGNED_OUT };
 
   // Someone at an unlocked computer must not be able to take over the account. Checked here
   // as well as by Supabase, whose "require current password" setting may be off in a project.
   const { error: currentError } = await supabase.auth.signInWithPassword({
-    email: data.claims.email,
+    email: user.email,
     password: parsed.data.currentPassword,
   });
   if (currentError?.code === "invalid_credentials") {

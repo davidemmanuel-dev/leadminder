@@ -3,20 +3,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/auth/form-state";
+import { requireUser } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
 import { readFields, toFieldErrors } from "@/lib/validation/auth";
 import { idSchema, invitationTokenSchema, workspaceSchema } from "@/lib/validation/workspace";
 import { ACTIVE_WORKSPACE_COOKIE, PENDING_INVITE_COOKIE } from "./active";
 import { activeWorkspaceCookieOptions } from "./current";
 import { workspaceErrorMessage } from "./errors";
-
-const SIGNED_OUT = "Your session has ended. Please sign in again.";
-
-async function signedInClient() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return data?.claims?.sub ? supabase : null;
-}
 
 /** Creates a business workspace with the caller as owner. The form then opens it (thenOpen). */
 export async function createWorkspace(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -27,8 +20,8 @@ export async function createWorkspace(_prev: FormState, formData: FormData): Pro
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
   }
 
-  const supabase = await signedInClient();
-  if (!supabase) return { status: "error", message: SIGNED_OUT, values };
+  await requireUser("/onboarding");
+  const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("create_workspace", {
     workspace_name: parsed.data.name,
@@ -51,6 +44,7 @@ export async function createWorkspace(_prev: FormState, formData: FormData): Pro
  * page checks it against the user's real memberships before using it.
  */
 export async function switchWorkspace(formData: FormData) {
+  await requireUser("/today");
   const parsed = idSchema.safeParse(formData.get("workspaceId"));
   if (parsed.success) {
     (await cookies()).set(ACTIVE_WORKSPACE_COOKIE, parsed.data, activeWorkspaceCookieOptions);
@@ -63,8 +57,8 @@ export async function acceptInvitation(_prev: FormState, formData: FormData): Pr
   const parsed = invitationTokenSchema.safeParse(formData.get("token"));
   if (!parsed.success) return { status: "error", message: workspaceErrorMessage({ message: "invitation_invalid" }) };
 
-  const supabase = await signedInClient();
-  if (!supabase) return { status: "error", message: SIGNED_OUT };
+  await requireUser(`/invite/${parsed.data}`);
+  const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("accept_invitation", { invitation_token: parsed.data });
   if (error || typeof data !== "string") {

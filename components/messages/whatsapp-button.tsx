@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useId, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
@@ -52,7 +53,10 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
 
   function opened() {
     // WhatsApp must still open if this fails, so it only affects the history.
-    logWhatsApp(contact.id, draft?.title ?? null).catch(() => showToast("WhatsApp opened, but we couldn't add it to the history."));
+    logWhatsApp(contact.id, draft?.title ?? null).catch((error) => {
+      unstable_rethrow(error); // Signed out: go to sign in.
+      showToast("WhatsApp opened, but we couldn't add it to the history.");
+    });
     showToast("Opening WhatsApp with your message. Press send there.");
     onClose();
   }

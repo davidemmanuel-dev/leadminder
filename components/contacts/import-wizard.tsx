@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
@@ -26,6 +27,11 @@ const FIELDS: { key: ImportField; label: string; needed: boolean }[] = [
 ];
 const NO_MATCH: ColumnMatch = { name: null, phone: null, email: null };
 const OFFLINE = "We couldn't reach LeadMinder. Check your connection and try again. Nothing was added.";
+
+function offline(error: unknown) {
+  unstable_rethrow(error); // Signed out: go to sign in.
+  return { ok: false as const, message: OFFLINE };
+}
 const clients = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "client" : "clients"}`;
 
 /** Choose a file, match its columns, check the rows, import, and see what happened. */
@@ -81,7 +87,7 @@ export function ImportWizard() {
     }
     setProblem(null);
     setStep({ name: "checking" });
-    const result = await checkImport(importRows()).catch(() => ({ ok: false as const, message: OFFLINE }));
+    const result = await checkImport(importRows()).catch(offline);
     if (result.ok) return setStep({ name: "preview", rows: result.rows });
     setProblem(result.message);
     setStep({ name: "match" });
@@ -90,7 +96,7 @@ export function ImportWizard() {
   async function runImport(rows: CheckedRow[], count: number) {
     setProblem(null);
     setStep({ name: "importing", count });
-    const result = await importClients(importRows(), [...addAnyway]).catch(() => ({ ok: false as const, message: OFFLINE }));
+    const result = await importClients(importRows(), [...addAnyway]).catch(offline);
     if (result.ok) return setStep({ name: "done", result });
     setProblem(result.message);
     setStep({ name: "preview", rows });
