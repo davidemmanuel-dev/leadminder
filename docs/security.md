@@ -58,7 +58,7 @@ For every application table:
 
 ## Deals: how they are implemented (Milestone 5)
 
-- Migration `supabase/migrations/20261214204000_deals.sql`. Undo script (development only, deletes every deal): `supabase/rollbacks/20261214204000_deals_down.sql`.
+- Migration `supabase/migrations/20261223091242_deals.sql`. Undo script (development only, deletes every deal): `supabase/rollbacks/20261223091242_deals_down.sql`.
 - RLS is on, with the same four member-only policies as contacts. Non-members and anonymous visitors see nothing.
 - Composite foreign keys mean a deal can only point at a contact **and** an owner in its own workspace. A deal can never be moved to another workspace (`workspace_id` is not updatable).
 - The database sets `id`, `created_by`, `currency` (copied from the workspace), `stage_changed_at`, `closed_at` and the timestamps; users cannot choose or forge them.

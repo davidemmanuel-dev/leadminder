@@ -1,4 +1,4 @@
--- Undo 20261214204000_deals.sql.
+-- Undo 20261223091242_deals.sql.
 --
 -- WARNING: deletes every deal. Only for a development database with no real
 -- data, and only with the product owner's approval. Contacts are kept, and any

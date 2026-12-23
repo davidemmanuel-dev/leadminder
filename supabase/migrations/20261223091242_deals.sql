@@ -8,7 +8,7 @@
 -- must be a member of that workspace.
 --
 -- Only creates new objects; changes no existing data. Undo on a development
--- database (deletes all deals): supabase/rollbacks/20261214204000_deals_down.sql
+-- database (deletes all deals): supabase/rollbacks/20261223091242_deals_down.sql
 
 create table public.deals (
   id uuid primary key default gen_random_uuid(),

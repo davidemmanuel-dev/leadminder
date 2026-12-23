@@ -1,4 +1,4 @@
--- Undo 20261223090000_won_deal_edits.sql: restores the first version of the
+-- Undo 20261223091259_won_deal_edits.sql: restores the first version of the
 -- function. Deletes no data. Only with the product owner's approval.
 
 create or replace function private.mark_contact_customer_on_win()
