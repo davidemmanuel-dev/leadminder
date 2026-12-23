@@ -11,7 +11,7 @@
 -- signed-in user.
 --
 -- Only creates new objects; changes no existing data. Undo on a development
--- database: supabase/rollbacks/20261224100000_morning_summaries_down.sql
+-- database: supabase/rollbacks/20261223155818_morning_summaries_down.sql
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;

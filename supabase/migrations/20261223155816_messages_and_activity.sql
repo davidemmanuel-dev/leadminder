@@ -6,7 +6,7 @@
 --
 -- Only creates new objects; changes no existing data. Undo on a development
 -- database (deletes all messages and WhatsApp history):
--- supabase/rollbacks/20261224090000_messages_and_activity_down.sql
+-- supabase/rollbacks/20261223155816_messages_and_activity_down.sql
 
 create table public.message_templates (
   id uuid primary key default gen_random_uuid(),

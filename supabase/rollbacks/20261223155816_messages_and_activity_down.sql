@@ -1,4 +1,4 @@
--- Undoes 20261224090000_messages_and_activity.sql. Deletes ALL ready-made
+-- Undoes 20261223155816_messages_and_activity.sql. Deletes ALL ready-made
 -- messages and WhatsApp history. Development databases only.
 drop table if exists public.activities;
 drop table if exists public.message_templates;

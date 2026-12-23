@@ -1,4 +1,4 @@
--- Undoes 20261224100000_morning_summaries.sql. Deletes everyone's morning
+-- Undoes 20261223155818_morning_summaries.sql. Deletes everyone's morning
 -- summary setting. Development databases only. The extensions are left in place.
 select cron.unschedule('morning-summaries');
 drop function if exists private.run_morning_summaries();
