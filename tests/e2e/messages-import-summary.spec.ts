@@ -153,6 +153,12 @@ test("turn on the morning summary and see tomorrow's email", async ({ page }) =>
   await expect(email.getByRole("heading", { name: "Good morning, Chika." })).toBeVisible();
   await expect(email.getByText("Ada Obi")).toBeVisible();
   await expect(email.getByRole("link", { name: "Open Today in LeadMinder" })).toHaveAttribute("href", /\/today$/);
+  // The frame is exactly as tall as the email, on any screen: nothing cut off, nothing empty.
+  const spare = () => email.locator("body").evaluate((body) => window.innerHeight - body.getBoundingClientRect().bottom);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => Math.abs(await spare())).toBeLessThanOrEqual(2);
+  }
 
   await page.goto("/more/summary");
   await page.getByRole("switch").click();
