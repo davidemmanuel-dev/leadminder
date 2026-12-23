@@ -129,6 +129,7 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await otherPage.goto(adaUrl);
   await expect(otherPage.getByText("This page could not be found.")).toBeVisible();
   await expect(otherPage.getByText("Ada Lead")).toHaveCount(0);
+  expect(await (await otherPage.request.get("/contacts/side")).json()).toEqual({ rows: [], total: 0 });
   await otherPage.goto("/contacts");
   await expect(otherPage.getByRole("heading", { name: "No clients yet" })).toBeVisible();
   await otherContext.close();

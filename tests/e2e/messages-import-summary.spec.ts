@@ -148,7 +148,7 @@ test("turn on the morning summary and see tomorrow's email", async ({ page }) =>
 
   // Today's person is late by tomorrow, if nothing changes.
   await page.getByRole("link", { name: "See tomorrow's email" }).click();
-  await expect(page.getByText("1 person to reach today, 1 late")).toBeVisible();
+  await expect(page.getByText("1 person to reach today, 1 late").filter({ visible: true })).toHaveCount(1);
   const email = page.frameLocator("iframe");
   await expect(email.getByRole("heading", { name: "Good morning, Chika." })).toBeVisible();
   await expect(email.getByText("Ada Obi")).toBeVisible();

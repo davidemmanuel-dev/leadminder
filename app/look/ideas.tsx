@@ -56,6 +56,7 @@ export function Ideas() {
             {idea === "Drop-down" && (
               <div className="pt-8">
                 <ThemePicker />
+                <Link href="/look/moments" className="link mr-5 inline-flex min-h-11 items-center">See the special moments</Link>
                 <Link href="/look/today" className="link inline-flex min-h-11 items-center">See the shared pieces</Link>
               </div>
             )}

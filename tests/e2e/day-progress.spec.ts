@@ -18,7 +18,8 @@ test("Today counts down to a finished day, and phone numbers are found however t
     await page.getByRole("button", { name: "Save client" }).click();
     await expect(page.getByText(toast, { exact: true })).toBeVisible();
   };
-  await add("Ada Obi", "0803-123 4567", "Client added. That's your first one!");
+  await add("Ada Obi", "0803-123 4567", "Client added.");
+  await expect(page.getByText("Ada is your first client!")).toBeVisible();
   await expect(page.getByText("080 3123 4567")).toBeVisible();
   await add("Bayo Ojo", "+234 805 444 5566", "Client added.");
 

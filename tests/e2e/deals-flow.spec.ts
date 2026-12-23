@@ -32,6 +32,7 @@ function column(page: Page, stage: string) {
 }
 
 test("add deals, move them through the pipeline, win and lose; other businesses can't see them", async ({ browser }) => {
+  test.setTimeout(60_000); // The longest journey: every way to move, win, undo and lose a deal.
   const context = await browser.newContext();
   const page = await context.newPage();
   await setUpWorkspace(page, owner, "Tunde Digital");
@@ -86,9 +87,10 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.goto("/deals/new");
   await page.getByLabel("Deal title").fill("Logo refresh");
   await page.getByRole("button", { name: "Client Choose a client" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Search clients")).toBeFocused();
   await page.getByRole("dialog").getByLabel("Search clients").fill("ada");
   await page.getByRole("dialog").getByRole("button", { name: "Ada Lead" }).click();
-  await expect(page.getByRole("button", { name: "Client Ada Lead" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Client Ada Lead" })).toBeFocused();
   await page.getByLabel("Value in NGN (optional)").fill("1500.50");
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByText("Deal added.")).toBeVisible();
@@ -164,6 +166,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await otherPage.goto(weddingUrl);
   await expect(otherPage.getByText("This page could not be found.")).toBeVisible();
   await expect(otherPage.getByText("Wedding website")).toHaveCount(0);
+  expect(await (await otherPage.request.get("/deals/side")).json()).toEqual({ rows: [], total: 0 });
   await otherPage.goto("/deals");
   await expect(otherPage.getByRole("heading", { name: "No deals yet" })).toBeVisible();
   await otherContext.close();

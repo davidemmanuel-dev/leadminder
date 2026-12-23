@@ -18,12 +18,19 @@ type SheetProps = {
  */
 export function Sheet({ label, onClose, middle = false, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<Element | null>(null);
   useEffect(() => {
     const element = dialog.current;
-    if (!element || element.open) return;
-    element.showModal();
-    // A question starts on its safe answer, so Enter never deletes by accident.
-    element.querySelector<HTMLElement>("[data-safe]")?.focus();
+    if (element && !element.open) {
+      opener.current = document.activeElement;
+      element.showModal();
+      // A question starts on its safe answer, so Enter never deletes by accident.
+      element.querySelector<HTMLElement>("[data-safe]")?.focus();
+    }
+    // Choosing something takes the sheet away without closing it first, so give the keyboard its place back.
+    return () => {
+      if (document.activeElement === document.body && opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
+    };
   }, []);
 
   return (

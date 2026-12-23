@@ -39,7 +39,7 @@ export function WonHost() {
   return (
     <Sheet label="You won it!" onClose={() => set(null)}>
       <div className="flex flex-col items-center text-center">
-        <ShopDrawing celebrate />
+        <ShopDrawing moment="won" />
         <h2 className="look-headline mt-2">You won it!</h2>
         <p className="look-body num mt-1 max-w-[320px] text-ink-2 wrap-anywhere">
           {win.title}

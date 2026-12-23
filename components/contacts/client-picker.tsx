@@ -10,6 +10,12 @@ export type ClientOption = { id: string; name: string; company: string | null };
 
 const SHOWN = 50;
 
+/** Typing can start at once with a real keyboard. On phones the keyboard would cover the list. */
+function focusOnComputers(input: HTMLInputElement | null) {
+  // The sheet opens just after this, and would take the focus back.
+  if (input && window.matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => input.focus());
+}
+
 type ClientPickerProps = {
   name: string;
   label: string;
@@ -91,6 +97,7 @@ export function ClientPicker({ name, label, clients, recentIds, defaultValue, er
           <div className="relative mt-3">
             <Icon name="search" className="pointer-events-none absolute top-[17px] left-4 size-[18px] text-ink-3" />
             <input
+              ref={focusOnComputers}
               type="search"
               aria-label="Search clients"
               placeholder="Search by name or business"
