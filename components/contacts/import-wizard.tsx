@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { Section } from "@/components/look/section";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { guessColumns, type CheckedRow, type ColumnMatch, type ImportField, type ImportRow } from "@/lib/contacts/import";
@@ -176,13 +178,32 @@ function ChooseFile({ onChoose }: { onChoose: (file: File | undefined) => void }
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <h1 className="title-sub">Import clients</h1>
-      <p className="-mt-1.5 text-ink-2">Bring in your list from Excel, Google Sheets or a CSV file. Put the column names in the first row, like Name and Phone.</p>
-      <div className="flex flex-col items-center gap-3 rounded-card bg-soft px-4 py-6 text-center">
-        <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none">
-          <rect x="12" y="6" width="40" height="52" rx="8" strokeWidth="2" className="fill-surface stroke-line-2" />
-          <path d="M20 22h24M20 32h24M20 42h14M32 14v36" strokeWidth="2.5" strokeLinecap="round" className="stroke-accent-300" />
-        </svg>
+      <h1 className="look-title">Import clients</h1>
+      <p className="look-body -mt-2 text-ink-2">Bring in your list from Excel, Google Sheets or a CSV file. The first row should name the columns, like this:</p>
+      <div className="flex flex-col gap-4">
+        <table className="look-body num w-full table-fixed overflow-hidden rounded-xl bg-surface text-left outline-[1.5px] -outline-offset-1 outline-line">
+          <caption className="sr-only">An example spreadsheet</caption>
+          <thead className="bg-accent-50 text-accent-700">
+            <tr>
+              <th scope="col" className="px-4 py-2.5 font-extrabold">
+                Name
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-extrabold">
+                Phone
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="px-4 pt-2.5 pb-1">Chidi Okafor</td>
+              <td className="px-4 pt-2.5 pb-1">0803 123 4567</td>
+            </tr>
+            <tr>
+              <td className="px-4 pt-1 pb-2.5">Amaka Nwosu</td>
+              <td className="px-4 pt-1 pb-2.5">0805 444 5566</td>
+            </tr>
+          </tbody>
+        </table>
         <input
           ref={input}
           type="file"
@@ -195,10 +216,10 @@ function ChooseFile({ onChoose }: { onChoose: (file: File | undefined) => void }
             event.target.value = "";
           }}
         />
-        <button type="button" onClick={() => input.current?.click()} className="btn btn-main">
+        <button type="button" onClick={() => input.current?.click()} className="pill pill-main pill-big mt-1">
           Choose a spreadsheet
         </button>
-        <p className="small num text-ink-3">.xlsx or .csv, up to 2,000 rows</p>
+        <p className="small num -mt-1 text-center font-semibold text-ink-2">.xlsx or .csv, up to 2,000 rows</p>
       </div>
     </>
   );
@@ -217,8 +238,8 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
   const count = file.rows.length;
   return (
     <>
-      <h1 className="title-sub">Which column is which?</h1>
-      <p className="num -mt-1.5 text-[15px] text-ink-2 wrap-anywhere">
+      <h1 className="look-title">Which column is which?</h1>
+      <p className="look-body num -mt-2 text-ink-2 wrap-anywhere">
         We found {count.toLocaleString("en-GB")} {count === 1 ? "row" : "rows"} in {file.fileName} and matched what we could. Check each one.
       </p>
       {FIELDS.map(({ key, label, needed }) => {
@@ -226,12 +247,12 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
         const auto = column !== null && column === guessed[key];
         const missing = needed && column === null;
         return (
-          <div key={key} className="card flex flex-col gap-2">
+          <div key={key} className="flex flex-col gap-1.5 pt-1.5">
             <div className="flex items-baseline justify-between gap-2">
-              <label htmlFor={`match-${key}`} className="font-bold">
+              <label htmlFor={`match-${key}`} className="look-name">
                 {label}
               </label>
-              <span className={`font-small text-xs font-bold ${missing ? "text-warn-600" : auto ? "text-accent-700" : "text-ink-3"}`}>
+              <span className={`small font-bold ${missing ? "text-warn-600" : auto ? "text-accent-700" : "text-ink-2"}`}>
                 {auto ? "Matched for you" : needed ? "Needed" : "Optional"}
               </span>
             </div>
@@ -266,7 +287,7 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
         </p>
       )}
       <BottomBar>
-        <button type="button" onClick={onNext} className="btn btn-main min-h-[52px] w-full">
+        <button type="button" onClick={onNext} className="pill pill-main pill-big w-full">
           Continue
         </button>
       </BottomBar>
@@ -275,9 +296,9 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
 }
 
 const LOOK = {
-  ready: { card: "bg-soft", text: "text-accent-700" },
-  problem: { card: "bg-warn-50", text: "text-warn-600" },
-  duplicate: { card: "bg-gold-50", text: "text-gold-700" },
+  ready: { dot: "bg-(--dot-paid)", text: "text-accent-700" },
+  problem: { dot: "bg-(--dot-waiting)", text: "text-warn-600" },
+  duplicate: { dot: "bg-(--dot-lead)", text: "text-gold-700" },
 };
 const ROWS_AT_ONCE = 100;
 
@@ -299,19 +320,26 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
 
   return (
     <>
-      <h1 className="title-sub">Check before importing</h1>
-      <ul className="num flex flex-wrap gap-2 text-sm font-bold">
-        <li className="rounded-[10px] bg-accent-50 px-2.5 py-1.5 text-accent-700">{ready} ready</li>
-        <li className="rounded-[10px] bg-warn-50 px-2.5 py-1.5 text-warn-600">{problems} with problems</li>
-        <li className="rounded-[10px] bg-gold-50 px-2.5 py-1.5 text-gold-700">
-          {duplicates} possible {duplicates === 1 ? "duplicate" : "duplicates"}
-        </li>
+      <h1 className="look-title">Check before importing</h1>
+      <ul className="small num -mt-2 flex flex-wrap gap-x-4 gap-y-1 font-semibold text-ink-2">
+        {(
+          [
+            ["ready", `${ready} ready`],
+            ["problem", `${problems} with problems`],
+            ["duplicate", `${duplicates} possible ${duplicates === 1 ? "duplicate" : "duplicates"}`],
+          ] as const
+        ).map(([kind, words]) => (
+          <li key={kind} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${LOOK[kind].dot}`} />
+            {words}
+          </li>
+        ))}
       </ul>
-      <div role="group" aria-label="Show" className="segments num">
-        <button type="button" aria-pressed={!onlyLook} onClick={() => setOnlyLook(false)} className="segment">
+      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={!onlyLook} onClick={() => setOnlyLook(false)} className="look-chip num">
           All {rows.length}
         </button>
-        <button type="button" aria-pressed={onlyLook} onClick={() => setOnlyLook(true)} className="segment">
+        <button type="button" aria-pressed={onlyLook} onClick={() => setOnlyLook(true)} className="look-chip num">
           Needs a look {problems + duplicates}
         </button>
       </div>
@@ -320,30 +348,30 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
           {problem}
         </p>
       )}
-      {shown.length === 0 && <p className="text-[15px] text-ink-2">Nothing needs a look. Every row is ready.</p>}
+      {shown.length === 0 && <p className="look-body text-ink-2">Nothing needs a look. Every row is ready.</p>}
 
-      {/* Cards on a phone, lined up in columns like a table on a computer. */}
-      <ul className="flex flex-col gap-2.5 sm:gap-1.5">
+      {/* Like a chat list on a phone, lined up in columns on a computer. */}
+      <ul className="flex flex-col gap-4">
         {shown.slice(0, limit).map((r) => {
           const adding = addAnyway.has(r.row);
           const status = r.kind === "ready" ? `Ready to add${r.reason ? `, ${r.reason}` : ""}` : r.kind === "problem" ? `Will be skipped: ${r.reason}` : r.reason;
           return (
             <li
               key={r.row}
-              className={`flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-1.5 rounded-[14px] px-3.5 py-3 sm:grid sm:grid-cols-[1.1fr_1fr_1.5fr] ${LOOK[r.kind].card}`}
+              className="flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-0.5 sm:grid sm:grid-cols-[1.1fr_1fr_1.5fr]"
             >
-              <span className="min-w-0 font-bold wrap-anywhere">{r.name}</span>
-              <span className="small num text-ink-2 wrap-anywhere">{r.phone || "No phone"}</span>
-              <span className={`basis-full text-sm leading-snug font-semibold wrap-anywhere ${LOOK[r.kind].text}`}>{status}</span>
+              <span className="look-name min-w-0">{r.name}</span>
+              <span className="small num font-semibold text-ink-2 wrap-anywhere">{r.phone || "No phone"}</span>
+              <span className={`look-body basis-full wrap-anywhere ${LOOK[r.kind].text}`}>{status}</span>
               {r.kind === "duplicate" && (
-                <span role="group" aria-label={`What to do with ${r.name}, row ${r.row}`} className="mt-0.5 grid basis-full grid-cols-2 gap-1.5 sm:col-span-3">
+                <span role="group" aria-label={`What to do with ${r.name}, row ${r.row}`} className="flex basis-full gap-2 pt-2 pb-1 sm:col-span-3">
                   {[false, true].map((add) => (
                     <button
                       key={String(add)}
                       type="button"
                       aria-pressed={adding === add}
                       onClick={() => onDecide(r.row, add)}
-                      className="min-h-11 rounded-[10px] border-[1.5px] border-line-2 bg-surface text-sm font-bold aria-pressed:border-ink"
+                      className="pill aria-pressed:border-transparent aria-pressed:bg-accent-50 aria-pressed:text-accent-700"
                     >
                       {add ? "Add anyway" : "Skip it"}
                     </button>
@@ -355,12 +383,12 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
         })}
       </ul>
       {shown.length > limit && (
-        <button type="button" onClick={() => setLimit(limit + ROWS_AT_ONCE)} className="btn btn-plain num">
+        <button type="button" onClick={() => setLimit(limit + ROWS_AT_ONCE)} className="pill num self-start">
           Show more ({shown.length - limit} left)
         </button>
       )}
       <BottomBar>
-        <button type="button" disabled={total === 0} onClick={() => onImport(total)} className="btn btn-main num min-h-[52px] w-full">
+        <button type="button" disabled={total === 0} onClick={() => onImport(total)} className="pill pill-main pill-big num w-full">
           {total === 0 ? "Nothing to import" : `Import ${clients(total)}`}
         </button>
       </BottomBar>
@@ -371,38 +399,37 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
 function Result({ result, onReset }: { result: ImportResult; onReset: () => void }) {
   const { added, skipped, importedAt } = result;
   return (
-    <div className="flex animate-fade flex-col gap-3.5 pt-6">
-      <span aria-hidden="true" className="flex size-16 animate-tick items-center justify-center rounded-full bg-accent-50 text-accent-500">
-        <Icon name="tick" className="size-[30px]" weight={2.6} />
-      </span>
-      <h1 className="title-sub num">{clients(added)} added</h1>
-      <p className="num -mt-1.5 text-ink-2">
-        {skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? "row was" : "rows were"} skipped. Here is why.` : "Every row came in. Nothing was skipped."}
-      </p>
+    <div className="flex animate-fade flex-col pt-3.5">
+      <div className="flex flex-col items-center gap-2 text-center">
+        {added > 0 && <ShopDrawing celebrate />}
+        <h1 className="num mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px]">{clients(added)} added</h1>
+        <p className="look-body num text-ink-2">
+          {skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? "row was" : "rows were"} skipped. Here is why.` : "Every row came in. Nothing was skipped."}
+        </p>
+      </div>
       {skipped.length > 0 && (
-        <section aria-labelledby="skipped-heading" className="card">
-          <h2 id="skipped-heading" className="eyebrow num">
-            Skipped ({skipped.length})
-          </h2>
-          <ul className="mt-2.5 flex flex-col gap-2.5">
+        <Section id="skipped" title={`Skipped (${skipped.length})`}>
+          <ul className="flex flex-col gap-3">
             {skipped.map((row) => (
               <li key={row.row}>
-                <p className="font-bold wrap-anywhere">{row.name}</p>
-                <p className="num text-sm text-ink-2 wrap-anywhere">
+                <p className="look-name">{row.name}</p>
+                <p className="look-body num text-ink-2 wrap-anywhere">
                   {row.reason} · row {row.row}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-ink-2">Fix them in your spreadsheet and import it again. Clients already added won&apos;t be doubled.</p>
-        </section>
+          <p className="look-body mt-4 text-ink-2">Fix them in your spreadsheet and import it again. Clients already added won&apos;t be doubled.</p>
+        </Section>
       )}
-      <Link href={importedAt ? `/contacts?imported=${encodeURIComponent(importedAt)}` : "/contacts"} onClick={onReset} className="btn btn-main">
-        See your clients
-      </Link>
-      <button type="button" onClick={onReset} className="btn btn-text">
+      <button type="button" onClick={onReset} className="link mt-3 min-h-11 self-center px-3 text-[15px]">
         Import another file
       </button>
+      <BottomBar>
+        <Link href={importedAt ? `/contacts?imported=${encodeURIComponent(importedAt)}` : "/contacts"} onClick={onReset} className="pill pill-main pill-big w-full">
+          See your clients
+        </Link>
+      </BottomBar>
     </div>
   );
 }
@@ -410,8 +437,8 @@ function Result({ result, onReset }: { result: ImportResult; onReset: () => void
 /** The step's main button, always in reach at the bottom. */
 function BottomBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bar-fade fixed inset-x-0 bottom-0 z-10 px-[22px] pt-4 pb-[max(22px,env(safe-area-inset-bottom))]">
-      <div className="mx-auto max-w-[560px]">{children}</div>
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-page px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6">
+      <div className="mx-auto max-w-[592px]">{children}</div>
     </div>
   );
 }

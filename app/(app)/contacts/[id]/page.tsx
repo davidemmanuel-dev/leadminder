@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
 import { DoneForm } from "@/components/follow-ups/done-form";
 import { DoneToast } from "@/components/follow-ups/done-toast";
+import { BUBBLE } from "@/components/look/bubble";
 import { PersonAvatar, PersonLabel } from "@/components/look/person";
 import { Facts, Section } from "@/components/look/section";
 import { TopBar } from "@/components/look/top-bar";
@@ -147,7 +148,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
 
         <Section id="notes" title="Your notes" action={{ href: `/contacts/${contact.id}/edit`, label: contact.notes ? "Change notes" : "Add notes" }}>
           {contact.notes ? (
-            <p className="look-body rounded-[4px_16px_16px_16px] bg-accent-50 px-4 py-3 whitespace-pre-wrap wrap-anywhere">{contact.notes}</p>
+            <p className={BUBBLE}>{contact.notes}</p>
           ) : (
             <p className="look-body text-ink-2">Write down what {first} needs, so you remember next time.</p>
           )}

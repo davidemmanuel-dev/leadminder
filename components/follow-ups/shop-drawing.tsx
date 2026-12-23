@@ -1,7 +1,14 @@
 /** The shopkeeper from the approved empty-screen design. Decorative: the heading says it all. */
-export function ShopDrawing() {
+export function ShopDrawing({ celebrate = false }: { celebrate?: boolean }) {
   return (
     <svg aria-hidden="true" width="230" height="200" viewBox="0 0 230 200" fill="none" className="max-w-full">
+      {celebrate && (
+        <>
+          <path d="M34 34l7 7-7 7-7-7zM196 22l7 7-7 7-7-7zM60 74l5 5-5 5-5-5z" fill="#F4C56A" />
+          <path d="M66 18l6 8-6 8M206 62l6 8-6 8M22 84l6 8-6 8" stroke="#C2511A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M176 44h.01M48 58h.01M212 100h.01M84 50h.01" stroke="#1B794D" strokeWidth="8" strokeLinecap="round" />
+        </>
+      )}
       <ellipse cx="115" cy="186" rx="92" ry="10" className="fill-soft" />
       <rect x="22" y="132" width="186" height="54" rx="10" fill="#E9D6B8" />
       <rect x="22" y="132" width="186" height="12" rx="6" fill="#D9BF95" />

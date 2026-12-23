@@ -29,10 +29,9 @@ export function TopNav() {
   );
 }
 
-/** The bar near the thumb on phones. Hidden during an import, which has its own button there. */
+/** The bar near the thumb on phones. */
 export function BottomNav() {
   const pathname = usePathname();
-  if (pathname === "/contacts/import") return null;
   return (
     <nav
       aria-label="Main"

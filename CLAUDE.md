@@ -59,7 +59,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 
 UI style: light by default; dark or "Phone" (follows the device) as a choice stored on the device (`components/theme.tsx`). Success messages are toasts (`showToast`, `ArrivalToast` in `components/ui/toast.tsx`), sheets and questions use `components/ui/sheet.tsx`, and shared looks are classes in `app/globals.css` (`btn btn-main`, `card`, `field`, `title`, `small`, `num`). Use the named colours from `app/theme.css` (`bg-page`, `bg-surface`, `bg-soft`, `text-ink`, `text-ink-2`, `border-line`, `bg-accent-500`, `text-warn-600`...), never fixed Tailwind colours. On screen, contacts are called **clients**; the code, URLs and tables say `contacts`. Navigation is in `components/app-nav.tsx` (top on wide screens, bottom bar on phones).
 
-New look (`docs/leadminder-ui-brief.md`), arriving one screen at a time: shared pieces in `components/look/`, colours in `app/theme.css` under `[data-look="new"]`, test page `/look` (development only). A screen joins by being listed in `NEW_LOOK` in `components/look/screens.ts`; it then brings its own `TopBar` and `<main>`. So far: Today, Clients, Deals (lists and single pages) and More (not the pages under it).
+New look (`docs/leadminder-ui-brief.md`), arriving one screen at a time: shared pieces in `components/look/`, colours in `app/theme.css` under `[data-look="new"]`, test page `/look` (development only). A screen joins by being listed in `NEW_LOOK` in `components/look/screens.ts`; it then brings its own `TopBar` and `<main>`. So far: Today, Clients, Deals (lists and single pages) More, ready-made messages, the import and the morning summary. Not yet: Team, profile and the add and edit forms.
 
 ## Project docs
 

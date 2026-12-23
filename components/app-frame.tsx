@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
 import { AddButton, BottomMenu } from "@/components/look/bottom-menu";
-import { hasNewLook, isList, tabOf } from "@/components/look/screens";
+import { hasNewLook, hidesMenu, isList, tabOf } from "@/components/look/screens";
 import { ToastHost } from "@/components/ui/toast";
 
 /** The menus around every signed-in page, in the look that page has. */
@@ -27,7 +27,7 @@ export function AppFrame({ page, children }: { page: string; children: React.Rea
       </div>
       {isList(pathname) && <AddButton />}
       <ToastHost key="toast" />
-      {isNew ? <BottomMenu current={tabOf(pathname)} /> : <BottomNav />}
+      {isNew ? !hidesMenu(pathname) && <BottomMenu current={tabOf(pathname)} /> : <BottomNav />}
     </div>
   );
 }

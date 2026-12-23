@@ -40,27 +40,22 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
     });
   }
 
+  const row = "flex min-h-16 w-full items-center justify-between gap-3 py-2.5 text-left whitespace-normal";
   return (
     <>
-      <div className="rounded-card bg-soft py-1">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={setting.enabled}
-          onClick={() => save({ ...setting, enabled: !setting.enabled })}
-          className="flex min-h-16 w-full items-center justify-between gap-3 rounded-card px-4 py-2 text-left whitespace-normal"
-        >
+      <div className="pt-3">
+        <button type="button" role="switch" aria-checked={setting.enabled} onClick={() => save({ ...setting, enabled: !setting.enabled })} className={row}>
           <span className="min-w-0">
-            <span className="block font-semibold">Email me each morning</span>
-            <span className="small block text-ink-2 wrap-anywhere">To {email}</span>
+            <span className="look-name block">Email me each morning</span>
+            <span className="look-body block text-ink-2 wrap-anywhere">To {email}</span>
           </span>
-          <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 overflow-hidden rounded-full bg-line-strong">
+          <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 overflow-hidden rounded-full bg-ink-3">
             <span className={`absolute inset-0 bg-accent-500 transition-opacity duration-200 ${setting.enabled ? "opacity-100" : "opacity-0"}`} />
-            <span className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-white shadow-sm transition-transform duration-200 ${setting.enabled ? "translate-x-5" : ""}`} />
+            <span className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-page transition-transform duration-200 ${setting.enabled ? "translate-x-5" : ""}`} />
           </span>
         </button>
         {setting.enabled && (
-          <label className="flex min-h-[60px] items-center justify-between gap-3 px-4 font-semibold">
+          <label className={`${row} look-name`}>
             Send it at
             <select value={setting.sendAt} onChange={(event) => save({ ...setting, sendAt: event.target.value })} className="field num w-auto font-bold">
               {SEND_TIMES.map(({ value, label }) => (
@@ -71,15 +66,15 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
             </select>
           </label>
         )}
-        <div className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-2 text-ink-3">
+        <div className={row}>
           <span>
-            <span className="block font-semibold">Phone alerts</span>
-            <span className="small block">A buzz on your phone at the same time</span>
+            <span className="look-name block text-ink-2">Phone alerts</span>
+            <span className="look-body block text-ink-2">A buzz on your phone at the same time</span>
           </span>
-          <span className="shrink-0 rounded-lg bg-line px-2 py-1 font-small text-xs font-extrabold text-ink-2">Coming soon</span>
+          <span className="small shrink-0 font-bold text-ink-2">Coming soon</span>
         </div>
       </div>
-      <div className="-mt-1.5 min-h-5 text-sm font-semibold">
+      <div className="look-body min-h-6 pt-1">
         <p role="status" className="num text-accent-700">
           {saving ? "Saving…" : result?.status === "success" && result.message}
         </p>
@@ -89,13 +84,15 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
           </p>
         )}
       </div>
-      {!setting.enabled && <p className="-mt-2 text-[15px] text-ink-2">You won&apos;t get a summary. Your Today list still works as usual.</p>}
-      <Link href="/more/summary/email" className="btn btn-main">
-        See tomorrow&apos;s email
-      </Link>
-      <button type="button" onClick={sendTest} disabled={sending} className="btn btn-text">
-        {sending ? "Sending…" : "Send me a test now"}
-      </button>
+      {!setting.enabled && <p className="look-body pt-1 text-ink-2">You won&apos;t get a summary. Your Today list still works as usual.</p>}
+      <div className="flex flex-col gap-2.5 pt-5">
+        <Link href="/more/summary/email" className="pill pill-main pill-big">
+          See tomorrow&apos;s email
+        </Link>
+        <button type="button" onClick={sendTest} disabled={sending} className="pill pill-big">
+          {sending ? "Sending…" : "Send me a test now"}
+        </button>
+      </div>
     </>
   );
 }
