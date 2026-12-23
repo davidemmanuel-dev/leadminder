@@ -14,9 +14,9 @@ export function BottomMenu({ current }: { current: string }) {
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
-          className="group flex flex-col items-center justify-center gap-1 font-small text-[13px] font-bold text-ink-2 -outline-offset-2 aria-[current=page]:text-accent-700"
+          className="group flex flex-col items-center justify-center gap-1 font-small text-[13px] font-bold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
         >
-          <span className="flex h-[30px] w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-accent-50">
+          <span className="flex h-[30px] w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-green-100">
             <Icon name={icon} className="size-[22px]" weight={icon === "more" ? 3 : 2} />
           </span>
           {label}
@@ -32,9 +32,9 @@ export function AddButton() {
     <Link
       href="/contacts/new"
       aria-label="Add a client"
-      className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-accent-500 text-on-accent shadow-accent sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
+      className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-plus text-on-header shadow-lift sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
     >
-      <Icon name="plus" className="size-[26px]" weight={2.4} />
+      <Icon name="plus" className="size-[26px]" />
     </Link>
   );
 }

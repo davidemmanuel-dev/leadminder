@@ -13,7 +13,7 @@ export function DealCard({ deal, today }: { deal: Deal; today: string }) {
       <DealLink deal={deal}>
         {deal.contact.full_name}
         {deal.expected_close_date && (
-          <span className={overdue ? "text-warn-600" : ""}>
+          <span className={overdue ? "text-clay-900" : ""}>
             {overdue ? " · Late, was due " : " · Close "}
             {formatDateOnly(deal.expected_close_date)}
           </span>
@@ -23,7 +23,7 @@ export function DealCard({ deal, today }: { deal: Deal; today: string }) {
       <details className="-mt-2 px-4">
         <summary
           aria-label={`Move to another stage: ${deal.title}`}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center text-sm font-bold text-accent-500 hover:text-accent-700 [&::-webkit-details-marker]:hidden"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center text-sm font-bold text-green-900 [&::-webkit-details-marker]:hidden"
         >
           Move
         </summary>

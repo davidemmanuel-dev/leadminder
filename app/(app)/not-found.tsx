@@ -15,7 +15,7 @@ export default function NotFound() {
     <div className="flex animate-fade flex-col items-start gap-2">
       <h1 className="text-[22px] leading-tight font-extrabold">This page could not be found.</h1>
       <p className="text-[15px] text-ink-2">It may have been deleted, or it belongs to another business.</p>
-      <Link href={tab} className="btn mt-1 bg-accent-500 text-on-accent">
+      <Link href={tab} className="pill pill-main mt-1 min-h-11 px-5">
         Go to {TABS.find(({ href }) => href === tab)?.label}
       </Link>
     </div>

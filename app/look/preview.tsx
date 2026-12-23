@@ -90,7 +90,7 @@ export function LookPreview() {
                     onLeft={() => finish(person)}
                   >
                     <button type="button" className="pill pill-main" aria-label={`WhatsApp ${person.name}`} onClick={() => setSheet(true)}>
-                      <Icon name="whatsapp" className="size-4" weight={2.2} />
+                      <Icon name="whatsapp" className="size-4" />
                       WhatsApp
                     </button>
                     <a href="tel:0" className="pill" aria-label={`Call ${person.name}`}>

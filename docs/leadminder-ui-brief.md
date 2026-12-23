@@ -79,3 +79,18 @@ Speed and motion
 - Secondary action: a small extra that backs up the main move (a check mark pops as the row slides away).
 - Frequency of use: the more often something is used, the less it animates. Today rows and tabs barely animate; rare moments (first client, day cleared) can do more.
 - Respect reduced motion: turn off non-essential animation when the phone asks for it.
+
+## Colour and craft rules
+Added by David on 23 December 2026. Where they differ from the text above, these win.
+- 60-30-10: cream background 60%, green and ink 30%, one accent 10%, used only on the main action of each screen. Nothing else uses the accent.
+- Shades: each colour has a 50 to 900 scale. 900 for pressed buttons and dark text, 700 for buttons, 500 for icons, 300 for borders, 100 for backgrounds, 50 for cards.
+- Define colours in OKLCH so shades look evenly spaced; mix gradients in OKLCH so they don't go grey in the middle.
+- Nested corners: inner radius = outer radius minus the padding between them.
+- Borders use alpha (for example ink at 10%), not solid hex, so they blend with any background.
+- Dark mode: show depth with lighter surfaces, not shadows.
+- Icons match the text weight next to them; no thin icons beside bold text.
+- When an icon swaps (like a check replacing a button), add a short blur and fade.
+- Scrolling rows of chips fade out at the edges with a mask.
+- Full-height screens use svh or dvh, never 100vh.
+
+How the app does it: the accent is green 700. The + button is on most screens, so it is the deep green of the header and leaves the accent to the main action.

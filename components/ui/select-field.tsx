@@ -47,7 +47,7 @@ export function SelectField({ name, label, options, error, hint, id, className, 
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm font-semibold text-warn-600">
+        <p id={errorId} className="mt-1.5 text-sm font-semibold text-clay-900">
           {error}
         </p>
       )}

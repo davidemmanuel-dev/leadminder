@@ -37,12 +37,12 @@ export function TopBar({ business, current, search = true, children }: TopBarPro
           </nav>
           {search && (
             <Link href="/contacts" aria-label="Search clients" className="flex size-11 items-center justify-center rounded-full">
-              <Icon name="search" className="size-[22px]" weight={2.2} />
+              <Icon name="search" className="size-[22px]" />
             </Link>
           )}
           {business && (
             <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
-              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-gold-500 text-sm font-black text-on-gold">
+              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-badge text-sm font-black text-on-badge">
                 {initials(business)}
               </span>
             </Link>

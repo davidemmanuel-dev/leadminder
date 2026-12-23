@@ -5,6 +5,7 @@ import { inviteMember } from "@/app/(app)/team/actions";
 import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { Icon } from "@/components/ui/icon";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
@@ -31,8 +32,8 @@ export function InviteForm({ roles }: { roles: Role[] }) {
     <div className="space-y-4">
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
-        <div className="space-y-3 rounded-card bg-accent-50 p-4">
-          <p role="status" className="look-body text-accent-700">
+        <div className="space-y-3 rounded-card bg-green-100 p-4">
+          <p role="status" className="look-body text-green-900">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -51,7 +52,14 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               onClick={() => copy(link)}
               className="pill pill-main min-h-12 px-5"
             >
-              {copied === link ? "Copied" : "Copy link"}
+              {copied === link ? (
+                <>
+                  <Icon name="tick" className="size-4 animate-tick" />
+                  Copied
+                </>
+              ) : (
+                "Copy link"
+              )}
             </button>
           </div>
         </div>

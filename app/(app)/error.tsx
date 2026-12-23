@@ -14,9 +14,9 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
 
   const message = (
     <div role="alert" className="panel-warn flex animate-fade flex-col gap-2">
-      <h1 className="text-[17px] font-extrabold text-warn-600">We couldn&apos;t load {pathname === "/today" ? "your list" : pathname === "/contacts" ? "your clients" : pathname === "/deals" ? "your deals" : "this page"}</h1>
+      <h1 className="text-[17px] font-extrabold text-clay-900">We couldn&apos;t load {pathname === "/today" ? "your list" : pathname === "/contacts" ? "your clients" : pathname === "/deals" ? "your deals" : "this page"}</h1>
       <p className="text-[15px]">Check that you have data or Wi-Fi, then try again. Nothing you saved is lost.</p>
-      <button type="button" onClick={() => retry()} className="btn mt-1 self-start bg-accent-500 text-on-accent">
+      <button type="button" onClick={() => retry()} className="pill pill-main mt-1 min-h-11 self-start px-5">
         Try again
       </button>
     </div>

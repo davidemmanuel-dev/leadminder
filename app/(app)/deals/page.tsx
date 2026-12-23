@@ -81,7 +81,7 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
             <div className="flex min-h-11 items-center justify-between gap-3">
               <h1 className="look-title">Deals</h1>
               <Link href="/deals/new" className="pill">
-                <Icon name="plus" className="size-4" weight={2.4} />
+                <Icon name="plus" className="size-4" />
                 Add deal
               </Link>
             </div>
@@ -159,7 +159,7 @@ async function DealList({ workspaceId, filters, totals, totalDeals }: DealListPr
 
   return (
     <>
-      <nav aria-label="Filter by stage" className="flex flex-wrap gap-2 pt-3.5 pb-4">
+      <nav aria-label="Filter by stage" className="chip-row -mx-4 mb-2.5 sm:-mx-6">
         {[undefined, ...STAGES].map((stage) => (
           <Link key={stage ?? "all"} href={dealsHref({ view: "list", stage })} aria-current={filters.stage === stage ? "page" : undefined} className="look-chip num inline-flex items-center">
             {stage ? `${STAGE_LABELS[stage]} ${totals[stage].count}` : `All ${totalDeals}`}

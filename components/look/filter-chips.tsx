@@ -8,7 +8,7 @@ type FilterChipsProps<Key extends string> = {
 
 export function FilterChips<Key extends string>({ label, chips, chosen, onChoose }: FilterChipsProps<Key>) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2 px-4 pt-3.5 pb-1.5 sm:px-6">
+    <div role="group" aria-label={label} className="chip-row">
       {chips.map((chip) => (
         <button key={chip.key} type="button" aria-pressed={chip.key === chosen} onClick={() => onChoose(chip.key)} className="look-chip num">
           {chip.label} {chip.count}

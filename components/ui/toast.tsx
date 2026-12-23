@@ -51,7 +51,7 @@ export function ToastHost() {
         <div
           key={toast.text}
           data-toast
-          className="pointer-events-auto flex min-h-12 animate-toast items-center gap-2 rounded-[14px] bg-toast py-1 pr-1.5 pl-4 text-on-toast shadow-ink"
+          className="pointer-events-auto flex min-h-12 animate-toast items-center gap-2 rounded-[14px] bg-toast py-1 pr-1.5 pl-4 text-on-toast"
         >
           <p className="num flex-1 py-2 text-sm leading-snug">{toast.text}</p>
           {toast.undo && (

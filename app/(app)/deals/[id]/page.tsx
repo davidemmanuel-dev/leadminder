@@ -85,11 +85,11 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
         <Section id="client" title="Client" action={{ href: `/follow-ups/new?contact=${deal.contact.id}&deal=${deal.id}`, label: "Add follow-up" }}>
           <Link
             href={`/contacts/${deal.contact.id}`}
-            className="-mx-4 flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-selected sm:-mx-6 sm:rounded-card sm:px-6"
+            className="-mx-4 flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-green-50 sm:-mx-6 sm:rounded-card sm:px-6"
           >
             <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} />
             <span className="look-name min-w-0 flex-1">{deal.contact.full_name}</span>
-            <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" weight={2.2} />
+            <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
           </Link>
         </Section>
 

@@ -69,7 +69,7 @@ function DoneSheet({ followUpId, first, from, today, draftName, onClose }: DoneS
         <textarea id={`${id}-outcome`} name="outcome" rows={2} maxLength={2000} defaultValue={state.values?.outcome} className="field resize-none" />
         <p className="mt-4 mb-1 text-[15px] text-ink-2">When should we remind you again?</p>
         {state.status === "error" && (
-          <p role="alert" className="py-1 text-sm font-semibold text-warn-600">
+          <p role="alert" className="py-1 text-sm font-semibold text-clay-900">
             {state.message}
           </p>
         )}

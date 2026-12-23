@@ -4,8 +4,8 @@ type FormAlertProps = {
 };
 
 const STYLES = {
-  error: "bg-warn-50 text-warn-600",
-  success: "bg-accent-50 text-accent-700",
+  error: "bg-clay-100 text-clay-900",
+  success: "bg-green-100 text-green-900",
   info: "bg-soft text-ink",
 } as const;
 

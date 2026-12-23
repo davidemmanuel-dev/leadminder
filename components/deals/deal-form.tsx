@@ -120,7 +120,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, recentIds = 
         details
       ) : (
         <details open={Boolean(errors.expectedCloseDate || errors.service || errors.ownerId || errors.stage || errors.lostReason)}>
-          <summary className="flex min-h-11 cursor-pointer items-center font-bold text-accent-500">More details (optional)</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold text-green-900">More details (optional)</summary>
           <div className="pt-3">{details}</div>
         </details>
       )}

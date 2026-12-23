@@ -50,7 +50,7 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
             <span className="look-body block text-ink-2 wrap-anywhere">To {email}</span>
           </span>
           <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 overflow-hidden rounded-full bg-ink-3">
-            <span className={`absolute inset-0 bg-accent-500 transition-opacity duration-200 ${setting.enabled ? "opacity-100" : "opacity-0"}`} />
+            <span className={`absolute inset-0 bg-green-500 transition-opacity duration-200 ${setting.enabled ? "opacity-100" : "opacity-0"}`} />
             <span className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-page transition-transform duration-200 ${setting.enabled ? "translate-x-5" : ""}`} />
           </span>
         </button>
@@ -75,11 +75,11 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
         </div>
       </div>
       <div className="look-body min-h-6 pt-1">
-        <p role="status" className="num text-accent-700">
+        <p role="status" className="num text-green-900">
           {saving ? "Saving…" : result?.status === "success" && result.message}
         </p>
         {!saving && result?.status === "error" && (
-          <p role="alert" className="text-warn-600">
+          <p role="alert" className="text-clay-900">
             {result.message}
           </p>
         )}

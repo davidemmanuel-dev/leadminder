@@ -56,12 +56,12 @@ async function MoreContent() {
         <ul className="-mx-4 pt-3 sm:-mx-6">
           {links.map(({ href, label, hint }) => (
             <li key={href}>
-              <Link href={href} className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-selected sm:rounded-card sm:px-6">
+              <Link href={href} className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-green-50 sm:rounded-card sm:px-6">
                 <span className="min-w-0">
                   <span className="look-name block">{label}</span>
                   <span className="look-body num block text-ink-2">{hint}</span>
                 </span>
-                <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" weight={2.2} />
+                <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
               </Link>
             </li>
           ))}

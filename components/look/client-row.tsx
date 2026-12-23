@@ -20,13 +20,13 @@ export function ClientRow({ open, onToggle, leaving = false, onLeft, children, .
   return (
     <li
       inert={leaving}
-      className={`relative sm:rounded-card ${open ? "bg-selected" : ""} ${leaving ? "animate-leave motion-reduce:hidden" : ""}`}
+      className={`relative sm:rounded-card ${open ? "bg-green-50" : ""} ${leaving ? "animate-leave motion-reduce:hidden" : ""}`}
       onAnimationEnd={(event) => {
         if (leaving && event.target === event.currentTarget) onLeft?.();
       }}
     >
       {leaving && (
-        <span aria-hidden="true" className="absolute top-2.5 left-4 z-10 flex size-[50px] animate-tick items-center justify-center rounded-full bg-accent-500 text-on-accent sm:left-6">
+        <span aria-hidden="true" className="absolute top-2.5 left-4 z-10 flex size-[50px] animate-tick items-center justify-center rounded-full bg-green-500 text-on-green sm:left-6">
           <Icon name="tick" className="size-6" weight={3} />
         </span>
       )}

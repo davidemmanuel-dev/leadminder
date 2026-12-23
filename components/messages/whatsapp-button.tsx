@@ -33,7 +33,7 @@ export function WhatsAppButton({ contact, messages, callingCode, wide = false }:
         aria-label={`WhatsApp ${contact.full_name}`}
         className={`pill pill-main ${wide ? "pill-wide" : ""}`}
       >
-        <Icon name="whatsapp" className="size-4" weight={2.2} />
+        <Icon name="whatsapp" className="size-4" />
         WhatsApp
       </button>
       {open && <WhatsAppSheet contact={contact} messages={messages} callingCode={callingCode} onClose={() => setOpen(false)} />}
@@ -72,8 +72,8 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
         </div>
 
         {!link && (
-          <div role="alert" className="rounded-[14px] bg-warn-50 px-4 py-3.5 text-[15px]">
-            <strong className="text-warn-600">{contact.phone ? "This number won't work on WhatsApp." : "No WhatsApp number yet."}</strong>{" "}
+          <div role="alert" className="rounded-[14px] bg-clay-100 px-4 py-3.5 text-[15px]">
+            <strong className="text-clay-900">{contact.phone ? "This number won't work on WhatsApp." : "No WhatsApp number yet."}</strong>{" "}
             {contact.phone ? `Check ${first}'s number, and start it with the country code, like +234.` : `Add ${first}'s number first, then come back here.`}{" "}
             <Link href={`/contacts/${contact.id}/edit`} className="link underline underline-offset-4">
               {contact.phone ? "Change the number" : "Add the number"}

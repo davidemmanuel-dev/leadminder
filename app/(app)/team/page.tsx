@@ -146,7 +146,7 @@ async function TeamContent() {
                     <p className="look-body num text-ink-2">
                       {ROLE_LABELS[invitation.role]} ·{" "}
                       {expired ? (
-                        <span className="font-bold text-warn-600">Expired</span>
+                        <span className="font-bold text-clay-900">Expired</span>
                       ) : (
                         <>Expires {formatDate.format(new Date(invitation.expires_at))}</>
                       )}

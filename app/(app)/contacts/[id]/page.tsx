@@ -117,13 +117,13 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           <WhatsAppButton contact={contact} messages={messages} callingCode={callingCodeForCurrency(currency)} wide />
           {contact.phone && (
             <a href={telLink(contact.phone)} aria-label={`Call ${contact.full_name}`} className="pill pill-wide">
-              <Icon name="call" className="size-4" weight={2.2} />
+              <Icon name="call" className="size-4" />
               Call
             </a>
           )}
           {contact.email && (
             <a href={mailtoLink(contact.email)} aria-label={`Email ${contact.full_name}`} className="pill pill-wide">
-              <Icon name="email" className="size-4" weight={2.2} />
+              <Icon name="email" className="size-4" />
               Email
             </a>
           )}
@@ -162,7 +162,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
               {history.map((item) => (
                 <li key={item.id} className="flex gap-3">
                   <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink-2">
-                    <Icon name={item.icon} className="size-4" weight={2.2} />
+                    <Icon name={item.icon} className="size-4" />
                   </span>
                   <div className="min-w-0">
                     <p className="look-body whitespace-pre-wrap wrap-anywhere">{item.text}</p>
@@ -226,8 +226,8 @@ function NextFollowUp({ followUp, now, contact, assignee, main = false }: NextFo
   const state = dueState(followUp, now);
   const label = { late: "", today: "Today · ", upcoming: "Next · " }[state] + dueLabel(followUp, now);
   return (
-    <li className={`rounded-card px-4 py-3.5 ${state === "late" ? "bg-warn-50" : "bg-selected"}`}>
-      <p className={`small num font-bold ${state === "late" ? "text-warn-600" : "text-accent-700"}`}>{label}</p>
+    <li className={`rounded-card px-4 py-3.5 ${state === "late" ? "bg-clay-50" : "bg-green-50"}`}>
+      <p className={`small num font-bold ${state === "late" ? "text-clay-900" : "text-green-900"}`}>{label}</p>
       <p className="look-name mt-0.5">{followUp.title}</p>
       {followUp.notes && <p className="look-body mt-0.5 whitespace-pre-wrap text-ink-2 wrap-anywhere">{followUp.notes}</p>}
       {assignee && <p className="small mt-0.5 font-semibold text-ink-2">For {assignee}</p>}

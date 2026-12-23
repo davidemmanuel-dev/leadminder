@@ -114,28 +114,28 @@ export function ImportWizard() {
 
   const number = STEP_NUMBER[step.name];
   const back = step.name === "match" ? () => setStep({ name: "choose" }) : step.name === "preview" ? () => setStep({ name: "match" }) : null;
-  const backStyle = "-ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 font-semibold text-accent-500";
+  const backStyle = "-ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 font-semibold text-green-900";
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between">
         {back ? (
           <button type="button" onClick={back} className={backStyle}>
-            <Icon name="back" weight={2.4} />
+            <Icon name="back" />
             Back
           </button>
         ) : step.name === "importing" || step.name === "checking" || step.name === "reading" ? (
           <span />
         ) : (
           <Link href="/contacts" onClick={reset} className={backStyle}>
-            <Icon name="back" weight={2.4} />
+            <Icon name="back" />
             Cancel
           </Link>
         )}
         <span className="small num font-bold text-ink-2">Step {number} of 3</span>
       </div>
       <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-line">
-        <div className="h-full origin-left bg-accent-500 transition-transform duration-300" style={{ transform: `scaleX(${number / 3})` }} />
+        <div className="h-full origin-left bg-green-500 transition-transform duration-300" style={{ transform: `scaleX(${number / 3})` }} />
       </div>
 
       <div ref={heading} tabIndex={-1} key={step.name} className="flex animate-fade flex-col gap-4 outline-none">
@@ -143,9 +143,9 @@ export function ImportWizard() {
         {step.name === "reading" && <Spinner title={`Reading ${step.fileName}…`} hint="This takes a few seconds." />}
         {step.name === "file-problem" && (
           <div role="alert" className="panel-warn flex flex-col gap-2">
-            <h1 className="text-[17px] font-extrabold text-warn-600">We couldn&apos;t open that file</h1>
+            <h1 className="text-[17px] font-extrabold text-clay-900">We couldn&apos;t open that file</h1>
             <p className="text-[15px] wrap-anywhere">{step.message}</p>
-            <button type="button" onClick={reset} className="btn mt-1 self-start bg-accent-500 text-on-accent">
+            <button type="button" onClick={reset} className="pill pill-main mt-1 min-h-11 self-start px-5">
               Choose another file
             </button>
           </div>
@@ -183,7 +183,7 @@ function ChooseFile({ onChoose }: { onChoose: (file: File | undefined) => void }
       <div className="flex flex-col gap-4">
         <table className="look-body num w-full table-fixed overflow-hidden rounded-xl bg-surface text-left outline-[1.5px] -outline-offset-1 outline-line">
           <caption className="sr-only">An example spreadsheet</caption>
-          <thead className="bg-accent-50 text-accent-700">
+          <thead className="bg-green-100 text-green-900">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-extrabold">
                 Name
@@ -252,7 +252,7 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
               <label htmlFor={`match-${key}`} className="look-name">
                 {label}
               </label>
-              <span className={`small font-bold ${missing ? "text-warn-600" : auto ? "text-accent-700" : "text-ink-2"}`}>
+              <span className={`small font-bold ${missing ? "text-clay-900" : auto ? "text-green-900" : "text-ink-2"}`}>
                 {auto ? "Matched for you" : needed ? "Needed" : "Optional"}
               </span>
             </div>
@@ -282,7 +282,7 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
         );
       })}
       {problem && (
-        <p role="alert" className="text-sm font-semibold text-warn-600">
+        <p role="alert" className="text-sm font-semibold text-clay-900">
           {problem}
         </p>
       )}
@@ -296,9 +296,9 @@ function MatchColumns({ file, match, guessed, problem, onChange, onNext }: Match
 }
 
 const LOOK = {
-  ready: { dot: "bg-(--dot-paid)", text: "text-accent-700" },
-  problem: { dot: "bg-(--dot-waiting)", text: "text-warn-600" },
-  duplicate: { dot: "bg-(--dot-lead)", text: "text-gold-700" },
+  ready: { dot: "bg-green-500", text: "text-green-900" },
+  problem: { dot: "bg-clay-500", text: "text-clay-900" },
+  duplicate: { dot: "bg-gold-500", text: "text-gold-900" },
 };
 const ROWS_AT_ONCE = 100;
 
@@ -344,7 +344,7 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
         </button>
       </div>
       {problem && (
-        <p role="alert" className="panel-warn text-[15px] font-semibold text-warn-600">
+        <p role="alert" className="panel-warn text-[15px] font-semibold text-clay-900">
           {problem}
         </p>
       )}
@@ -371,7 +371,7 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
                       type="button"
                       aria-pressed={adding === add}
                       onClick={() => onDecide(r.row, add)}
-                      className="pill aria-pressed:border-transparent aria-pressed:bg-accent-50 aria-pressed:text-accent-700"
+                      className="pill aria-pressed:border-transparent aria-pressed:bg-green-100 aria-pressed:text-green-900"
                     >
                       {add ? "Add anyway" : "Skip it"}
                     </button>

@@ -1,88 +1,127 @@
 /*
  * One set of tokens for the whole app, from docs/leadminder-ui-brief.md. Components
- * use the names (bg-page, text-ink-2, bg-accent-500...), never fixed colours, so
+ * use the names (bg-page, text-ink-2, bg-green-700...), never fixed colours, so
  * light and dark stay in step.
+ *
+ * Shades: 900 dark text and pressed buttons, 700 buttons, 500 icons and dots,
+ * 300 borders, 100 backgrounds, 50 cards. In dark the scale turns around, so the
+ * same name does the same job. Green 700 is the accent: only the main action of a
+ * screen uses it.
+ *
  * Light is the default; Dark and Phone are choices remembered on the device
- * (components/theme.tsx). "Filled in" marks colours the brief doesn't give.
+ * (components/theme.tsx).
  */
 :root {
   color-scheme: light;
-  --header: #0f5a40;
-  --on-header: #fffdf8;
-  --header-sub: #ddf0e6;
-  --header-current: #1f6e51; /* filled in: the page you are on, in the bar on computers */
-  --bg: #fffdf8;
-  --surface: #ffffff;
-  --soft: #f1eee6;
-  --selected: #f3f8f4;
-  --line: #ece7dc;
-  --line-2: #c9d3cc;
-  --line-strong: #a9b5ad; /* filled in: dashed borders */
-  --ink: #1f2421;
-  --ink-2: #59605b;
-  --ink-3: #6a716c;
-  --accent-500: #1b794d;
-  --on-accent: #fffdf8;
-  --accent-50: #ddf0e6;
-  --accent-700: #0f5a40;
-  --warn-50: #fce9d9; /* filled in: behind warnings */
-  --warn-600: #b3450f; /* "late" in the brief */
-  --gold-500: #f4c56a;
-  --on-gold: #4a3300; /* filled in, from the picture */
-  --toast: #1f2421; /* filled in, from the picture */
-  --on-toast: #fffdf8;
-  --toast-link: #8fe0b6;
-  --overlay: hsl(150 15% 8% / 0.45); /* filled in */
-  --tint-accent: 0 4px 10px hsl(152 64% 18% / 0.28);
-  --tint-ink: 0 0 transparent; /* shadows only under green buttons */
-  --dot-lead: #c98a0b;
-  --dot-waiting: #c2511a;
-  --dot-paid: #1b794d;
-  --terracotta: #fce9d9;
-  --on-terracotta: #8e3a0c;
-  --leaf: #ddf0e6;
-  --on-leaf: #0f5a40;
-  --plum: #f1e4f8;
-  --on-plum: #5e2f87;
-  --honey: #fff1cc;
-  --on-honey: #6e4d00;
 
-  /* Not in the brief. */
-  --on-warn: #ffffff;
-  --gold-100: #fbe5b1;
-  --gold-700: #855d00;
+  --green-50: oklch(0.9742 0.0075 151.9);
+  --green-100: oklch(0.9383 0.0241 163.1);
+  --green-300: oklch(0.82 0.07 160);
+  --green-500: oklch(0.61 0.115 157);
+  --green-700: oklch(0.5117 0.1102 157.6);
+  --green-900: oklch(0.4169 0.0825 164.1);
+  --on-green: oklch(0.9942 0.0069 88.6);
+
+  --clay-50: oklch(0.971 0.016 58);
+  --clay-100: oklch(0.9450 0.0298 62.6);
+  --clay-300: oklch(0.83 0.08 50);
+  --clay-500: oklch(0.5747 0.1583 42.5);
+  --clay-700: oklch(0.5337 0.1549 41.6);
+  --clay-900: oklch(0.4574 0.1259 43.9);
+  --on-clay: oklch(1.0000 0.0000 89.9);
+
+  --gold-50: oklch(0.975 0.025 88);
+  --gold-100: oklch(0.9273 0.0711 87.8);
+  --gold-300: oklch(0.8468 0.1217 82.3);
+  --gold-500: oklch(0.6796 0.1406 76.0);
+  --gold-700: oklch(0.5076 0.1053 79.4);
+  --gold-900: oklch(0.4446 0.0920 80.2);
+
+  /* Cream and ink. */
+  --page: oklch(0.9942 0.0069 88.6);
+  --surface: oklch(1.0000 0.0000 89.9);
+  --raised: oklch(1.0000 0.0000 89.9); /* sheets */
+  --soft: oklch(0.9492 0.0111 89.7);
+  --ink: oklch(0.2541 0.0092 159.4);
+  --ink-2: oklch(0.4813 0.0118 154.8);
+  --ink-3: oklch(0.5410 0.0114 154.9);
+
+  /* Borders are see-through ink, so they suit any background. */
+  --line: oklch(0.2539 0.0088 160 / 0.1);
+  --line-2: oklch(0.2539 0.0088 160 / 0.22); /* buttons and fields */
+  --line-strong: oklch(0.2539 0.0088 160 / 0.36); /* dashed */
+
+  --header: oklch(0.4169 0.0825 164.1);
+  --on-header: oklch(0.9942 0.0069 88.6);
+  --header-sub: oklch(0.9383 0.0241 163.1);
+  --header-current: oklch(0.4828 0.0893 164.4); /* the page you are on, in the bar on computers */
+  --plus: oklch(0.4169 0.0825 164.1);
+  --badge: oklch(0.8468 0.1217 82.3); /* your own initials */
+  --on-badge: oklch(0.3389 0.0700 80.9);
+  --toast: oklch(0.2541 0.0092 159.4);
+  --on-toast: oklch(0.9942 0.0069 88.6);
+  --toast-link: oklch(0.8430 0.0996 160.6);
+  --overlay: oklch(0.2 0.012 160 / 0.45);
+  --lift: 0 4px 10px oklch(0.36 0.08 157 / 0.28); /* only under green buttons */
+
+  /* Clients' initials keep their colours in the dark. */
+  --tint-clay: oklch(0.9450 0.0298 62.6);
+  --on-tint-clay: oklch(0.4574 0.1259 43.9);
+  --tint-green: oklch(0.9383 0.0241 163.1);
+  --on-tint-green: oklch(0.4169 0.0825 164.1);
+  --tint-plum: oklch(0.9350 0.0300 314.0);
+  --on-tint-plum: oklch(0.4117 0.1431 305.6);
+  --tint-gold: oklch(0.9599 0.0504 89.8);
+  --on-tint-gold: oklch(0.4446 0.0920 80.2);
 }
 
+/* No shadows here: whatever is closer is lighter (page, surface, raised, toast). */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --header: #12271f;
-  --on-header: #ecf1ee;
-  --header-sub: #c8e6d7;
-  --header-current: #24473a;
-  --bg: #0f1412;
-  --surface: #161c19;
-  --soft: #1f2622;
-  --selected: #1a2a22;
-  --line: #26302b;
-  --line-2: #34403a;
-  --line-strong: #5d6a62;
-  --ink: #ecf1ee;
-  --ink-2: #aeb8b2;
-  --ink-3: #8e9893;
-  --accent-500: #3fbf83;
-  --on-accent: #0b1a13;
-  --accent-50: #1c3a2d;
-  --accent-700: #7ad9ae;
-  --warn-50: #3a2316;
-  --warn-600: #f28b5b;
-  --toast: #2c3731;
-  --on-toast: #ecf1ee;
-  --toast-link: #7ad9ae;
-  --overlay: hsl(150 20% 2% / 0.6);
-  --tint-accent: 0 4px 12px hsl(152 60% 4% / 0.55);
-  --tint-ink: 0 0 transparent; /* shadows only under green buttons */
 
-  --on-warn: #1f0f06;
-  --gold-100: #594822;
-  --gold-700: #f7cb64;
+  --green-50: oklch(0.2678 0.0263 162.2);
+  --green-100: oklch(0.3206 0.0434 164.0);
+  --green-300: oklch(0.45 0.06 160);
+  --green-500: oklch(0.63 0.11 159);
+  --green-700: oklch(0.7196 0.1426 158.9);
+  --green-900: oklch(0.8147 0.1104 163.1);
+  --on-green: oklch(0.2015 0.0252 162.8);
+
+  --clay-50: oklch(0.245 0.028 48);
+  --clay-100: oklch(0.2819 0.0418 49.9);
+  --clay-300: oklch(0.45 0.08 45);
+  --clay-500: oklch(0.64 0.15 45);
+  --clay-700: oklch(0.7 0.145 45);
+  --clay-900: oklch(0.7380 0.1405 44.9);
+  --on-clay: oklch(0.1890 0.0324 50.7);
+
+  --gold-50: oklch(0.26 0.03 85);
+  --gold-100: oklch(0.4104 0.0593 85.5);
+  --gold-300: oklch(0.52 0.09 85);
+  --gold-500: oklch(0.7 0.135 80);
+  --gold-700: oklch(0.79 0.135 84);
+  --gold-900: oklch(0.8607 0.1307 86.2);
+
+  --page: oklch(0.1851 0.0088 169.2);
+  --surface: oklch(0.2191 0.0107 163.8);
+  --raised: oklch(0.247 0.012 162);
+  --soft: oklch(0.283 0.013 162);
+  --ink: oklch(0.9535 0.0066 160.1);
+  --ink-2: oklch(0.7730 0.0139 159.8);
+  --ink-3: oklch(0.6700 0.0136 164.6);
+
+  --line: oklch(0.9546 0.0067 160 / 0.1);
+  --line-2: oklch(0.9546 0.0067 160 / 0.18);
+  --line-strong: oklch(0.9546 0.0067 160 / 0.36);
+
+  --header: oklch(0.2521 0.0314 167.3);
+  --on-header: oklch(0.9535 0.0066 160.1);
+  --header-sub: oklch(0.8989 0.0376 164.0);
+  --header-current: oklch(0.3671 0.0470 167.7);
+  --plus: oklch(0.42 0.065 163);
+  --toast: oklch(0.3245 0.0182 161.4);
+  --on-toast: oklch(0.9535 0.0066 160.1);
+  --toast-link: oklch(0.8147 0.1104 163.1);
+  --overlay: oklch(0.09 0.01 160 / 0.6);
+  --lift: 0 0 transparent;
 }

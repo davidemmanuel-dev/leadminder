@@ -101,7 +101,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
             </div>
           </fieldset>
           <details open={Boolean(errors.companyName || errors.source || errors.ownerId || errors.lifecycle)}>
-            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-accent-500">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-green-900">
               More details (optional)
             </summary>
             <div className="pt-3">{details}</div>

@@ -3,8 +3,11 @@
 
 /* Colours live in theme.css. Spacing is Tailwind's 4px scale. */
 @theme inline {
-  --color-page: var(--bg);
+  /* Only our own colours exist: bg-red-500 and friends do nothing. */
+  --color-*: initial;
+  --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-line-2: var(--line-2);
@@ -12,33 +15,50 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
-  --color-accent-50: var(--accent-50);
-  --color-accent-500: var(--accent-500);
-  --color-accent-700: var(--accent-700);
-  --color-on-accent: var(--on-accent);
-  --color-warn-50: var(--warn-50);
-  --color-warn-600: var(--warn-600);
-  --color-on-warn: var(--on-warn);
+  --color-green-50: var(--green-50);
+  --color-green-100: var(--green-100);
+  --color-green-300: var(--green-300);
+  --color-green-500: var(--green-500);
+  --color-green-700: var(--green-700);
+  --color-green-900: var(--green-900);
+  --color-clay-50: var(--clay-50);
+  --color-clay-100: var(--clay-100);
+  --color-clay-300: var(--clay-300);
+  --color-clay-500: var(--clay-500);
+  --color-clay-700: var(--clay-700);
+  --color-clay-900: var(--clay-900);
+  --color-gold-50: var(--gold-50);
   --color-gold-100: var(--gold-100);
+  --color-gold-300: var(--gold-300);
   --color-gold-500: var(--gold-500);
   --color-gold-700: var(--gold-700);
-  --color-toast: var(--toast);
-  --color-on-toast: var(--on-toast);
-  --color-toast-link: var(--toast-link);
-  /* The green bar and lists. */
+  --color-gold-900: var(--gold-900);
+  --color-on-green: var(--on-green);
+  --color-on-clay: var(--on-clay);
   --color-header: var(--header);
   --color-on-header: var(--on-header);
   --color-header-sub: var(--header-sub);
   --color-header-current: var(--header-current);
-  --color-selected: var(--selected);
-  --color-on-gold: var(--on-gold);
+  --color-plus: var(--plus);
+  --color-badge: var(--badge);
+  --color-on-badge: var(--on-badge);
+  --color-toast: var(--toast);
+  --color-on-toast: var(--on-toast);
+  --color-toast-link: var(--toast-link);
+  --color-overlay: var(--overlay);
+  --color-tint-clay: var(--tint-clay);
+  --color-on-tint-clay: var(--on-tint-clay);
+  --color-tint-green: var(--tint-green);
+  --color-on-tint-green: var(--on-tint-green);
+  --color-tint-plum: var(--tint-plum);
+  --color-on-tint-plum: var(--on-tint-plum);
+  --color-tint-gold: var(--tint-gold);
+  --color-on-tint-gold: var(--on-tint-gold);
   --radius-fab: 18px;
   --radius-sheet: 20px;
   --animate-open: open 140ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-leave: leave 280ms ease-in-out forwards;
-  --color-overlay: var(--overlay);
-  --shadow-accent: var(--tint-accent);
-  --shadow-ink: var(--tint-ink);
+  --shadow-lift: var(--lift);
   --font-sans: var(--font-nunito), system-ui, sans-serif;
   --font-small: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius-card: 16px;
@@ -52,7 +72,7 @@
   --animate-soft-pulse: soft-pulse 1.2s ease-in-out infinite;
 }
 
-/* Only opacity and transform are ever animated. */
+/* Only opacity and transform are ever animated, plus a short blur when an icon swaps. */
 @keyframes fade { from { opacity: 0; } }
 @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
 /* A tiny pull back, then away. */
@@ -62,19 +82,20 @@
 @keyframes up { from { transform: translateY(100%); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(12px); } }
 @keyframes toast { from { opacity: 0; transform: translateY(14px); } }
-@keyframes tick { from { opacity: 0; transform: scale(0.4); } }
+/* One icon taking another's place comes into focus. */
+@keyframes tick { from { opacity: 0; transform: scale(0.4); filter: blur(4px); } }
 @keyframes flash { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes soft-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 @layer base {
   body {
-    background: var(--bg);
+    background: var(--page);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 2px solid var(--accent-500);
+    outline: 2px solid var(--green-900);
     outline-offset: 2px;
   }
   button:not(:disabled),
@@ -108,7 +129,7 @@
   .quote { text-indent: -0.42em; }
 
   /* Surfaces */
-  .panel-warn { border-radius: var(--radius-card); background: var(--warn-50); padding: 18px; }
+  .panel-warn { border-radius: var(--radius-card); background: var(--clay-100); padding: 18px; }
 
   /* Buttons */
   .btn {
@@ -120,29 +141,30 @@
   .btn:active, .press:active { transform: scale(0.97); }
   .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; background: var(--line-2); color: var(--ink-2); box-shadow: none; }
   .press { transition: transform 120ms ease; }
-  .btn-main { min-height: 50px; padding-inline: 26px; font-size: 16px; background: var(--accent-500); color: var(--on-accent); box-shadow: var(--tint-accent); }
-  .btn-soft { background: var(--accent-50); color: var(--accent-700); }
+  .btn-main { min-height: 50px; padding-inline: 26px; font-size: 16px; background: var(--green-700); color: var(--on-green); box-shadow: var(--lift); }
+  .btn-soft { background: var(--green-100); color: var(--green-900); }
   .btn-plain { background: var(--soft); color: var(--ink); }
-  .btn-text { padding-inline: 12px; color: var(--accent-500); }
+  .btn-text { padding-inline: 12px; color: var(--green-900); }
   .btn-text:disabled { background: none; }
-  .btn-danger { background: var(--warn-50); color: var(--warn-600); }
-  .btn-danger-main { min-height: 50px; font-size: 16px; background: var(--warn-600); color: var(--on-warn); }
-  .link { font-weight: 700; color: var(--accent-500); }
-  .link:hover { color: var(--accent-700); }
+  .btn-danger { background: var(--clay-100); color: var(--clay-900); }
+  .btn-danger-main { min-height: 50px; font-size: 16px; background: var(--clay-700); color: var(--on-clay); }
+  .btn-danger-main:active { background: var(--clay-900); }
+  .link { font-weight: 700; color: var(--green-900); }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Fields */
   .field-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
   .field { width: 100%; min-height: 48px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--surface); padding: 10px 14px; color: var(--ink); }
-  .field[aria-invalid="true"] { border-color: var(--warn-600); }
+  .field[aria-invalid="true"] { border-color: var(--clay-900); }
 
   /* Two or three choices side by side; the chosen one is green. */
-  .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); }
-  .segment { display: flex; min-height: 44px; align-items: center; justify-content: center; border-radius: 10px; padding-inline: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
-  .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--surface); color: var(--accent-700); }
-  :root[data-theme="dark"] .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--accent-50); }
+  .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; --pad: 4px; --outer: 14px; padding: var(--pad); border-radius: var(--outer); background: var(--soft); }
+  .segment { display: flex; min-height: 44px; align-items: center; justify-content: center; border-radius: calc(var(--outer) - var(--pad)); padding-inline: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--surface); color: var(--green-900); }
+  :root[data-theme="dark"] .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--green-100); }
   .chip { display: inline-flex; min-height: 44px; align-items: center; border-radius: 999px; background: var(--soft); padding-inline: 16px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
-  .chip[aria-current="page"], .chip:has(:checked) { background: var(--accent-50); color: var(--accent-700); }
-  .chip:has(:focus-visible) { outline: 2px solid var(--accent-500); outline-offset: 2px; }
+  .chip[aria-current="page"], .chip:has(:checked) { background: var(--green-100); color: var(--green-900); }
+  .chip:has(:focus-visible) { outline: 2px solid var(--green-900); outline-offset: 2px; }
 
   /* Type, chips and pills from docs/leadminder-ui-brief.md. */
   /* A label, such as "New lead". Not for tapping, so smaller than a chip. */
@@ -159,9 +181,14 @@
   .look-chip::after, .pill::after { content: ""; position: absolute; inset: -4px 0; }
   .look-chip:active, .pill:active { transform: scale(0.97); }
   .look-chip { min-height: 36px; padding-inline: 14px; background: var(--soft); color: var(--ink-2); }
-  .look-chip[aria-pressed="true"], .look-chip[aria-current="page"] { background: var(--accent-50); color: var(--accent-700); }
+  .look-chip[aria-pressed="true"], .look-chip[aria-current="page"] { background: var(--green-100); color: var(--green-900); }
+  /* One row of chips that scrolls sideways and fades out at the edges. The padding leaves room for the larger tap zone. */
+  .chip-row { --edge: 16px; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 32px 6px var(--edge); scroll-padding-inline: var(--edge) 32px; mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - 32px), transparent); }
+  .chip-row > * { flex-shrink: 0; }
+  @media (min-width: 640px) { .chip-row { --edge: 24px; } }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding-inline: 14px; border: 1.5px solid var(--line-2); background: var(--surface); }
-  .pill-main { border-color: transparent; background: var(--accent-500); color: var(--on-accent); box-shadow: var(--tint-accent); }
+  .pill-main { border-color: transparent; background: var(--green-700); color: var(--on-green); box-shadow: var(--lift); }
+  :is(.pill-main, .btn-main):active { background: var(--green-900); }
   .pill:disabled { cursor: not-allowed; border-color: transparent; background: var(--soft); color: var(--ink-3); box-shadow: none; }
   .pill-wide { flex: 1; min-height: 48px; font-size: 15px; }
   .pill-big { min-height: 54px; padding-inline: 26px; font-size: 17px; }
@@ -170,9 +197,9 @@
   .sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--overlay); color: var(--ink); overflow: hidden; }
   .sheet[open] { display: flex; flex-direction: column; justify-content: flex-end; animation: fade 180ms ease both; }
   .sheet::backdrop { background: transparent; }
-  .sheet-panel { width: 100%; max-width: 560px; max-height: 90svh; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px 20px 0 0; background: var(--surface); padding: 10px 20px max(24px, env(safe-area-inset-bottom)); animation: up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .sheet-panel { width: 100%; max-width: 560px; max-height: 90svh; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px 20px 0 0; background: var(--raised); padding: 10px 20px max(24px, env(safe-area-inset-bottom)); animation: up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .sheet-middle[open] { justify-content: center; padding: 28px; }
-  .sheet-middle .sheet-panel { max-width: 400px; border-radius: 20px; padding: 22px 20px 16px; animation: none; box-shadow: var(--tint-ink); }
+  .sheet-middle .sheet-panel { max-width: 400px; border-radius: 20px; padding: 22px 20px 16px; animation: none; }
   @media (min-width: 640px) {
     .sheet[open] { justify-content: center; padding: 28px; }
     .sheet-panel { max-width: 480px; border-radius: 20px; animation-name: toast; }

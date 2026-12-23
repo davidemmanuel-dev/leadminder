@@ -46,7 +46,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
             </button>
           </div>
           <p className="look-body pt-1.5 text-ink-2">
-            Everyone at {businessName} can use these. We swap <strong className="text-accent-700">{NAME_TAG}</strong> for the client&apos;s first name.
+            Everyone at {businessName} can use these. We swap <strong className="text-green-900">{NAME_TAG}</strong> for the client&apos;s first name.
           </p>
           <ul className="-mx-4 pt-3 sm:-mx-6">
             {messages.map((message) => (
@@ -54,7 +54,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
                 <button
                   type="button"
                   onClick={() => setEditing(message)}
-                  className="flex w-full flex-col gap-1.5 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-selected sm:rounded-card sm:px-6"
+                  className="flex w-full flex-col gap-1.5 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-green-50 sm:rounded-card sm:px-6"
                 >
                   <span className="look-name">{message.title}</span>
                   <span className={BUBBLE}>
@@ -79,7 +79,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
 function WithNameTag({ text }: { text: string }) {
   return text.split(NAME_TAG).map((part, i) => (
     <Fragment key={i}>
-      {i > 0 && <strong className="font-extrabold text-accent-700">{NAME_TAG}</strong>}
+      {i > 0 && <strong className="font-extrabold text-green-900">{NAME_TAG}</strong>}
       {part}
     </Fragment>
   ));
@@ -192,14 +192,14 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
           <p className={BUBBLE}>{body.trim() ? `“${fillMessage(body.trim(), sampleName)}”` : "Your message will show here."}</p>
         </div>
         {message && (
-          <button type="button" onClick={() => setConfirming(true)} className="btn btn-text -ml-3 self-start text-warn-600">
+          <button type="button" onClick={() => setConfirming(true)} className="btn btn-text -ml-3 self-start text-clay-900">
             Delete this message
           </button>
         )}
         {/* Stays in reach above the keyboard on small phones. */}
         <div className="sticky bottom-0 flex flex-col gap-2 bg-surface py-2">
           {problem && (
-            <p role="alert" className="text-sm font-semibold text-warn-600">
+            <p role="alert" className="text-sm font-semibold text-clay-900">
               {problem}
             </p>
           )}

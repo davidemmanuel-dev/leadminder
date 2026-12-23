@@ -58,7 +58,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirm, 
         </Sheet>
       )}
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm font-semibold text-warn-600">
+        <p role="alert" className="text-sm font-semibold text-clay-900">
           {state.message}
         </p>
       )}

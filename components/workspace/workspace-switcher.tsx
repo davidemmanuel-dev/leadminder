@@ -12,9 +12,9 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
   const others = people - 1;
 
   return (
-    <details className="rounded-card bg-selected">
+    <details className="rounded-card bg-green-50">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-gold-500 text-[17px] font-black text-on-gold">
+        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-badge text-[17px] font-black text-on-badge">
           {initials(name)}
         </span>
         <span className="min-w-0 flex-1">
@@ -22,7 +22,7 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
           <span className="look-name block">{name}</span>
           <span className="small num block font-semibold text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
         </span>
-        <span className="text-sm font-bold text-accent-500">Switch</span>
+        <span className="text-sm font-bold text-green-900">Switch</span>
       </summary>
       <div className="px-4 pb-3">
         <ul>
@@ -32,7 +32,7 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
               <li key={m.workspace.id}>
                 <form action={switchWorkspace}>
                   <input type="hidden" name="workspaceId" value={m.workspace.id} />
-                  <button type="submit" aria-current={open ? "true" : undefined} className="look-body flex min-h-11 w-full items-center justify-between gap-3 text-left whitespace-normal aria-[current=true]:text-accent-700">
+                  <button type="submit" aria-current={open ? "true" : undefined} className="look-body flex min-h-11 w-full items-center justify-between gap-3 text-left whitespace-normal aria-[current=true]:text-green-900">
                     <span className="min-w-0 wrap-anywhere">{m.workspace.name}</span>
                     {open && <span className="small shrink-0 font-semibold">Open now</span>}
                   </button>

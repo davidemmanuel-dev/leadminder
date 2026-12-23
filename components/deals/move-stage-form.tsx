@@ -69,12 +69,12 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
         </div>
       )}
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm font-semibold text-warn-600">
+        <p role="alert" className="text-sm font-semibold text-clay-900">
           {state.message}
         </p>
       )}
       {state.status === "success" && state.message && !compact && (
-        <p role="status" className="text-sm font-semibold text-accent-700">
+        <p role="status" className="text-sm font-semibold text-green-900">
           {state.message}
         </p>
       )}

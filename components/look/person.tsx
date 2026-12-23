@@ -1,20 +1,20 @@
 import { initials } from "@/lib/format/name";
 
-export const WHEN_COLOURS = { late: "text-warn-600", today: "text-accent-700", soon: "text-ink-2" };
+export const WHEN_COLOURS = { late: "text-clay-900", today: "text-green-900", soon: "text-ink-2" };
 
 const LABELS = {
-  lead: { text: "New lead", dot: "bg-(--dot-lead)" },
-  customer: { text: "Customer", dot: "bg-(--dot-paid)" },
+  lead: { text: "New lead", dot: "bg-gold-500" },
+  customer: { text: "Customer", dot: "bg-green-500" },
   inactive: { text: "Inactive", dot: "bg-ink-3" },
-  waiting: { text: "Waiting on payment", dot: "bg-(--dot-waiting)" },
-  paid: { text: "Paid", dot: "bg-(--dot-paid)" },
+  waiting: { text: "Waiting on payment", dot: "bg-clay-500" },
+  paid: { text: "Paid", dot: "bg-green-500" },
 };
 
 const TINTS = [
-  "bg-(--terracotta) text-(--on-terracotta)",
-  "bg-(--leaf) text-(--on-leaf)",
-  "bg-(--plum) text-(--on-plum)",
-  "bg-(--honey) text-(--on-honey)",
+  "bg-tint-clay text-on-tint-clay",
+  "bg-tint-green text-on-tint-green",
+  "bg-tint-plum text-on-tint-plum",
+  "bg-tint-gold text-on-tint-gold",
 ];
 
 /** Someone's initials. The colour comes from their id, so it never changes. */
@@ -54,7 +54,7 @@ export type PersonSummaryProps = {
   full?: boolean;
 };
 
-export const ROW = "flex w-full items-center gap-3 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-selected sm:rounded-card sm:px-6";
+export const ROW = "flex w-full items-center gap-3 px-4 py-2.5 text-left whitespace-normal -outline-offset-2 hover:bg-green-50 sm:rounded-card sm:px-6";
 
 /** The three lines of a person in a list. Goes inside a button or link with the ROW classes. */
 export function PersonSummary({ id, name, what, when, due, label, note, full = false }: PersonSummaryProps) {

@@ -86,14 +86,14 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3.5 sm:px-6">
               <h1 className="look-title">Clients</h1>
               <Link href="/contacts/import" className="pill">
-                <Icon name="import" className="size-4" weight={2.2} />
+                <Icon name="import" className="size-4" />
                 Import
               </Link>
             </div>
             <div className="px-4 pt-3 sm:px-6">
               <SearchBox q={filters.q} status={filters.status} />
             </div>
-            <nav aria-label="Filter by label" className="flex flex-wrap gap-2 px-4 pt-3.5 pb-1.5 sm:px-6">
+            <nav aria-label="Filter by label" className="chip-row">
               {CHIPS.map(({ label, status }) => (
                 <Link
                   key={label}
