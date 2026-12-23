@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { AddClientButton, BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
+import { OpenPage } from "@/components/ui/open-page";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ToastHost } from "@/components/ui/toast";
-import { requireWorkspace } from "@/lib/workspace/current";
+import { requireUser } from "@/lib/auth/user";
+import { getMemberships } from "@/lib/workspace/current";
 
 const PAGE = "mx-auto max-w-[604px] px-[22px] pt-7 pb-44 sm:pt-10 sm:pb-28";
 
@@ -30,7 +32,17 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 }
 
 async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
-  await requireWorkspace();
+  const user = await requireUser();
+  // Not redirect(): once they have a workspace, these pages must stay open.
+  if ((await getMemberships(user.id)).length === 0) {
+    return (
+      <OpenPage href="/onboarding">
+        <div className={PAGE}>
+          <ListSkeleton />
+        </div>
+      </OpenPage>
+    );
+  }
   return (
     <>
       <header className="hidden sm:block">

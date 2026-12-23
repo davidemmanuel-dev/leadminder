@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FollowUpForm } from "@/components/follow-ups/follow-up-form";
 import { ActionButton } from "@/components/ui/action-button";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { OpenPage } from "@/components/ui/open-page";
 import { listTeammates } from "@/lib/contacts/queries";
 import { deleteFollowUp, updateFollowUp } from "@/lib/follow-ups/actions";
 import { getFollowUp } from "@/lib/follow-ups/queries";
@@ -26,7 +27,14 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
   const { membership } = await requireWorkspace(`/follow-ups/${id}/edit`);
   const followUp = await getFollowUp(membership.workspace.id, id);
   if (!followUp) notFound();
-  if (followUp.done) redirect(`/contacts/${followUp.contact.id}`);
+  // Not redirect(): Undo can reopen this follow-up, and then the page must stay open.
+  if (followUp.done) {
+    return (
+      <OpenPage href={`/contacts/${followUp.contact.id}`}>
+        <FormSkeleton fields={4} />
+      </OpenPage>
+    );
+  }
   const teammates = await listTeammates(membership.workspace.id);
 
   return (
