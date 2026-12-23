@@ -1,0 +1,52 @@
+/* Only for the sketches on /look. What is chosen moves to globals.css. */
+
+/* Version A: the browser's own drop-down, dressed. Keyboards, screen readers and
+   type-to-find keep working, and older browsers show their normal menu. */
+.pick { display: block; width: 100%; min-height: 52px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--surface); padding: 0 14px; font-size: 16px; font-weight: 700; color: var(--ink); }
+@supports (appearance: base-select) {
+  .pick, .pick::picker(select) { appearance: base-select; }
+  .pick { display: flex; align-items: center; gap: 10px; }
+  .pick::picker-icon { content: ""; width: 9px; height: 9px; margin: -5px 4px 0 auto; border: solid var(--ink-2); border-width: 0 2.2px 2.2px 0; rotate: 45deg; transition: rotate 160ms ease-in-out, translate 160ms ease-in-out; }
+  .pick:open::picker-icon { rotate: 225deg; translate: 0 5px; }
+  .pick:open { border-color: var(--green-900); }
+  .pick::picker(select) {
+    margin-block: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--raised); padding: 6px; color: var(--ink);
+    max-height: min(420px, 60svh); box-shadow: 0 12px 28px oklch(0.36 0.05 160 / 0.16);
+    opacity: 0; transform: translateY(-6px); transition: opacity 140ms ease-out, transform 140ms ease-out, display 140ms allow-discrete, overlay 140ms allow-discrete;
+  }
+  :root[data-theme="dark"] .pick::picker(select) { box-shadow: none; }
+  .pick:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { .pick:open::picker(select) { opacity: 0; transform: translateY(-6px); } }
+  /* 18px outside, 6px of padding: 12px inside. */
+  .pick option { display: flex; align-items: center; gap: 12px; min-height: 48px; border-radius: 12px; padding: 0 12px; font-size: 16px; font-weight: 700; }
+  .pick option:is(:hover, :focus) { background: var(--soft); }
+  .pick option:checked { background: var(--green-100); color: var(--green-900); }
+  .pick option:focus-visible { outline: 2px solid var(--green-900); outline-offset: -2px; }
+  .pick option::before { content: ""; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--dot); }
+  .pick option[data-initials]::before { content: attr(data-initials) / ""; display: grid; place-items: center; width: 34px; height: 34px; background: var(--tint); color: var(--on-tint); font-size: 13px; font-weight: 900; }
+  .pick option::checkmark { order: 1; content: ""; width: 7px; height: 13px; margin: -4px 4px 0 auto; border: solid var(--green-900); border-width: 0 2.4px 2.4px 0; rotate: 45deg; }
+  .pick optgroup { font-size: 13px; font-weight: 900; color: var(--ink-2); }
+}
+@media (prefers-reduced-motion: reduce) { .pick::picker(select), .pick::picker-icon { transition: none; } }
+
+/* Add client, version A: one card of rows, each with its name inside. */
+.rows { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.rows > label { display: block; padding: 10px 16px 11px; }
+.rows > label + label { border-top: 1px solid var(--line); }
+.rows > label:first-child { border-radius: 19px 19px 0 0; }
+.rows > label:last-child { border-radius: 0 0 19px 19px; }
+.rows > label:focus-within { outline: 2px solid var(--green-900); outline-offset: -1px; }
+.rows span { display: block; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.rows :is(input, textarea) { display: block; width: 100%; min-height: 28px; background: none; font-size: 17px; font-weight: 700; outline: none; resize: none; field-sizing: content; }
+.name-line { width: 100%; background: none; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: -0.3px; outline: none; min-height: 48px; border-radius: 12px; }
+.name-line:focus-visible { outline: 2px solid var(--green-900); }
+
+/* Add client, version B: a chat. */
+.said { max-width: 82%; padding: 10px 14px; font-size: 16px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.said-app { align-self: flex-start; border-radius: 4px 18px 18px 18px; background: var(--soft); }
+.said-you { align-self: flex-end; border-radius: 18px 4px 18px 18px; background: var(--green-100); color: var(--green-900); font-weight: 700; text-align: left; white-space: pre-wrap; }
+
+/* Deals, version B: lanes to swipe through. The next lane peeks in. */
+.lanes { display: grid; grid-auto-flow: column; grid-auto-columns: min(84%, 300px); gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: 4px 16px 20px; scrollbar-width: none; }
+.lanes > * { scroll-snap-align: start; }
+@media (min-width: 640px) { .lanes { padding-inline: 24px; scroll-padding-inline: 24px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; } }

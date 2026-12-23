@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LookPreview } from "@/app/look/preview";
+import { Ideas } from "@/app/look/ideas";
+import "./ideas.css";
 
-export const metadata: Metadata = { title: "New look", robots: { index: false } };
+export const metadata: Metadata = { title: "Two versions to choose from", robots: { index: false } };
 
-/** The new shared pieces, with made-up people. Only on this computer: the live site answers "not found". */
+/** Working sketches with made-up people, to choose from. Only on this computer: the live site answers "not found". */
 export default function LookPage() {
   if (process.env.NODE_ENV === "production") notFound();
-  return (
-    <div className="min-h-svh overflow-x-clip pb-44 sm:pb-28">
-      <LookPreview />
-    </div>
-  );
+  return <Ideas />;
 }
