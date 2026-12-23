@@ -15,7 +15,7 @@ const PAGE = "mx-auto max-w-[604px] px-[22px] pt-7 pb-44 sm:pt-10 sm:pb-28";
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-svh bg-page text-ink">
+    <div className="min-h-svh overflow-x-clip bg-page text-ink">
       <Suspense
         fallback={
           <div className={PAGE}>
@@ -34,7 +34,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="hidden sm:block">
-        <div className="mx-auto flex max-w-[860px] items-center justify-between gap-6 px-[22px] pt-5">
+        <div className="mx-auto flex max-w-[604px] items-center justify-between gap-6 px-[22px] pt-5">
           <Brand href="/today" />
           <TopNav />
         </div>

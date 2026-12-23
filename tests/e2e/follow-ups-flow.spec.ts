@@ -40,6 +40,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
 
   // 1. Nothing planned yet: Today says what to do.
   await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add a client" })).toBeHidden();
   await page.getByRole("link", { name: "Add your first client" }).click();
   await expect(page).toHaveURL("/contacts/new");
 
@@ -53,6 +54,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   // 3. Today lists both, with what they need.
   await page.getByRole("link", { name: "Today", exact: true }).click();
   await expect(page.getByText("2 people to reach today.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add a client" })).toBeVisible();
   await expect(group("Today")).toContainText("Ada Obi");
   await expect(group("Today")).toContainText("Wants a website");
   await expect(group("Today")).toContainText("Tunde Bello");

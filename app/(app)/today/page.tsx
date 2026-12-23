@@ -112,7 +112,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
 
 function NoClients() {
   return (
-    <section className="flex flex-col items-center gap-3 px-3 pt-9 text-center">
+    <section data-no-clients className="flex flex-col items-center gap-3 px-3 pt-9 text-center">
       <svg aria-hidden="true" width="120" height="96" viewBox="0 0 120 96" fill="none" strokeWidth="2.5" strokeLinecap="round">
         <rect x="14" y="10" width="92" height="76" rx="14" className="fill-soft" />
         <path d="M54 36h36M54 60h24" className="stroke-line-strong" />

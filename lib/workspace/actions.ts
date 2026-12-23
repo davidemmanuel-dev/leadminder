@@ -18,7 +18,7 @@ async function signedInClient() {
   return data?.claims?.sub ? supabase : null;
 }
 
-/** Creates a business workspace with the caller as owner, then opens it. */
+/** Creates a business workspace with the caller as owner. The form then opens it (thenOpen). */
 export async function createWorkspace(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = readFields(formData, ["name", "currency", "timezone"] as const);
   const values = { name: raw.name ?? "", currency: raw.currency ?? "", timezone: raw.timezone ?? "" };
@@ -43,7 +43,7 @@ export async function createWorkspace(_prev: FormState, formData: FormData): Pro
   }
 
   (await cookies()).set(ACTIVE_WORKSPACE_COOKIE, data, activeWorkspaceCookieOptions);
-  redirect("/today");
+  return { status: "success" };
 }
 
 /**
@@ -58,7 +58,7 @@ export async function switchWorkspace(formData: FormData) {
   redirect("/today");
 }
 
-/** Joins the workspace an invitation link is for. */
+/** Joins the workspace an invitation link is for. The form then opens it (thenOpen). */
 export async function acceptInvitation(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = invitationTokenSchema.safeParse(formData.get("token"));
   if (!parsed.success) return { status: "error", message: workspaceErrorMessage({ message: "invitation_invalid" }) };
@@ -74,5 +74,5 @@ export async function acceptInvitation(_prev: FormState, formData: FormData): Pr
   const cookieStore = await cookies();
   cookieStore.set(ACTIVE_WORKSPACE_COOKIE, data, activeWorkspaceCookieOptions);
   cookieStore.delete(PENDING_INVITE_COOKIE);
-  redirect("/today?joined=1");
+  return { status: "success" };
 }

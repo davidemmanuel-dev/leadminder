@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // The script below may set data-theme before React starts.
       suppressHydrationWarning
     >
-      <body className="flex min-h-svh flex-col">
+      <body suppressHydrationWarning className="flex min-h-svh flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ThemeFollower />
         {children}
