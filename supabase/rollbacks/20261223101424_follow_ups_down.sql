@@ -1,4 +1,4 @@
--- Undo 20261223100000_follow_ups.sql.
+-- Undo 20261223101424_follow_ups.sql.
 --
 -- WARNING: deletes every follow-up. Only for a development database with no
 -- real data, and only with the product owner's approval.

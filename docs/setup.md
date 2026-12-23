@@ -75,7 +75,7 @@ npx supabase db push
 
 `npx supabase db push --dry-run` lists what would be applied, without changing anything. Undo scripts for development live in `supabase/rollbacks/`. They delete data, so never run one on production.
 
-Applied to the development project so far: `20261214180657_workspaces` (Milestone 3) and `20261214185106_contacts` (Milestone 4, applied 2026-12-14). **Not yet applied:** `20261214204000_deals` (Milestone 5) and `20261223090000_won_deal_edits` (a small fix to it), and `20261223100000_follow_ups` (Milestone 6); they wait for the owner's approval. If the tool used to apply it records a different version, rename the file to match (as was done for contacts). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
+Applied to the development project so far: `20261214180657_workspaces` (Milestone 3), `20261214185106_contacts` (Milestone 4, applied 2026-12-14), `20261223091242_deals` with its fix `20261223091259_won_deal_edits` (Milestone 5, applied 2026-12-23), and `20261223101424_follow_ups` (Milestone 6, applied 2026-12-23). If the tool used to apply a migration records a different version, rename the file to match (as was done for contacts). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
 
 After the schema changes, regenerate the TypeScript types:
 
@@ -98,8 +98,8 @@ These live in the Supabase dashboard, not in code. Apply them to every hosted pr
 
 ### 1. URL configuration (Authentication → URL Configuration)
 
-- **Site URL:** the address the app runs on. For development this is `http://localhost:3000`; production gets its real domain. Email links are built from it.
-- **Redirect URLs:** add `http://localhost:3000/**`. Add each deployed domain later.
+- **Site URL:** the address the app runs on. For development this is `http://localhost:3000`; production gets its real domain. Email links are built from it, so it must match the port the app runs on. If another project already uses port 3000, run LeadMinder with `npx next dev --port 3100` and use `http://localhost:3100` here instead.
+- **Redirect URLs:** add `http://localhost:3000/**` (and `http://localhost:3100/**` if you use that port). Add each deployed domain later.
 
 ### 2. Email templates (Authentication → Emails → Templates)
 

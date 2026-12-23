@@ -6,7 +6,7 @@
 -- only acts when the deal becomes won, or when a won deal moves to another contact.
 --
 -- Replaces one function; changes no existing data. Undo:
--- supabase/rollbacks/20261223090000_won_deal_edits_down.sql
+-- supabase/rollbacks/20261223091259_won_deal_edits_down.sql
 
 create or replace function private.mark_contact_customer_on_win()
 returns trigger

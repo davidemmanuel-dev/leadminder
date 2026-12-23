@@ -9,7 +9,7 @@
 -- workspace's time zone is corrected later. See docs/adr/0006.
 --
 -- Only creates new objects; changes no existing data. Undo on a development
--- database (deletes all follow-ups): supabase/rollbacks/20261223100000_follow_ups_down.sql
+-- database (deletes all follow-ups): supabase/rollbacks/20261223101424_follow_ups_down.sql
 
 create table public.follow_ups (
   id uuid primary key default gen_random_uuid(),
