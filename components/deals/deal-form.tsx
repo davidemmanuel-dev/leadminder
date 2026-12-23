@@ -33,7 +33,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
   const value = (name: DealField) => state.values?.[name] ?? defaults[name] ?? "";
   const [stage, setStage] = useState(value("stage") || "new");
 
-  const contactOptions = [{ value: "", label: "Choose a contact…" }, ...contacts.map((c) => ({ value: c.id, label: c.name }))];
+  const contactOptions = [{ value: "", label: "Choose a client…" }, ...contacts.map((c) => ({ value: c.id, label: c.name }))];
   const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
 
   return (
@@ -53,7 +53,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
       />
       <SelectField
         name="contactId"
-        label="Contact"
+        label="Client"
         required
         options={contactOptions}
         defaultValue={value("contactId")}
@@ -105,7 +105,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-slate-300 hover:text-white">
+        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-muted hover:text-ink">
           Cancel
         </Link>
         <div className="sm:w-48">

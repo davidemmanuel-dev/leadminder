@@ -23,7 +23,7 @@ const invitationRow = z.object({
 
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
+    <main className="flex min-h-screen items-center justify-center bg-page px-6 py-12 text-ink">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Brand />
@@ -44,25 +44,25 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
   if (!user) {
     return (
       <div className="space-y-6 text-center">
-        <h1 className="text-3xl font-semibold">You&apos;ve been invited</h1>
-        <p className="text-slate-400">
+        <h1 className="text-3xl font-bold">You&apos;ve been invited</h1>
+        <p className="text-muted">
           Someone has invited you to join their team on LeadMinder. Sign in, or create an account, with the email
           address the invitation was sent to.
         </p>
         <div className="space-y-3">
           <Link
             href={`/login?next=${encodeURIComponent(invitePath)}`}
-            className="block rounded-lg bg-violet-600 px-4 py-3 font-semibold text-white hover:bg-violet-500"
+            className="block rounded-lg bg-accent px-4 py-3 font-semibold text-on-accent hover:bg-accent-strong"
           >
             Sign in to accept
           </Link>
           <Link
             href="/register"
-            className="block rounded-lg border border-slate-700 px-4 py-3 font-semibold text-slate-200 hover:bg-slate-900"
+            className="block rounded-lg border border-line-strong px-4 py-3 font-semibold text-ink hover:bg-surface"
           >
             Create an account
           </Link>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             After confirming your email, you&apos;ll be able to come back to this invitation.
           </p>
         </div>
@@ -87,9 +87,9 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
         : "This invitation has already been used.";
     return (
       <div className="space-y-6 text-center">
-        <h1 className="text-3xl font-semibold">Invitation unavailable</h1>
+        <h1 className="text-3xl font-bold">Invitation unavailable</h1>
         <FormAlert tone="error">{reason}</FormAlert>
-        <Link href="/today" className="font-medium text-violet-300 hover:text-violet-200">
+        <Link href="/today" className="font-medium text-accent hover:text-accent">
           Go to LeadMinder
         </Link>
       </div>
@@ -102,8 +102,8 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-semibold">Join {invitation.workspace_name}</h1>
-        <p className="text-slate-400">
+        <h1 className="text-3xl font-bold">Join {invitation.workspace_name}</h1>
+        <p className="text-muted">
           {inviter} invited you to join as {invitation.role === "admin" ? "an" : "a"}{" "}
           {ROLE_LABELS[invitation.role].toLowerCase()}.
         </p>
@@ -119,7 +119,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
           <form action="/auth/signout" method="post">
             <button
               type="submit"
-              className="w-full rounded-lg border border-slate-700 px-4 py-3 font-semibold text-slate-200 hover:bg-slate-900"
+              className="w-full rounded-lg border border-line-strong px-4 py-3 font-semibold text-ink hover:bg-surface"
             >
               Sign out
             </button>

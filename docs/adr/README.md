@@ -9,3 +9,4 @@ Short records of important decisions: the context, the decision and its conseque
 | [0003](0003-contacts-and-deals-model.md) | One contact, many deals; leads are a lifecycle status | Accepted |
 | [0004](0004-money-handling.md) | Money stored as numeric and calculated in the database | Proposed |
 | [0005](0005-invitations-and-active-workspace.md) | Invitation links and the active workspace | Proposed |
+| [0006](0006-follow-up-dates.md) | Follow-ups keep a calendar date and clock time | Proposed |

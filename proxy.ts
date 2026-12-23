@@ -4,7 +4,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 import { PENDING_INVITE_COOKIE } from "@/lib/workspace/active";
 
 /** Pages that need a signed-in user. The pages check again on the server; this is an early redirect. */
-const PROTECTED_PREFIXES = ["/today", "/contacts", "/deals", "/profile", "/team", "/onboarding"];
+const PROTECTED_PREFIXES = ["/today", "/contacts", "/deals", "/follow-ups", "/more", "/profile", "/team", "/onboarding"];
 /** Invitation links: /invite/<64 hex characters>. */
 const INVITE_PATH = /^\/invite\/([0-9a-f]{64})$/;
 /** Pages that make no sense once signed in. */

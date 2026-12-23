@@ -122,7 +122,7 @@ export async function getStageTotals(workspaceId: string): Promise<Record<Stage,
   return totals;
 }
 
-/** Open pipeline: the open stages' totals, one amount per currency (from the database's sums). */
+/** Open deals: the open stages' totals, one amount per currency (from the database's sums). */
 export async function getOpenPipelineTotal(workspaceId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("deal_open_pipeline_total", { target_workspace_id: workspaceId });

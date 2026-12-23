@@ -8,14 +8,14 @@ type SubmitButtonProps = {
 export function SubmitButton({ pending, children, pendingLabel, variant = "primary" }: SubmitButtonProps) {
   const styles =
     variant === "primary"
-      ? "bg-violet-600 text-white hover:bg-violet-500"
-      : "border border-slate-700 bg-transparent text-slate-200 hover:bg-slate-900";
+      ? "bg-accent text-on-accent hover:bg-accent-strong"
+      : "border border-line-strong bg-transparent text-ink hover:bg-surface";
   return (
     <button
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className={`w-full rounded-lg px-4 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 disabled:cursor-not-allowed disabled:opacity-60 ${styles}`}
+      className={`w-full rounded-lg px-4 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${styles}`}
     >
       {pending ? pendingLabel : children}
     </button>

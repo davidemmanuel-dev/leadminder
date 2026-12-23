@@ -11,8 +11,8 @@ type ContactLinksProps = {
 /** Call, WhatsApp and email buttons for a contact. Only shows what the contact's details allow. */
 export function ContactLinks({ name, phone, email, currency, size = "sm" }: ContactLinksProps) {
   const whatsApp = phone ? whatsAppLink(phone, callingCodeForCurrency(currency)) : null;
-  const pad = size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-2 text-sm";
-  const style = `rounded-lg border border-slate-700 font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-violet-400 ${pad}`;
+  const pad = size === "sm" ? "min-h-11 px-3 text-sm" : "min-h-11 px-4";
+  const style = `inline-flex items-center rounded-lg border border-line-strong font-medium text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-accent ${pad}`;
 
   if (!phone && !email) return null;
   return (

@@ -160,6 +160,93 @@ export type Database = {
           },
         ]
       }
+      follow_ups: {
+        Row: {
+          assignee_id: string | null
+          completed_at: string | null
+          completed_by: string | null
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          deal_id: string | null
+          done: boolean
+          due_on: string
+          due_time: string | null
+          id: string
+          notes: string | null
+          outcome: string | null
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          deal_id?: string | null
+          done?: boolean
+          due_on: string
+          due_time?: string | null
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          deal_id?: string | null
+          done?: boolean
+          due_on?: string
+          due_time?: string | null
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_workspace_id_assignee_id_fkey"
+            columns: ["workspace_id", "assignee_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_members"
+            referencedColumns: ["workspace_id", "user_id"]
+          },
+          {
+            foreignKeyName: "follow_ups_workspace_id_contact_id_fkey"
+            columns: ["workspace_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["workspace_id", "id"]
+          },
+          {
+            foreignKeyName: "follow_ups_workspace_id_deal_id_fkey"
+            columns: ["workspace_id", "deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["workspace_id", "id"]
+          },
+          {
+            foreignKeyName: "follow_ups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -305,6 +392,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      complete_follow_up: {
+        Args: {
+          next_due_on?: string
+          outcome_note?: string
+          target_follow_up_id: string
+        }
+        Returns: string | null
+      }
       create_invitation: {
         Args: {
           invitee_email: string
@@ -368,6 +463,10 @@ export type Database = {
           role: string
           user_id: string
         }[]
+      }
+      undo_complete_follow_up: {
+        Args: { next_follow_up_id?: string; target_follow_up_id: string }
+        Returns: undefined
       }
     }
     Enums: {

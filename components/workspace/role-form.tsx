@@ -22,7 +22,7 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
           id={selectId}
           name="role"
           defaultValue={role}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-white focus-visible:ring-2 focus-visible:ring-violet-400"
+          className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-sm text-ink focus-visible:ring-2 focus-visible:ring-accent"
         >
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -33,18 +33,18 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-60"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save role"}
         </button>
       </div>
       {state.status === "error" && state.message && (
-        <p role="alert" className="max-w-56 text-right text-xs text-red-300">
+        <p role="alert" className="max-w-56 text-right text-xs text-danger">
           {state.message}
         </p>
       )}
       {state.status === "success" && state.message && !pending && (
-        <p role="status" className="text-right text-xs text-emerald-300">
+        <p role="status" className="text-right text-xs text-success">
           {state.message}
         </p>
       )}

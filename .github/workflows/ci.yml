@@ -45,6 +45,9 @@ jobs:
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
+      - name: Check packages for known security problems
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         run: npm run lint
 

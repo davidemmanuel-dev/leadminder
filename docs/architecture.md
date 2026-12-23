@@ -25,6 +25,7 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Workspaces (Milestone 3) | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` with RLS and membership functions (`supabase/migrations/20261214180657_workspaces.sql`); onboarding, team page, invitation links, workspace switcher |
 | Contacts (Milestone 4) | `contacts` table with RLS (`supabase/migrations/20261214185106_contacts.sql`); list with search, status filter and pages, add, edit, delete, one-tap call/WhatsApp/email links (`app/(app)/contacts/`, `lib/contacts/`) |
 | Deals (Milestone 5) | `deals` table with RLS and pipeline-total functions (`supabase/migrations/20261214204000_deals.sql`); board and list views, add, edit, move between stages, win/lose, delete, deals on the contact page (`app/(app)/deals/`, `lib/deals/`) |
+| Follow-ups (Milestone 6) | `follow_ups` table with RLS and finish/undo functions (`supabase/migrations/20261223100000_follow_ups.sql`); Today, add, change, finish and plan the next, undo, history on the client page (`app/(app)/today/`, `app/(app)/follow-ups/`, `lib/follow-ups/`) |
 | Tests and CI | Vitest unit tests, Playwright browser tests and GitHub Actions CI (with a local Supabase stack); pgTAP database security tests (`supabase/tests/`) |
 
 ## Target folder structure

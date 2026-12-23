@@ -11,3 +11,9 @@ export function todayIn(timeZone: string, now = new Date()) {
   // en-CA formats dates as YYYY-MM-DD.
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
+
+/** The current date and clock time (HH:MM) in a time zone. */
+export function nowIn(timeZone: string, now = new Date()) {
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  return { today: todayIn(timeZone, now), time };
+}

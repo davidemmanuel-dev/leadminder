@@ -61,9 +61,9 @@ export function RegisterForm() {
       <SubmitButton pending={pending} pendingLabel="Creating account…">
         Create account
       </SubmitButton>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-violet-300 hover:text-violet-200">
+        <Link href="/login" className="font-medium text-accent hover:text-accent">
           Sign in
         </Link>
       </p>
@@ -79,7 +79,7 @@ function CheckYourEmail({ message, email }: { message: string; email: string }) 
         <p className="font-semibold">Check your email</p>
         <p className="mt-1">{message}</p>
       </FormAlert>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-muted">
         Can&apos;t find it? Check your spam folder, or send it again.
       </p>
       <form action={formAction} className="space-y-3">
@@ -91,9 +91,9 @@ function CheckYourEmail({ message, email }: { message: string; email: string }) 
           Resend confirmation email
         </SubmitButton>
       </form>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-muted">
         Confirmed already?{" "}
-        <Link href="/login" className="font-medium text-violet-300 hover:text-violet-200">
+        <Link href="/login" className="font-medium text-accent hover:text-accent">
           Sign in
         </Link>
       </p>
