@@ -64,7 +64,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
     return (
       <>
         {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
-        <section className="flex flex-col items-center gap-3 px-3 pt-10 text-center">
+        <section data-no-clients className="flex flex-col items-center gap-3 px-3 pt-10 text-center">
           <h2 className="text-[22px] font-extrabold">No clients yet</h2>
           <p className="max-w-72 text-ink-2">Add the people you&apos;re talking to, so you never lose track of a lead.</p>
           <Link href="/contacts/new" className="btn btn-main mt-1.5">

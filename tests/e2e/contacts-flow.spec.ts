@@ -33,6 +33,13 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await page.getByRole("link", { name: "Clients", exact: true }).click();
   await expect(page).toHaveURL("/contacts");
   await expect(page.getByRole("heading", { name: "No clients yet" })).toBeVisible();
+  // One button for one job: no floating + here, but it is there on Deals.
+  const plus = page.getByRole("link", { name: "Add a client", exact: true });
+  await expect(plus).toBeHidden();
+  await page.getByRole("link", { name: "Deals", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
+  await expect(plus).toBeVisible();
+  await page.getByRole("link", { name: "Clients", exact: true }).click();
   await page.getByRole("link", { name: "Add your first client" }).click();
 
   // 2. The name is required, checked on the server.
@@ -67,6 +74,7 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   // 5. Search and filter.
   await page.goto("/contacts");
   await expect(page.getByText("2 clients")).toBeVisible();
+  await expect(plus).toBeVisible();
   await page.getByLabel("Search clients").fill("weddings");
   await expect(page).toHaveURL("/contacts?q=weddings");
   await expect(contactRow(page, "Ada Lead")).toBeVisible();

@@ -233,5 +233,6 @@
 
 .fab { transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 :root:has([data-toast]) .fab { transform: translateY(-62px); }
-/* An empty Today already has its own "Add your first client" button. */
-:root:has([data-no-clients]) .fab[data-on="/today"] { display: none; }
+/* Empty Today and Clients pages have their own "Add your first client" button.
+   Pages Next.js keeps in memory, hidden with display: none, don't count. */
+:root:has([data-no-clients]:not([style*="display: none"] *)) .fab { display: none; }

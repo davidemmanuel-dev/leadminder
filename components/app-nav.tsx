@@ -70,7 +70,6 @@ export function AddClientButton() {
     <Link
       href="/contacts/new"
       aria-label="Add a client"
-      data-on={pathname}
       className="fab fixed right-5 bottom-24 z-20 flex size-14 items-center justify-center rounded-full bg-accent-500 text-on-accent shadow-accent sm:right-[max(20px,calc(50%-372px))] sm:bottom-8"
     >
       <Icon name="plus" className="size-6" weight={2.6} />
