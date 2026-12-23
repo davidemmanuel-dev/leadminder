@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { registerAndConfirm } from "./helpers";
+import { pressAndConfirm, registerAndConfirm, sidewaysScroll } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -35,13 +35,12 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   // A phone, because that is where Today is used most.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  page.on("dialog", (dialog) => dialog.accept());
   await setUpWorkspace(page, owner, "Kemi Studio");
-  const next = page.getByRole("region", { name: "Next person to contact" });
+  const group = (name: string) => page.getByRole("region", { name, exact: true });
 
   // 1. Nothing planned yet: Today says what to do.
-  await expect(page.getByRole("heading", { name: "Who should you get back to?" })).toBeVisible();
-  await page.getByRole("link", { name: "Add a client" }).click();
+  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await page.getByRole("link", { name: "Add your first client" }).click();
   await expect(page).toHaveURL("/contacts/new");
 
   // 2. Two people for today and one with no follow-up.
@@ -51,37 +50,36 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await addClient(page, "Quiet Person", "Not now");
   await expect(page.getByText("Nothing planned with Quiet Person.")).toBeVisible();
 
-  // 3. Today shows one person first, with what they need, and the other below.
+  // 3. Today lists both, with what they need.
   await page.getByRole("link", { name: "Today", exact: true }).click();
-  await expect(page.getByText("2 people are waiting to hear from you.")).toBeVisible();
-  await expect(next).toContainText("Ada Obi");
-  await expect(next).toContainText("Wants a website");
-  await expect(next.getByRole("link", { name: "WhatsApp Ada Obi" })).toHaveAttribute("href", "https://wa.me/2348031234567");
-  await expect(page.getByRole("heading", { name: "After Ada" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Quiet Person" })).toHaveCount(0);
+  await expect(page.getByText("2 people to reach today.")).toBeVisible();
+  await expect(group("Today")).toContainText("Ada Obi");
+  await expect(group("Today")).toContainText("Wants a website");
+  await expect(group("Today")).toContainText("Tunde Bello");
+  await expect(page.getByText("Quiet Person").filter({ visible: true })).toHaveCount(0);
 
   // 4. Finish Ada's: say what happened and when to follow up next.
-  await next.getByRole("button", { name: "Done with Ada Obi" }).click();
+  await page.getByRole("button", { name: "Mark Ada Obi done" }).click();
   await page.getByRole("button", { name: "Use this date" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Choose a date.");
   await page.getByLabel("What happened? (optional)").fill("Asked for a discount");
   await page.getByRole("button", { name: "In 3 days" }).click();
-  await expect(page.getByText("Next follow-up with Ada Obi: in 3 days.")).toBeVisible();
-  await expect(next).toContainText("Tunde Bello");
-  await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Asked for a discount");
+  await expect(page.getByText(/^Ada moved to \w{3} \d+ \w{3}/)).toBeVisible();
+  await expect(group("Today")).not.toContainText("Ada Obi");
+  await expect(group("Coming up")).toContainText("Asked for a discount");
 
   // 5. Undo puts it back exactly once.
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(next).toContainText("Ada Obi");
-  await expect(page.getByRole("region", { name: "Coming up" })).toHaveCount(0);
+  await expect(group("Today").getByText("Ada Obi")).toHaveCount(1);
+  await expect(group("Coming up")).toHaveCount(0);
 
   // 6. Finish it for good; Ada's page keeps the history.
-  await next.getByRole("button", { name: "Done with Ada Obi" }).click();
+  await page.getByRole("button", { name: "Mark Ada Obi done" }).click();
   await page.getByLabel("What happened? (optional)").fill("Chose someone else");
-  await page.getByRole("button", { name: "No more follow-ups needed" }).click();
-  await expect(page.getByText("Nothing more planned with Ada Obi.")).toBeVisible();
+  await page.getByRole("button", { name: "No more reminders" }).click();
+  await expect(page.getByText("Ada is off your list.")).toBeVisible();
   await page.goto(adaUrl);
-  await expect(page.getByRole("region", { name: "What has happened" })).toContainText("Chose someone else");
+  await expect(group("History")).toContainText("Chose someone else");
 
   // 7. Plan one by hand, overdue on purpose, then change it.
   await page.getByRole("link", { name: "Add follow-up" }).click();
@@ -92,14 +90,18 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await page.getByLabel("Time (optional)").fill("09:00");
   await page.getByRole("button", { name: "Save follow-up" }).click();
   await expect(page.getByText("Follow-up saved.")).toBeVisible();
-  await expect(page.getByText(/\d+ days late/)).toBeVisible();
+  await expect(page.getByText(/^Late · since Mon 5 Jan/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've reached Ada" })).toBeVisible();
+  await page.goto("/today");
+  await expect(group("Late")).toContainText("Send portfolio");
+  await page.goto(adaUrl);
   await page.getByRole("link", { name: "Change follow-up: Send portfolio" }).click();
   await expect(page).toHaveURL(/\/follow-ups\/.+\/edit$/);
   const editUrl = page.url();
   await expect(page.getByLabel("Time (optional)")).toHaveValue("09:00");
   await page.getByLabel("Date").fill("2035-06-01");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("1 Jun 2035 at 09:00")).toBeVisible();
+  await expect(page.getByText("Next · Fri 1 Jun 2035, 9:00 am")).toBeVisible();
 
   // 8. Another business cannot open it, even with the link.
   const otherContext = await browser.newContext();
@@ -114,18 +116,18 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
 
   // 9. Delete it.
   await page.goto(editUrl);
-  await page.getByRole("button", { name: "Delete follow-up" }).click();
+  await pressAndConfirm(page, "Delete follow-up");
   await expect(page.getByText("Follow-up deleted.")).toBeVisible();
 
   // 10. The dark look is remembered, and no page scrolls sideways on a small phone.
   await page.goto("/more");
   await page.getByRole("button", { name: "Dark" }).click();
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/team", "/profile", "/more"]) {
+  for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/team", "/profile", "/more", "/more/messages", "/more/summary", "/more/summary/email", "/contacts/import", adaUrl]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    expect(await sidewaysScroll(page), path).toBeLessThanOrEqual(0);
   }
   await context.close();
 });

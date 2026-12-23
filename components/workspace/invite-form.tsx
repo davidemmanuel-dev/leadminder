@@ -29,8 +29,8 @@ export function InviteForm({ roles }: { roles: Role[] }) {
     <div className="space-y-4">
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
-        <div className="space-y-3 rounded-lg border border-success/40 bg-success-soft p-4">
-          <p role="status" className="text-sm text-success">
+        <div className="space-y-3 rounded-card bg-accent-50 p-4">
+          <p role="status" className="text-sm text-accent-700">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -42,12 +42,12 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               readOnly
               value={link}
               onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink"
+              className="field min-w-0 flex-1"
             />
             <button
               type="button"
               onClick={() => copy(link)}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="btn bg-accent-500 text-on-accent"
             >
               {copied === link ? "Copied" : "Copy link"}
             </button>
@@ -71,7 +71,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           defaultValue={state.values?.role ?? "member"}
           error={errors.role}
         />
-        <div className="sm:col-span-2 sm:max-w-56">
+        <div className="sm:col-span-2">
           <SubmitButton pending={pending} pendingLabel="Creating link…">
             Create invitation link
           </SubmitButton>

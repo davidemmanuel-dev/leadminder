@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
+import { ThemeFollower } from "@/components/theme";
 import { themeScript } from "@/components/theme-script";
 import "./globals.css";
 
@@ -8,13 +9,18 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
+const DESCRIPTION = "LeadMinder reminds you who to follow up with, and when. Keep every client, message and deal in one simple place.";
+
+export const viewport: Viewport = { themeColor: "#1B794D" };
+
 export const metadata: Metadata = {
+  openGraph: { siteName: "LeadMinder", type: "website", title: "LeadMinder", description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "LeadMinder",
     template: "%s · LeadMinder",
   },
-  description:
-    "Never miss a lead. A simple CRM to manage clients, track opportunities and stay on top of follow-ups.",
+  description: DESCRIPTION,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,8 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // The script below may set data-theme before React starts.
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-svh flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeFollower />
         {children}
       </body>
     </html>

@@ -7,14 +7,14 @@ import { getContact, listTeammates } from "@/lib/contacts/queries";
 import { getDeal } from "@/lib/deals/queries";
 import { createFollowUp } from "@/lib/follow-ups/actions";
 import { todayIn } from "@/lib/format/date";
-import { addDays } from "@/lib/validation/follow-up";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { addDays } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Add follow-up" };
 
 export default function NewFollowUpPage({ searchParams }: PageProps<"/follow-ups/new">) {
   return (
-    <div className="max-w-2xl">
+    <div>
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <NewFollowUp searchParams={searchParams} />
       </Suspense>
@@ -37,7 +37,7 @@ async function NewFollowUp({ searchParams }: Pick<PageProps<"/follow-ups/new">, 
 
   return (
     <div className="space-y-6">
-      <h1 className="break-words text-3xl font-bold">Follow up with {contact.full_name}</h1>
+      <h1 className="wrap-anywhere title">Follow up with {contact.full_name}</h1>
       <FollowUpForm
         action={createFollowUp}
         defaults={{ title: about?.title, dueOn: addDays(todayIn(timezone), 1), assigneeId: user.id }}

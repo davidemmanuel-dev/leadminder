@@ -16,7 +16,7 @@ export function Field({ name, label, error, hint, id, className, ...input }: Fie
 
   return (
     <div>
-      <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-ink">
+      <label htmlFor={inputId} className="field-label">
         {label}
       </label>
       <input
@@ -24,18 +24,16 @@ export function Field({ name, label, error, hint, id, className, ...input }: Fie
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`w-full rounded-lg border bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent ${
-          error ? "border-danger" : "border-line-strong focus:border-accent"
-        } ${className ?? ""}`}
+        className={`field ${className ?? ""}`}
         {...input}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-muted">
+        <p id={hintId} className="small mt-1.5 text-ink-2">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-danger">
+        <p id={errorId} className="mt-1.5 text-sm font-semibold text-warn-600">
           {error}
         </p>
       )}

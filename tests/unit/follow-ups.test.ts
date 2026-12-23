@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nowIn } from "@/lib/format/date";
-import { addDays, completeSchema, dueLabel, dueLabelInline, dueState, newFollowUpSchema, nextDueOn, returnPath } from "@/lib/validation/follow-up";
+import { completeSchema, newFollowUpSchema, nextDueOn, returnPath } from "@/lib/validation/follow-up";
+import { addDays, clockLabel, dueLabel, dueState } from "@/supabase/functions/_shared/due";
 
 const id = "a3bb189e-8bf9-4888-9912-ace4e6543002";
 const now = { today: "2027-01-10", time: "09:00" };
@@ -20,20 +21,20 @@ describe("dueState", () => {
 
 describe("dueLabel", () => {
   it.each([
-    [due("2027-01-08"), "2 days late"],
-    [due("2027-01-09", "10:00"), "1 day late"],
-    [due("2027-01-10", "08:00"), "Late, was due at 08:00"],
-    [due("2027-01-10"), "Today"],
-    [due("2027-01-10", "14:30"), "Today at 14:30"],
-    [due("2027-01-11"), "Tomorrow"],
-    [due("2027-01-17"), "In 7 days"],
-    [due("2027-01-18"), "18 Jan 2027"],
+    [due("2027-01-08"), "Late · since Fri"],
+    [due("2027-01-09", "10:00"), "Late · since yesterday"],
+    [due("2027-01-03"), "Late · since Sun 3 Jan"],
+    [due("2026-12-20"), "Late · since Sun 20 Dec 2026"],
+    [due("2027-01-10", "08:00"), "Late · was due 8:00 am"],
+    [due("2027-01-10"), "Any time today"],
+    [due("2027-01-10", "14:30"), "2:30 pm"],
+    [due("2027-01-11", "09:00"), "Tomorrow, 9:00 am"],
+    [due("2027-01-18"), "Mon 18 Jan"],
   ])("%o is %s", (d, label) => expect(dueLabel(d, now)).toBe(label));
 });
 
-it("reads well mid-sentence", () => {
-  expect(dueLabelInline(due("2027-01-10", "14:30"), now)).toBe("today at 14:30");
-  expect(dueLabelInline(due("2027-01-18"), now)).toBe("18 Jan 2027");
+it("writes midnight and noon the way people say them", () => {
+  expect([clockLabel("00:05"), clockLabel("12:00"), clockLabel("23:59")]).toEqual(["12:05 am", "12:00 pm", "11:59 pm"]);
 });
 
 describe("dates", () => {

@@ -1,116 +1,91 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { Icon } from "@/components/ui/icon";
+import { Sheet } from "@/components/ui/sheet";
 import { initialFormState } from "@/lib/auth/form-state";
 import { completeFollowUp } from "@/lib/follow-ups/actions";
+import { firstName } from "@/lib/format/name";
 import { NEXT_CHOICES } from "@/lib/validation/follow-up";
+import { addDays, shortDay } from "@/supabase/functions/_shared/due";
 
 type DoneFormProps = {
   followUpId: string;
   name: string;
   /** Page to come back to: Today, or a client's page. */
   from: string;
-  /** Tomorrow's date, the earliest the calendar suggests. */
-  tomorrow: string;
-  /** On the coloured panel at the top of Today. */
-  onHero?: boolean;
+  /** The business's date. */
+  today: string;
+  /** A tick box on Today, or a wide button on the client's page. */
+  look?: "tick" | "button";
 };
 
-/** "Done", then a short question: when should you follow up next? */
-export function DoneForm({ followUpId, name, from, tomorrow, onHero = false }: DoneFormProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
+/** "Done", then a short question: when should we remind you again? */
+export function DoneForm({ followUpId, name, from, today, look = "tick" }: DoneFormProps) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(completeFollowUp, initialFormState);
   const id = useId();
-  const firstName = name.split(" ")[0];
-
-  useEffect(() => {
-    if (open) dialog.current?.showModal();
-  }, [open]);
-
-  const choice =
-    "min-h-12 w-full rounded-lg border border-line-strong px-4 font-semibold hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60";
+  const first = firstName(name);
+  const row = "press flex min-h-[54px] w-full items-center justify-between gap-3 px-1 text-left disabled:opacity-60";
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Done with ${name}`}
-        className={`min-h-11 rounded-lg border px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          onHero ? "flex-1 border-on-hero/50 hover:bg-on-hero/10 focus-visible:outline-on-hero" : "border-line-strong hover:bg-surface focus-visible:outline-accent"
-        }`}
-      >
-        Done
-      </button>
+      {look === "tick" ? (
+        <button type="button" onClick={() => setOpen(true)} aria-label={`Mark ${name} done`} className="-ml-2.5 flex size-11 shrink-0 items-center justify-center">
+          <span className={`relative flex size-[22px] items-center justify-center rounded-[7px] border-2 bg-surface ${open ? "border-accent-500" : "border-line-strong"}`}>
+            {open && (
+              <span className="absolute -inset-0.5 flex animate-tick items-center justify-center rounded-[7px] bg-accent-500 text-on-accent">
+                <Icon name="tick" className="size-4" weight={3.2} />
+              </span>
+            )}
+          </span>
+        </button>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="btn btn-main min-h-[52px] w-full">
+          I&apos;ve reached {first}
+        </button>
+      )}
       {open && (
-        <dialog
-          ref={dialog}
-          onClose={() => setOpen(false)}
-          aria-labelledby={`${id}-title`}
-          className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-2xl bg-page p-5 text-ink backdrop:bg-black/50 sm:mb-auto sm:rounded-2xl"
-        >
-          <form action={formAction} className="space-y-4">
+        <Sheet label="Next follow-up" onClose={() => setOpen(false)}>
+          <form action={formAction}>
             <input type="hidden" name="followUpId" value={followUpId} />
             <input type="hidden" name="from" value={from} />
-            <h2 id={`${id}-title`} className="text-xl font-bold">
-              When should you follow up with {firstName} next?
-            </h2>
-            <div>
-              <label htmlFor={`${id}-outcome`} className="mb-1.5 block text-sm font-medium">
-                What happened? (optional)
-              </label>
-              <textarea
-                id={`${id}-outcome`}
-                name="outcome"
-                rows={2}
-                maxLength={2000}
-                defaultValue={state.values?.outcome}
-                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent"
-              />
-            </div>
+            <h2 className="text-xl font-extrabold wrap-anywhere">Done with {first} for now</h2>
+            <label htmlFor={`${id}-outcome`} className="field-label mt-4">
+              What happened? (optional)
+            </label>
+            <textarea id={`${id}-outcome`} name="outcome" rows={2} maxLength={2000} defaultValue={state.values?.outcome} className="field resize-none" />
+            <p className="mt-4 mb-1 text-[15px] text-ink-2">When should we remind you again?</p>
             {state.status === "error" && (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="py-1 text-sm font-semibold text-warn-600">
                 {state.message}
               </p>
             )}
-            <div className="grid grid-cols-3 gap-2">
-              {NEXT_CHOICES.map(({ value, label }) => (
-                <button key={value} type="submit" name="next" value={value} disabled={pending} className={`${choice} !px-1`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-end gap-2">
+            {NEXT_CHOICES.map(({ value, label }) => (
+              <button key={value} type="submit" name="next" value={value} disabled={pending} className={row}>
+                <span className="text-[17px] font-semibold">{label}</span>
+                <span className="num text-sm text-ink-3">{shortDay(addDays(today, Number(value)), today)}</span>
+              </button>
+            ))}
+            <button type="submit" name="next" value="none" disabled={pending} className={row}>
+              <span className="text-[17px] font-semibold">No more reminders</span>
+            </button>
+            <div className="mt-2 flex items-end gap-2">
               <div className="min-w-0 flex-1">
-                <label htmlFor={`${id}-date`} className="mb-1.5 block text-sm font-medium">
+                <label htmlFor={`${id}-date`} className="field-label">
                   Or choose a date
                 </label>
-                <input
-                  id={`${id}-date`}
-                  type="date"
-                  name="nextDate"
-                  min={tomorrow}
-                  defaultValue={state.values?.nextDate}
-                  className="min-h-12 w-full rounded-lg border border-line-strong bg-surface px-3 focus-visible:outline-2 focus-visible:outline-accent"
-                />
+                <input id={`${id}-date`} type="date" name="nextDate" min={addDays(today, 1)} defaultValue={state.values?.nextDate} className="field num" />
               </div>
-              <button type="submit" name="next" value="date" disabled={pending} className={`${choice} !w-auto`}>
+              <button type="submit" name="next" value="date" disabled={pending} className="btn btn-soft min-h-12">
                 Use this date
               </button>
             </div>
-            <button type="submit" name="next" value="none" disabled={pending} className={choice}>
-              No more follow-ups needed
-            </button>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              className="min-h-11 w-full rounded-lg font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              Cancel
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-text mt-2 min-h-12 w-full">
+              Not yet
             </button>
           </form>
-        </dialog>
+        </Sheet>
       )}
     </>
   );

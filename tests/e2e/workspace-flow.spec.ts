@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { alert, registerAndConfirm } from "./helpers";
+import { alert, pressAndConfirm, registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -17,7 +17,6 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   const teammateContext = await browser.newContext();
   const ownerPage = await ownerContext.newPage();
   const teammatePage = await teammateContext.newPage();
-  ownerPage.on("dialog", (dialog) => dialog.accept());
 
   // 1. The owner signs up and creates their business.
   await registerAndConfirm(ownerPage, owner);
@@ -28,6 +27,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(ownerPage).toHaveURL("/today");
 
   // 2. They invite a teammate and get a link to send.
+  await ownerPage.getByRole("link", { name: "More", exact: true }).click();
   await ownerPage.getByRole("link", { name: "Team" }).click();
   await expect(ownerPage.getByText("You are an owner")).toBeVisible();
   await ownerPage.getByLabel("Email address").fill(teammate.email);
@@ -51,7 +51,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(teammatePage.getByRole("heading", { name: "Join Tola Designs" })).toBeVisible();
   await expect(teammatePage.getByText("Tola Owner invited you to join as a member")).toBeVisible();
   await teammatePage.getByRole("button", { name: "Join Tola Designs" }).click();
-  await expect(teammatePage).toHaveURL("/today?joined=1");
+  await expect(teammatePage).toHaveURL("/today");
   await expect(teammatePage.getByText("You've joined Tola Designs")).toBeVisible();
 
   // 5. The link cannot be used twice.
@@ -68,7 +68,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   // 7. The only owner cannot leave; they promote the teammate to owner first.
   await ownerPage.goto("/team");
   await expect(ownerPage.getByText(teammate.email)).toBeVisible();
-  await ownerPage.getByRole("button", { name: "Leave" }).click();
+  await pressAndConfirm(ownerPage, "Leave");
   await expect(alert(ownerPage, "at least one owner")).toBeVisible();
 
   const teammateRow = ownerPage.getByRole("listitem").filter({ hasText: teammate.email });
@@ -81,7 +81,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(teammatePage.getByText("You are an owner")).toBeVisible();
 
   // 8. Now the original owner can leave, and with no workspace left is sent to set one up.
-  await ownerPage.getByRole("button", { name: "Leave" }).click();
+  await pressAndConfirm(ownerPage, "Leave");
   await expect(ownerPage).toHaveURL("/onboarding");
 
   await ownerContext.close();

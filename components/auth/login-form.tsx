@@ -55,16 +55,16 @@ export function LoginForm() {
         error={errors.password}
       />
       <div className="text-right text-sm">
-        <Link href="/forgot-password" className="font-medium text-accent hover:text-accent">
+        <Link href="/forgot-password" className="font-medium text-accent-500 hover:text-accent-500">
           Forgot your password?
         </Link>
       </div>
       <SubmitButton pending={pending} pendingLabel="Signing in…">
         Sign in
       </SubmitButton>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-sm text-ink-2">
         New to LeadMinder?{" "}
-        <Link href="/register" className="font-medium text-accent hover:text-accent">
+        <Link href="/register" className="font-medium text-accent-500 hover:text-accent-500">
           Create an account
         </Link>
       </p>

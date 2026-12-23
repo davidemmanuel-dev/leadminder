@@ -1,8 +1,11 @@
 import { Suspense } from "react";
-import { BottomNav, TopNav } from "@/components/app-nav";
+import { AddClientButton, BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
-import { WorkspaceSwitcher } from "@/components/workspace/workspace-switcher";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ToastHost } from "@/components/ui/toast";
 import { requireWorkspace } from "@/lib/workspace/current";
+
+const PAGE = "mx-auto max-w-[604px] px-[22px] pt-7 pb-44 sm:pt-10 sm:pb-28";
 
 /**
  * The signed-in area. Everything inside waits for a verified user and their
@@ -12,8 +15,14 @@ import { requireWorkspace } from "@/lib/workspace/current";
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-screen bg-page text-ink">
-      <Suspense fallback={<AppShellFallback />}>
+    <div className="min-h-svh bg-page text-ink">
+      <Suspense
+        fallback={
+          <div className={PAGE}>
+            <ListSkeleton />
+          </div>
+        }
+      >
         <AuthenticatedShell>{children}</AuthenticatedShell>
       </Suspense>
     </div>
@@ -21,43 +30,19 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 }
 
 async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
-  const { user, memberships, membership } = await requireWorkspace();
-  const displayName = user.fullName || user.email;
-
+  await requireWorkspace();
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Brand href="/today" />
-            <WorkspaceSwitcher memberships={memberships} activeId={membership.workspace.id} />
-            <TopNav />
-          </div>
-          <div className="hidden items-center gap-4 text-sm sm:flex">
-            <span className="max-w-48 truncate text-muted" title={displayName}>
-              {displayName}
-            </span>
-            <form action="/auth/signout" method="post">
-              <button
-                type="submit"
-                className="rounded-lg border border-line-strong px-3 py-1.5 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                Sign out
-              </button>
-            </form>
-          </div>
+      <header className="hidden sm:block">
+        <div className="mx-auto flex max-w-[860px] items-center justify-between gap-6 px-[22px] pt-5">
+          <Brand href="/today" />
+          <TopNav />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:py-10">{children}</main>
+      <main className={PAGE}>{children}</main>
+      <AddClientButton />
+      <ToastHost />
       <BottomNav />
     </>
-  );
-}
-
-function AppShellFallback() {
-  return (
-    <div aria-busy="true" aria-label="Loading">
-      <div className="h-16 border-b border-line" />
-    </div>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
+import { BackLink } from "@/components/ui/back-link";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
 import { updateDeal } from "@/lib/deals/actions";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Edit deal" };
 
 export default function EditDealPage({ params }: PageProps<"/deals/[id]/edit">) {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <EditDeal params={params} />
       </Suspense>
@@ -33,10 +33,8 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
   return (
     <>
       <div>
-        <Link href={`/deals/${deal.id}`} className="text-sm text-muted hover:text-ink">
-          ← {deal.title}
-        </Link>
-        <h1 className="mt-2 text-3xl font-bold">Edit deal</h1>
+        <BackLink href={`/deals/${deal.id}`}>{deal.title}</BackLink>
+        <h1 className="mt-2 title">Edit deal</h1>
       </div>
       <DealForm
         action={updateDeal}

@@ -20,3 +20,14 @@ export async function registerAndConfirm(page: Page, user: { name: string; email
   await expect(page.getByText("Check your email")).toBeVisible();
   await page.goto(await waitForEmailLink(user.email, "confirm"));
 }
+
+/** Presses a button that asks first, then says yes. */
+export async function pressAndConfirm(page: Page, name: string) {
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: `Yes, ${name.charAt(0).toLowerCase()}${name.slice(1)}` }).click();
+}
+
+/** How far the page can be scrolled sideways; it never should be. */
+export function sidewaysScroll(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}

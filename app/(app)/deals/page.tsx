@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealCard } from "@/components/deals/deal-card";
-import { StageBadge } from "@/components/deals/stage-badge";
+import { STAGE_TEXT, StageBadge } from "@/components/deals/stage-badge";
 import { FormAlert } from "@/components/ui/form-alert";
+import { Icon } from "@/components/ui/icon";
+import { Pager } from "@/components/ui/pager";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
 import {
   BOARD_CLOSED_LIMIT,
   BOARD_OPEN_LIMIT,
@@ -32,17 +36,15 @@ function dealsHref(filters: Partial<DealFilters>) {
 
 export default function DealsPage({ searchParams }: PageProps<"/deals">) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Deals</h1>
-        <Link
-          href="/deals/new"
-          className="rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
+    <div className="flex animate-fade flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="title">Deals</h1>
+        <Link href="/deals/new" className="btn btn-soft px-4">
+          <Icon name="plus" className="size-[18px]" weight={2.4} />
           Add deal
         </Link>
       </div>
-      <Suspense fallback={<BoardSkeleton />}>
+      <Suspense fallback={<ListSkeleton label="Loading your deals" />}>
         <DealsContent searchParams={searchParams} />
       </Suspense>
     </div>
@@ -57,182 +59,127 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
   const [totals, open] = await Promise.all([getStageTotals(workspaceId), getOpenPipelineTotal(workspaceId)]);
   const totalDeals = STAGES.reduce((sum, stage) => sum + totals[stage].count, 0);
   const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
+  const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency);
 
   return (
-    <div className="space-y-5">
-      {first(raw.deleted) && <FormAlert tone="success">The deal was deleted.</FormAlert>}
-
-      {totalDeals > 0 && (
-        <section aria-label="Open deals" className="rounded-xl border border-line p-4">
-          <p className="text-sm text-muted">Open deals</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency)}
-          </p>
-          <p className="text-sm text-muted">
-            {openCount} open {openCount === 1 ? "deal" : "deals"} · {totals.won.count} won · {totals.lost.count} lost
-          </p>
-        </section>
-      )}
-
-      <nav aria-label="View" className="flex gap-2">
-        {(["board", "list"] as const).map((view) => {
-          const active = filters.view === view;
-          return (
-            <Link
-              key={view}
-              href={dealsHref({ view })}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-lg border px-3 py-1.5 text-sm ${
-                active ? "border-accent bg-accent-soft text-accent" : "border-line-strong text-muted hover:bg-surface"
-              }`}
-            >
-              {view === "board" ? "Board" : "List"}
-            </Link>
-          );
-        })}
-      </nav>
-
+    <>
+      {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The deal was deleted." />}
       {totalDeals === 0 ? (
         <EmptyState />
-      ) : filters.view === "board" ? (
-        <Board workspaceId={workspaceId} totals={totals} today={todayIn(membership.workspace.timezone)} />
       ) : (
-        <DealList workspaceId={workspaceId} filters={filters} totals={totals} />
+        <>
+          <section aria-label="Open deals">
+            <p className="num text-[15px] text-ink-2 wrap-anywhere">
+              <strong className="text-ink">{openValue}</strong> still open across {openCount} {openCount === 1 ? "deal" : "deals"}.
+            </p>
+          </section>
+          <nav aria-label="View" className="segments">
+            {(["board", "list"] as const).map((view) => (
+              <Link key={view} href={dealsHref({ view })} aria-current={filters.view === view ? "page" : undefined} className="segment">
+                {view === "board" ? "By stage" : "List"}
+              </Link>
+            ))}
+          </nav>
+          {filters.view === "board" ? (
+            <Board workspaceId={workspaceId} totals={totals} today={todayIn(membership.workspace.timezone)} />
+          ) : (
+            <DealList workspaceId={workspaceId} filters={filters} totals={totals} />
+          )}
+        </>
       )}
-    </div>
+    </>
   );
 }
 
+/** Deals grouped by stage. Stages without any deals are left out. */
 async function Board({ workspaceId, totals, today }: { workspaceId: string; totals: Record<string, StageTotal>; today: string }) {
   const deals = await listBoardDeals(workspaceId);
   const openShown = deals.filter((d) => d.stage !== "won" && d.stage !== "lost").length;
 
   return (
-    <div className="space-y-3">
+    <>
       {openShown >= BOARD_OPEN_LIMIT && (
         <FormAlert tone="info">
-          Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Use the list view to see them all.
+          Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Use the list to see them all.
         </FormAlert>
       )}
-      <p className="hidden text-sm text-muted lg:block">Scroll sideways to see every stage.</p>
-      {/* `relative` keeps the cards' hidden labels inside the scrolling area, so the page itself never scrolls sideways. */}
-      <div role="region" aria-label="Deals by stage" tabIndex={0} className="relative -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 pb-2 focus-visible:outline-2 focus-visible:outline-accent">
-        <div className="grid gap-4 lg:flex lg:w-max">
-          {STAGES.map((stage) => {
-            const stageDeals = deals.filter((d) => d.stage === stage);
-            const total = totals[stage];
-            const headingId = `stage-${stage}`;
-            return (
-              <section key={stage} aria-labelledby={headingId} className="rounded-xl border border-line bg-page p-3 lg:w-72 lg:shrink-0">
-                <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <h2 id={headingId} className="font-semibold">
-                    {STAGE_LABELS[stage]} <span className="font-normal text-muted">({total.count})</span>
-                  </h2>
-                  <span className="text-right text-sm text-muted">{stageValue(total)}</span>
-                </div>
-                {stageDeals.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-line p-3 text-center text-sm text-muted">No deals</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {stageDeals.map((deal) => (
-                      <DealCard key={deal.id} deal={deal} today={today} />
-                    ))}
-                  </ul>
-                )}
-                {(stage === "won" || stage === "lost") && total.count > BOARD_CLOSED_LIMIT && (
-                  <Link href={dealsHref({ view: "list", stage })} className="mt-3 block text-sm text-accent hover:text-accent">
-                    See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals →
-                  </Link>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+      {STAGES.filter((stage) => totals[stage].count > 0).map((stage) => {
+        const total = totals[stage];
+        const headingId = `stage-${stage}`;
+        return (
+          <section key={stage} aria-labelledby={headingId} className="mt-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id={headingId} className={`small num font-extrabold ${STAGE_TEXT[stage]}`}>
+                {STAGE_LABELS[stage]} ({total.count})
+              </h2>
+              <span className="small num text-right font-bold text-ink-2">{stageValue(total)}</span>
+            </div>
+            <ul>
+              {deals
+                .filter((d) => d.stage === stage)
+                .map((deal) => (
+                  <DealCard key={deal.id} deal={deal} today={today} />
+                ))}
+            </ul>
+            {(stage === "won" || stage === "lost") && total.count > BOARD_CLOSED_LIMIT && (
+              <Link href={dealsHref({ view: "list", stage })} className="btn btn-text -ml-3">
+                See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals
+              </Link>
+            )}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
 async function DealList({ workspaceId, filters, totals }: { workspaceId: string; filters: DealFilters; totals: Record<string, StageTotal> }) {
   const { deals, total } = await listDeals(workspaceId, filters);
-  const pages = Math.max(1, Math.ceil(total / DEALS_PAGE_SIZE));
 
   return (
-    <div className="space-y-5">
+    <>
       <nav aria-label="Filter by stage" className="flex flex-wrap gap-2">
-        {[undefined, ...STAGES].map((stage) => {
-          const active = filters.stage === stage;
-          return (
-            <Link
-              key={stage ?? "all"}
-              href={dealsHref({ view: "list", stage })}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                active ? "border-accent bg-accent-soft text-accent" : "border-line-strong text-muted hover:bg-surface"
-              }`}
-            >
-              {stage ? `${STAGE_LABELS[stage]} (${totals[stage].count})` : "All"}
-            </Link>
-          );
-        })}
+        {[undefined, ...STAGES].map((stage) => (
+          <Link key={stage ?? "all"} href={dealsHref({ view: "list", stage })} aria-current={filters.stage === stage ? "page" : undefined} className="chip num px-3.5">
+            {stage ? `${STAGE_LABELS[stage]} (${totals[stage].count})` : "All"}
+          </Link>
+        ))}
       </nav>
 
       {deals.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
-          <h2 className="text-lg font-semibold">No deals in this stage</h2>
-          <Link href={dealsHref({ view: "list" })} className="mt-4 inline-block font-medium text-accent hover:text-accent">
+        <section className="flex flex-col items-start gap-1">
+          <h2 className="text-[15px] font-normal text-ink-2">No deals in this stage.</h2>
+          <Link href={dealsHref({ view: "list" })} className="btn btn-text -ml-3">
             Show all deals
           </Link>
         </section>
       ) : (
         <>
-          <p className="text-sm text-muted" aria-live="polite">
+          <p className="small num text-ink-2" aria-live="polite">
             {total} {total === 1 ? "deal" : "deals"}
           </p>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <ul>
             {deals.map((deal) => (
-              <li key={deal.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/deals/${deal.id}`} className="break-words font-medium text-ink hover:text-accent hover:underline">
-                      {deal.title}
-                    </Link>
+              <li key={deal.id}>
+                <Link href={`/deals/${deal.id}`} className="press flex min-h-14 items-center justify-between gap-3 rounded-xl py-2">
+                  <span className="flex min-w-0 flex-col items-start gap-1">
+                    <span className="font-semibold wrap-anywhere">{deal.title}</span>
+                    <span className="small num text-ink-2 wrap-anywhere">
+                      {[deal.contact.full_name, deal.service, deal.expected_close_date && `Close ${formatDateOnly(deal.expected_close_date)}`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                     <StageBadge stage={deal.stage} />
-                  </div>
-                  <p className="truncate text-sm text-muted">
-                    {[deal.contact.full_name, deal.service, deal.expected_close_date && `Close ${formatDateOnly(deal.expected_close_date)}`]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <span className="shrink-0 font-medium text-ink">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
+                  </span>
+                  <span className="num shrink-0 text-[15px] font-bold">{deal.value ? formatMoney(deal.value, deal.currency) : "Not priced yet"}</span>
+                </Link>
               </li>
             ))}
           </ul>
-          {pages > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-              {filters.page > 1 ? (
-                <Link href={dealsHref({ ...filters, page: filters.page - 1 })} className="text-accent hover:text-accent">
-                  ← Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-muted">
-                Page {filters.page} of {pages}
-              </span>
-              {filters.page < pages ? (
-                <Link href={dealsHref({ ...filters, page: filters.page + 1 })} className="text-accent hover:text-accent">
-                  Next →
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          )}
+          <Pager page={filters.page} pages={Math.ceil(total / DEALS_PAGE_SIZE)} href={(page) => dealsHref({ ...filters, page })} />
         </>
       )}
-    </div>
+    </>
   );
 }
 
@@ -244,28 +191,13 @@ function stageValue(total: StageTotal) {
 
 function EmptyState() {
   return (
-    <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
-      <h2 className="text-lg font-semibold">No deals yet</h2>
-      <p className="mx-auto mt-2 max-w-prose text-muted">
-        A deal is a piece of work you hope to win, like a website or an event. Add one to see what you could win.
-      </p>
-      <Link href="/deals/new" className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong">
+    <section className="flex flex-col items-center gap-3 px-3 pt-10 text-center">
+      <h2 className="text-[22px] font-extrabold">No deals yet</h2>
+      <p className="max-w-80 text-ink-2">A deal is a piece of work you hope to win, like a website or an event. Add one to see what you could win.</p>
+      <Link href="/deals/new" className="btn btn-main mt-1.5">
         Add your first deal
       </Link>
     </section>
-  );
-}
-
-function BoardSkeleton() {
-  return (
-    <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="h-24 rounded-xl bg-surface" />
-      <div className="grid gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-48 rounded-xl bg-surface" />
-        ))}
-      </div>
-    </div>
   );
 }
 

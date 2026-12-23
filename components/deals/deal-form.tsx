@@ -105,7 +105,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-muted hover:text-ink">
+        <Link href={cancelHref} className="btn btn-text text-ink-2">
           Cancel
         </Link>
         <div className="sm:w-48">

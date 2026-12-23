@@ -24,6 +24,7 @@ async function signIn(page: Page, password: string) {
 }
 
 async function signOut(page: Page) {
+  await page.goto("/more");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/login?signed_out=1");
 }
@@ -49,19 +50,21 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.getByLabel("Business name").fill("Ada's Studio");
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page).toHaveURL("/today");
-  await expect(page.getByRole("heading", { name: "Hello, Ada" })).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText("Ada's Studio");
+  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
 
   // 4. Signed-in users are sent away from the login page.
   await page.goto("/login");
   await expect(page).toHaveURL("/today");
 
-  // 5. The profile name can be changed, and the header updates.
-  await page.getByRole("link", { name: "Profile" }).click();
+  // 5. The profile name can be changed, and it is kept.
+  await page.getByRole("link", { name: "More", exact: true }).click();
+  await expect(page.getByText("Ada's Studio").first()).toBeVisible();
+  await page.getByRole("link", { name: "Your profile" }).click();
   await page.getByLabel("Full name").fill("Ada Okafor");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Your name has been saved.")).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText("Ada Okafor");
+  await page.reload();
+  await expect(page.getByLabel("Full name")).toHaveValue("Ada Okafor");
 
   // 6. Sign out, then a wrong password gives a friendly error.
   await signOut(page);
@@ -89,7 +92,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.getByLabel("New password", { exact: true }).fill(secondPassword);
   await page.getByLabel("Confirm new password").fill(secondPassword);
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page).toHaveURL("/today?password=updated");
+  await expect(page).toHaveURL("/today");
   await expect(page.getByText("Your password has been updated.")).toBeVisible();
   await signOut(page);
 

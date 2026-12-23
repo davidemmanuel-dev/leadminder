@@ -123,6 +123,21 @@ Once SMTP is set up, these templates add LeadMinder wording and links that work 
 
 The built-in sender is for testing: it is heavily rate-limited and may only deliver to your own team's addresses. Before anyone else signs up, configure a custom SMTP provider (Authentication → Emails → SMTP Settings). This needs an account with an email provider, which the owner chooses.
 
+### 5. Morning summary email (needs owner approval first)
+
+1. Make a free account at resend.com **with the inbox that should receive the emails**, and create an API key that can only send.
+2. Store the function's secrets (never in `.env.local`, never in the chat). `SUMMARY_CRON_SECRET` is a long random text you make up:
+   `npx supabase secrets set RESEND_API_KEY=... SUMMARY_CRON_SECRET=... APP_URL=https://the-app-address`
+3. Deploy the function: `npx supabase functions deploy morning-summary`
+4. In the SQL editor, tell the database's timer where the function is and the same random text:
+   `select vault.create_secret('https://PROJECT-REF.supabase.co/functions/v1/morning-summary', 'summary_function_url');`
+   `select vault.create_secret('THE-SAME-RANDOM-TEXT', 'summary_cron_secret');`
+5. In the app: More, Morning summary, "Send me a test now".
+
+Until a domain is added in Resend, emails only reach the account owner's inbox. After adding one: `npx supabase secrets set SUMMARY_FROM="LeadMinder <hello@your-domain>"`.
+
+To stop all summaries at once: `select cron.unschedule('morning-summaries');`
+
 ### Current status of the development project
 
 | Setting | Status |

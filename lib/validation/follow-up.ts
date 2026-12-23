@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isIsoDate } from "@/lib/validation/deal";
+import { addDays } from "@/supabase/functions/_shared/due";
 
 /** Quick answers to "when should you follow up next?", in days from today. */
 export const NEXT_CHOICES = [
@@ -13,41 +14,6 @@ const DAYS = ["0", "1", "3", "7"] as const;
 /** The follow-up made together with a new client; "none" makes none. */
 export const firstFollowUpSchema = z.enum([...DAYS, "none"]).catch("none");
 export const DEFAULT_FOLLOW_UP_TITLE = "Get in touch";
-
-/** Adds days to a calendar date (YYYY-MM-DD). Works in UTC, so clock changes can't shift the day. */
-export function addDays(date: string, days: number) {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-export type Due = { due_on: string; due_time: string | null };
-export type Now = { today: string; time: string };
-
-/** Whether a follow-up is late, due today, or still to come, on the business's own clock. */
-export function dueState(due: Due, now: Now): "late" | "today" | "upcoming" {
-  if (due.due_on < now.today) return "late";
-  if (due.due_on > now.today) return "upcoming";
-  return due.due_time && due.due_time < now.time ? "late" : "today";
-}
-
-/** Says when something is due the way a person would: "2 days late", "Today at 14:00". */
-export function dueLabel(due: Due, now: Now) {
-  const days = Math.round((Date.parse(due.due_on) - Date.parse(now.today)) / 86_400_000);
-  const at = due.due_time ? ` at ${due.due_time}` : "";
-  if (days < 0) return days === -1 ? "1 day late" : `${-days} days late`;
-  if (days === 0) return dueState(due, now) === "late" ? `Late, was due${at}` : `Today${at}`;
-  if (days === 1) return `Tomorrow${at}`;
-  if (days <= 7) return `In ${days} days${at}`;
-  const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(due.due_on));
-  return `${date}${at}`;
-}
-
-/** The same label in the middle of a sentence: "Website quote, today at 14:00". */
-export function dueLabelInline(due: Due, now: Now) {
-  const label = dueLabel(due, now);
-  return label[0].toLowerCase() + label.slice(1);
-}
 
 const blankToUndefined = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
 const optionalText = z.preprocess(

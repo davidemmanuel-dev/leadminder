@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { z } from "zod";
 import { ActionButton } from "@/components/ui/action-button";
+import { BackLink } from "@/components/ui/back-link";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { InviteForm } from "@/components/workspace/invite-form";
 import { RoleForm } from "@/components/workspace/role-form";
@@ -36,8 +37,11 @@ const invitationRow = z.object({
 
 export default function TeamPage() {
   return (
-    <div className="max-w-3xl space-y-10">
-      <h1 className="text-3xl font-bold">Team</h1>
+    <div className="flex animate-slide-in flex-col gap-8">
+      <div>
+        <BackLink href="/more">More</BackLink>
+        <h1 className="title-sub mt-2">Team</h1>
+      </div>
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <TeamContent />
       </Suspense>
@@ -58,33 +62,33 @@ async function TeamContent() {
 
   return (
     <>
-      <p className="-mt-6 text-muted">
+      <p className="-mt-6 text-[15px] text-ink-2">
         People in <span className="text-ink">{workspace.name}</span>. You are {article(myRole)}{" "}
         {ROLE_LABELS[myRole].toLowerCase()}.
       </p>
 
       <section aria-labelledby="members-heading" className="space-y-4">
-        <h2 id="members-heading" className="text-lg font-semibold">
+        <h2 id="members-heading" className="text-lg font-extrabold">
           Members ({members.length})
         </h2>
-        <ul className="divide-y divide-line rounded-xl border border-line">
+        <ul className="flex flex-col gap-3">
           {members.map((member) => {
             const isMe = member.user_id === user.id;
             const name = member.full_name || member.email;
             return (
-              <li key={member.user_id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <li key={member.user_id} className="card flex flex-col gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">
                     {name}
-                    {isMe && <span className="text-muted"> (you)</span>}
+                    {isMe && <span className="text-ink-2"> (you)</span>}
                   </p>
-                  <p className="truncate text-sm text-muted">{member.email}</p>
+                  <p className="truncate text-sm text-ink-2">{member.email}</p>
                 </div>
-                <div className="flex flex-wrap items-start gap-3 sm:justify-end">
+                <div className="flex flex-wrap items-start gap-3">
                   {canChangeRoles(myRole) ? (
                     <RoleForm userId={member.user_id} role={member.role} memberName={name} />
                   ) : (
-                    <span className="rounded-full border border-line-strong px-3 py-1 text-sm text-muted">
+                    <span className="small rounded-lg bg-soft px-2.5 py-1 font-bold text-ink-2">
                       {ROLE_LABELS[member.role]}
                     </span>
                   )}
@@ -93,7 +97,7 @@ async function TeamContent() {
                       action={removeMember}
                       fields={{ userId: member.user_id }}
                       pendingLabel="Leaving…"
-                      confirmMessage={`Leave ${workspace.name}? You'll lose access to its data until someone invites you again.`}
+                      confirm={{ title: `Leave ${workspace.name}?`, text: "You'll lose access to its clients and deals until someone invites you again.", keepLabel: "Stay" }}
                       tone="danger"
                     >
                       Leave
@@ -104,7 +108,7 @@ async function TeamContent() {
                         action={removeMember}
                         fields={{ userId: member.user_id }}
                         pendingLabel="Removing…"
-                        confirmMessage={`Remove ${name} from ${workspace.name}? They'll lose access immediately.`}
+                        confirm={{ title: `Remove ${name}?`, text: `They'll lose access to ${workspace.name} straight away.` }}
                         tone="danger"
                       >
                         Remove
@@ -121,10 +125,10 @@ async function TeamContent() {
       {canInvite(myRole) && (
         <section aria-labelledby="invite-heading" className="space-y-4">
           <div>
-            <h2 id="invite-heading" className="text-lg font-semibold">
+            <h2 id="invite-heading" className="text-lg font-extrabold">
               Invite someone
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-ink-2">
               We&apos;ll create a private link for you to send them. It only works for the email address you enter.
             </p>
           </div>
@@ -134,20 +138,20 @@ async function TeamContent() {
 
       {canInvite(myRole) && invitations.length > 0 && (
         <section aria-labelledby="pending-heading" className="space-y-4">
-          <h2 id="pending-heading" className="text-lg font-semibold">
+          <h2 id="pending-heading" className="text-lg font-extrabold">
             Open invitations
           </h2>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <ul className="flex flex-col gap-3">
             {invitations.map((invitation) => {
               const { expired } = invitation;
               return (
-                <li key={invitation.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <li key={invitation.id} className="card flex flex-col gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{invitation.email}</p>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-ink-2">
                       {ROLE_LABELS[invitation.role]} ·{" "}
                       {expired ? (
-                        <span className="text-warn">Expired</span>
+                        <span className="text-gold-700">Expired</span>
                       ) : (
                         <>Expires {formatDate.format(new Date(invitation.expires_at))}</>
                       )}
@@ -158,7 +162,7 @@ async function TeamContent() {
                       action={revokeInvitation}
                       fields={{ invitationId: invitation.id }}
                       pendingLabel="Cancelling…"
-                      confirmMessage={`Cancel the invitation for ${invitation.email}? Their link will stop working.`}
+                      confirm={{ title: "Cancel this invitation?", text: `The link for ${invitation.email} will stop working.` }}
                     >
                       Cancel invitation
                     </ActionButton>

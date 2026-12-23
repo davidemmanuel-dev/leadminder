@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
+import { BackLink } from "@/components/ui/back-link";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
 import { createDeal } from "@/lib/deals/actions";
@@ -12,12 +13,10 @@ export const metadata: Metadata = { title: "Add deal" };
 
 export default function NewDealPage({ searchParams }: PageProps<"/deals/new">) {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <div>
-        <Link href="/deals" className="text-sm text-muted hover:text-ink">
-          ← Deals
-        </Link>
-        <h1 className="mt-2 text-3xl font-bold">Add deal</h1>
+        <BackLink href="/deals">Deals</BackLink>
+        <h1 className="mt-2 title">Add deal</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewDealForm searchParams={searchParams} />
@@ -36,10 +35,10 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
 
   if (contacts.length === 0) {
     return (
-      <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
-        <h2 className="text-lg font-semibold">Add a client first</h2>
-        <p className="mx-auto mt-2 max-w-prose text-muted">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
-        <Link href="/contacts/new" className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong">
+      <section className="rounded-card bg-soft p-8 text-center">
+        <h2 className="text-lg font-extrabold">Add a client first</h2>
+        <p className="mx-auto mt-2 max-w-prose text-ink-2">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
+        <Link href="/contacts/new" className="mt-4 btn btn-main">
           Add client
         </Link>
       </section>
@@ -53,7 +52,7 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
   return (
     <>
       {contacts.length >= CONTACT_OPTIONS_LIMIT && (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ink-2">
           Only the first {CONTACT_OPTIONS_LIMIT} clients by name are listed. To add a deal for someone else, open their page and choose “Add deal”.
         </p>
       )}

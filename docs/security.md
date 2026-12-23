@@ -74,6 +74,16 @@ For every application table:
 - `complete_follow_up` and `undo_complete_follow_up` run as the caller (`SECURITY INVOKER`), so RLS applies; anonymous visitors cannot call them.
 - Tests: `supabase/tests/05_follow_ups.test.sql` (39 checks). One of them fails if **any** table in the `public` schema has RLS off.
 
+## Messages, history and the morning summary: how they are implemented (Step 3)
+
+- `message_templates`: members read, add, edit and delete their workspace's messages. Only the name and text can be changed.
+- `activities`: members read and add. Nobody can edit or delete a line, or write one in someone else's name. Only the name of a ready-made message is kept, never the text that was sent.
+- `morning_summaries`: people see and change only their own row, and only whether it is on and at what time. Owners can't see a teammate's.
+- `claim_due_summaries`, `release_summary` and `claim_summary_test` can read other people's follow-ups and email addresses, so only `service_role` may run them. Only the Edge Function `morning-summary` has that role; the web app never does.
+- The Edge Function checks its caller itself: the timer's secret, or a signed-in user's token. A test email only goes to that user's own address, at most once a minute.
+- Import: the spreadsheet is read in the browser and never uploaded. Only the matched columns are sent, and the server checks every row again.
+- Tests: `supabase/tests/06_messages.test.sql` and `07_morning_summaries.test.sql`.
+
 ## Known open items
 
 | Item | Status |

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Change follow-up" };
 
 export default function EditFollowUpPage({ params }: PageProps<"/follow-ups/[id]/edit">) {
   return (
-    <div className="max-w-2xl">
+    <div >
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <EditFollowUp params={params} />
       </Suspense>
@@ -31,7 +31,7 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
 
   return (
     <div className="space-y-8">
-      <h1 className="break-words text-3xl font-bold">Follow-up with {followUp.contact.full_name}</h1>
+      <h1 className="wrap-anywhere title">Follow-up with {followUp.contact.full_name}</h1>
       <FollowUpForm
         action={updateFollowUp}
         defaults={{
@@ -46,13 +46,13 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
         submitLabel="Save changes"
         cancelHref={`/contacts/${followUp.contact.id}`}
       />
-      <div className="flex items-center justify-between gap-4 border-t border-line pt-6">
-        <p className="text-sm text-muted">Added by mistake? Deleting can&apos;t be undone.</p>
+      <div className="flex items-center justify-between gap-4 pt-4">
+        <p className="text-sm text-ink-2">Added by mistake? Deleting can&apos;t be undone.</p>
         <ActionButton
           action={deleteFollowUp}
           fields={{ followUpId: followUp.id }}
           pendingLabel="Deleting…"
-          confirmMessage={`Delete the follow-up “${followUp.title}”? This can't be undone.`}
+          confirm={{ title: `Delete “${followUp.title}”?`, text: "You can't get it back." }}
           tone="danger"
         >
           Delete follow-up
