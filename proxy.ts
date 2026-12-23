@@ -47,7 +47,8 @@ export async function proxy(request: NextRequest) {
 
   // A save (Server Action) can't follow a redirect from here: the browser would show
   // "We couldn't load this page". Let it through; every action checks the user itself
-  // and sends signed-out people to sign in.
+  // and sends signed-out people to sign in. The same goes for an old sign-in tab used
+  // after signing in on another one: signing in again there is fine.
   const isAction = request.method === "POST" && request.headers.has("next-action");
 
   if (!isSignedIn && !isAction && matches(pathname, PROTECTED_PREFIXES)) {
@@ -56,7 +57,7 @@ export async function proxy(request: NextRequest) {
     return redirectKeepingCookies(loginUrl, supabaseResponse);
   }
 
-  if (isSignedIn && matches(pathname, SIGNED_OUT_ONLY)) {
+  if (isSignedIn && !isAction && matches(pathname, SIGNED_OUT_ONLY)) {
     return redirectKeepingCookies(new URL("/today", request.url), supabaseResponse);
   }
 
