@@ -97,6 +97,7 @@
   --on-accent: #fffdf8;
   --accent-50: #ddf0e6;
   --accent-700: #0f5a40;
+  --warn-50: #fce9d9; /* filled in: behind warnings */
   --warn-600: #b3450f; /* "late" in the brief */
   --gold-500: #f4c56a;
   --on-gold: #4a3300; /* filled in, from the picture */
@@ -144,6 +145,7 @@
   --on-accent: #0b1a13;
   --accent-50: #1c3a2d;
   --accent-700: #7ad9ae;
+  --warn-50: #3a2316;
   --warn-600: #f28b5b;
   --toast: #2c3731;
   --on-toast: #ecf1ee;
