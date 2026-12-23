@@ -6,14 +6,16 @@ import { initials } from "@/lib/format/name";
 type TopBarProps = {
   /** The business whose initials show on the right. Left out while loading. */
   business?: string;
-  /** Address of the page you're on. */
+  /** Address of the menu item you're under. */
   current: string;
+  /** Off on Clients, which has a search box of its own. */
+  search?: boolean;
   /** One line, such as "Good evening, Tolu. 2 people have been waiting on you." */
   children?: React.ReactNode;
 };
 
 /** The green bar, edge to edge. On computers it also holds the menu. */
-export function TopBar({ business, current, children }: TopBarProps) {
+export function TopBar({ business, current, search = true, children }: TopBarProps) {
   return (
     <header className="look-header">
       <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3.5 sm:px-6 sm:pb-5">
@@ -33,9 +35,11 @@ export function TopBar({ business, current, children }: TopBarProps) {
               </Link>
             ))}
           </nav>
-          <Link href="/contacts" aria-label="Search clients" className="flex size-11 items-center justify-center rounded-full">
-            <Icon name="search" className="size-[22px]" weight={2.2} />
-          </Link>
+          {search && (
+            <Link href="/contacts" aria-label="Search clients" className="flex size-11 items-center justify-center rounded-full">
+              <Icon name="search" className="size-[22px]" weight={2.2} />
+            </Link>
+          )}
           {business && (
             <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
               <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-gold-500 text-sm font-black text-on-gold">

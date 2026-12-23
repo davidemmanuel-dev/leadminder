@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { AddButton, BottomMenu } from "@/components/look/bottom-menu";
-import { ClientRow, WHEN_COLOURS, type ClientRowProps } from "@/components/look/client-row";
+import { ClientRow, type ClientRowProps } from "@/components/look/client-row";
 import { FilterChips } from "@/components/look/filter-chips";
+import { WHEN_COLOURS } from "@/components/look/person";
 import { TABS } from "@/components/look/tabs";
 import { TopBar } from "@/components/look/top-bar";
 import { ThemePicker } from "@/components/theme";

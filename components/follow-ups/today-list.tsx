@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReopen } from "@/components/drafts";
 import { DoneForm } from "@/components/follow-ups/done-form";
-import { ClientRow, WHEN_COLOURS } from "@/components/look/client-row";
+import { ClientRow } from "@/components/look/client-row";
 import { FilterChips } from "@/components/look/filter-chips";
+import { WHEN_COLOURS } from "@/components/look/person";
 import { WhatsAppButton } from "@/components/messages/whatsapp-button";
 import { telLink } from "@/lib/contacts/links";
 import type { FollowUp } from "@/lib/follow-ups/queries";
@@ -140,7 +141,7 @@ function Row({ item, due, open, onOpen, leaving, now, messages, callingCode }: R
           Call
         </a>
       )}
-      <DoneForm followUpId={id} name={contact.full_name} from="/today" today={now.today} look="pill" />
+      <DoneForm followUpId={id} name={contact.full_name} from="/today" today={now.today} />
       <div className="-mt-1.5 -mb-2.5 basis-full">
         <Link href={`/contacts/${contact.id}`} className="link inline-flex min-h-11 items-center text-sm wrap-anywhere">
           Open {firstName(contact.full_name)}&apos;s page

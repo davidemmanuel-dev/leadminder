@@ -120,7 +120,7 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   await expect(page.getByRole("link", { name: /Ada Obi/ })).toContainText("08031234567");
 
   // 5. A real Excel file with the same two phone numbers adds nobody twice.
-  await page.getByRole("link", { name: "Import" }).click();
+  await page.getByRole("link", { name: "Import", exact: true }).click();
   await page.getByLabel("Spreadsheet file").setInputFiles("tests/fixtures/clients.xlsx");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Might already be in your clients as Ada Obi (same phone number)")).toBeVisible();

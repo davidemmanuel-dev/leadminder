@@ -78,14 +78,16 @@ export async function listContactFollowUps(workspaceId: string, contactId: strin
   return { open: z.array(followUpRow).parse(open.data ?? []), done: z.array(followUpRow).parse(done.data ?? []) };
 }
 
+export type NextFollowUp = { title: string; due_on: string; due_time: string | null };
+
 /** The soonest open follow-up of each of these contacts, by contact id. */
 export async function listNextFollowUps(workspaceId: string, contactIds: string[]) {
-  const next = new Map<string, { due_on: string; due_time: string | null }>();
+  const next = new Map<string, NextFollowUp>();
   if (contactIds.length === 0) return next;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("follow_ups")
-    .select("contact_id, due_on, due_time")
+    .select("contact_id, title, due_on, due_time")
     .eq("workspace_id", workspaceId)
     .eq("done", false)
     .in("contact_id", contactIds)
@@ -93,7 +95,7 @@ export async function listNextFollowUps(workspaceId: string, contactIds: string[
     .order("due_time", { nullsFirst: false });
   if (error) throw new Error("Could not load follow-ups");
   for (const row of data) {
-    if (!next.has(row.contact_id)) next.set(row.contact_id, { due_on: row.due_on, due_time: row.due_time?.slice(0, 5) ?? null });
+    if (!next.has(row.contact_id)) next.set(row.contact_id, { title: row.title, due_on: row.due_on, due_time: row.due_time?.slice(0, 5) ?? null });
   }
   return next;
 }

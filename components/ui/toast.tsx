@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, useTransition } from "react";
 import type { FormState } from "@/lib/auth/form-state";
 import { undoCompleteFollowUp } from "@/lib/follow-ups/actions";
@@ -27,10 +26,7 @@ export function showToast(text: string, undo?: Toast["undo"]) {
 /** Lives once in the signed-in layout. */
 export function ToastHost() {
   const toast = useSyncExternalStore(subscribe, () => current, () => null);
-  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
-  // A client's page can have a button above the menu; don't cover it.
-  const raised = /^\/contacts\/[0-9a-f-]{36}$/.test(pathname);
 
   useEffect(() => {
     if (!toast || pending) return;
@@ -49,7 +45,7 @@ export function ToastHost() {
   return (
     <div
       role="status"
-      className={`pointer-events-none fixed inset-x-3.5 z-30 mx-auto max-w-[532px] ${raised ? "bottom-[166px]" : "bottom-[92px]"} sm:bottom-7`}
+      className="pointer-events-none fixed inset-x-3.5 bottom-[92px] z-30 mx-auto max-w-[532px] sm:bottom-7"
     >
       {toast && (
         <div

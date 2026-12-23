@@ -159,19 +159,12 @@
   .look-chip::after, .pill::after { content: ""; position: absolute; inset: -4px 0; }
   .look-chip:active, .pill:active { transform: scale(0.97); }
   .look-chip { min-height: 36px; padding-inline: 14px; background: var(--soft); color: var(--ink-2); }
-  .look-chip[aria-pressed="true"] { background: var(--accent-50); color: var(--accent-700); }
+  .look-chip[aria-pressed="true"], .look-chip[aria-current="page"] { background: var(--accent-50); color: var(--accent-700); }
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding-inline: 14px; border: 1.5px solid var(--line-2); background: var(--surface); }
   .pill-main { border-color: transparent; background: var(--accent-500); color: var(--on-accent); box-shadow: var(--tint-accent); }
   .pill:disabled { cursor: not-allowed; border-color: transparent; background: var(--soft); color: var(--ink-3); box-shadow: none; }
+  .pill-wide { flex: 1; min-height: 48px; font-size: 15px; }
   .pill-big { min-height: 54px; padding-inline: 26px; font-size: 17px; }
-
-  /* Behind a button that stays at the bottom: an eased fade, not a straight one. */
-  .bar-fade {
-    background: linear-gradient(to top, var(--bg) 0%, var(--bg) 58%,
-      color-mix(in srgb, var(--bg) 93%, transparent) 66%, color-mix(in srgb, var(--bg) 78%, transparent) 74%,
-      color-mix(in srgb, var(--bg) 57%, transparent) 82%, color-mix(in srgb, var(--bg) 34%, transparent) 89%,
-      color-mix(in srgb, var(--bg) 13%, transparent) 95%, transparent 100%);
-  }
 
   /* The sheet and its backdrop are one element, so they fade together. */
   .sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--overlay); color: var(--ink); overflow: hidden; }

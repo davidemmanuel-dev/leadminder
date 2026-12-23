@@ -17,12 +17,12 @@ type WhatsAppButtonProps = {
   messages: MessageTemplate[];
   /** The business's country code, for numbers saved like 0803... */
   callingCode?: string;
-  /** A pill on Today, or a labelled one on the client's page. */
-  look?: "pill" | "tile";
+  /** Bigger, for the client's page. */
+  wide?: boolean;
 };
 
 /** Opens a sheet to pick or write a message, then hands it to WhatsApp. */
-export function WhatsAppButton({ contact, messages, callingCode, look = "pill" }: WhatsAppButtonProps) {
+export function WhatsAppButton({ contact, messages, callingCode, wide = false }: WhatsAppButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -30,13 +30,9 @@ export function WhatsAppButton({ contact, messages, callingCode, look = "pill" }
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`WhatsApp ${contact.full_name}`}
-        className={
-          look === "pill"
-            ? "pill pill-main"
-            : "press small flex min-h-16 flex-col items-center justify-center gap-1 rounded-[14px] bg-accent-50 font-bold text-ink"
-        }
+        className={`pill pill-main ${wide ? "pill-wide" : ""}`}
       >
-        <Icon name="whatsapp" className={look === "pill" ? "size-4" : "size-5 text-accent-500"} weight={look === "pill" ? 2.2 : 2} />
+        <Icon name="whatsapp" className="size-4" weight={2.2} />
         WhatsApp
       </button>
       {open && <WhatsAppSheet contact={contact} messages={messages} callingCode={callingCode} onClose={() => setOpen(false)} />}
@@ -44,7 +40,7 @@ export function WhatsAppButton({ contact, messages, callingCode, look = "pill" }
   );
 }
 
-function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAppButtonProps, "look"> & { onClose: () => void }) {
+function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAppButtonProps, "wide"> & { onClose: () => void }) {
   const first = firstName(contact.full_name);
   const id = useId();
   const [draft, setDraft] = useState<{ title: string | null; text: string } | null>(null);
@@ -66,7 +62,7 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-xl font-extrabold wrap-anywhere">WhatsApp {first}</h2>
+            <h2 className="look-title wrap-anywhere">WhatsApp {first}</h2>
             {contact.phone && <p className="small num text-ink-2">{contact.phone}</p>}
           </div>
           <button type="button" onClick={onClose} className="min-h-11 px-1 font-semibold text-ink-2">
@@ -126,12 +122,12 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
             />
             <p className="small -mt-1 text-ink-2">WhatsApp opens with this typed in. You press send there.</p>
             {ready && link ? (
-              <a href={link} target="_blank" rel="noopener noreferrer" onClick={opened} className="btn btn-main min-h-[52px]">
+              <a href={link} target="_blank" rel="noopener noreferrer" onClick={opened} className="pill pill-main pill-big">
                 <Icon name="whatsapp" />
                 Open WhatsApp
               </a>
             ) : (
-              <button type="button" disabled className="btn btn-main min-h-[52px]">
+              <button type="button" disabled className="pill pill-main pill-big">
                 <Icon name="whatsapp" />
                 Open WhatsApp
               </button>

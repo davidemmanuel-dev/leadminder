@@ -84,7 +84,7 @@ test("saving a message, a setting or an import while signed out asks you to sign
   await expectSignInThenBack(page, user, "/more/summary");
 
   await page.getByRole("link", { name: "Clients", exact: true }).click();
-  await page.getByRole("link", { name: "Import from a spreadsheet" }).click();
+  await page.getByRole("link", { name: "Or import a spreadsheet" }).click();
   await page.getByLabel("Spreadsheet file").setInputFiles("tests/fixtures/clients.xlsx");
   const check = page.getByRole("button", { name: "Continue" });
   await expect(check).toBeVisible();

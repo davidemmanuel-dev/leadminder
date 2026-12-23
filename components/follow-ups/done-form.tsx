@@ -2,7 +2,6 @@
 
 import { useActionState, useId, useState } from "react";
 import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
-import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
 import { initialFormState } from "@/lib/auth/form-state";
 import { completeFollowUp } from "@/lib/follow-ups/actions";
@@ -17,12 +16,12 @@ type DoneFormProps = {
   from: string;
   /** The business's date. */
   today: string;
-  /** A pill on Today; a tick box or a wide button on the client's page. */
-  look?: "pill" | "tick" | "button";
+  /** "Done" in a list, or the full sentence for the follow-up due now on a client's page. */
+  look?: "pill" | "sentence";
 };
 
 /** "Done", then a short question: when should we remind you again? */
-export function DoneForm({ followUpId, name, from, today, look = "tick" }: DoneFormProps) {
+export function DoneForm({ followUpId, name, from, today, look = "pill" }: DoneFormProps) {
   const [open, setOpen] = useState(false);
   const first = firstName(name);
   const draftName = `done-${look}-${followUpId}`;
@@ -30,25 +29,9 @@ export function DoneForm({ followUpId, name, from, today, look = "tick" }: DoneF
 
   return (
     <>
-      {look === "pill" ? (
-        <button type="button" onClick={() => setOpen(true)} aria-label={`Mark ${name} done`} className="pill">
-          Done
-        </button>
-      ) : look === "tick" ? (
-        <button type="button" onClick={() => setOpen(true)} aria-label={`Mark ${name} done`} className="-ml-2.5 flex size-11 shrink-0 items-center justify-center">
-          <span className={`relative flex size-[22px] items-center justify-center rounded-[7px] border-2 bg-surface ${open ? "border-accent-500" : "border-line-strong"}`}>
-            {open && (
-              <span className="absolute -inset-0.5 flex animate-tick items-center justify-center rounded-[7px] bg-accent-500 text-on-accent">
-                <Icon name="tick" className="size-4" weight={3.2} />
-              </span>
-            )}
-          </span>
-        </button>
-      ) : (
-        <button type="button" onClick={() => setOpen(true)} className="btn btn-main min-h-[52px] w-full">
-          I&apos;ve reached {first}
-        </button>
-      )}
+      <button type="button" onClick={() => setOpen(true)} aria-label={look === "pill" ? `Mark ${name} done` : undefined} className="pill">
+        {look === "pill" ? "Done" : `I've reached ${first}`}
+      </button>
       {open && (
         <DoneSheet
           followUpId={followUpId}
