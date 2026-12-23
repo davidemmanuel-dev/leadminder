@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealCard } from "@/components/deals/deal-card";
-import { STAGE_TEXT, StageBadge } from "@/components/deals/stage-badge";
+import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { TopBar } from "@/components/look/top-bar";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Icon } from "@/components/ui/icon";
 import { Pager } from "@/components/ui/pager";
@@ -34,20 +36,23 @@ function dealsHref(filters: Partial<DealFilters>) {
   return query ? `/deals?${query}` : "/deals";
 }
 
+const PAGE = "mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6";
+
 export default function DealsPage({ searchParams }: PageProps<"/deals">) {
   return (
-    <div className="flex animate-fade flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="title">Deals</h1>
-        <Link href="/deals/new" className="btn btn-soft px-4">
-          <Icon name="plus" className="size-[18px]" weight={2.4} />
-          Add deal
-        </Link>
-      </div>
-      <Suspense fallback={<ListSkeleton label="Loading your deals" />}>
-        <DealsContent searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/deals" />
+          <main className={PAGE}>
+            <h1 className="look-title flex min-h-11 items-center">Deals</h1>
+            <ListSkeleton label="Loading your deals" />
+          </main>
+        </>
+      }
+    >
+      <DealsContent searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -64,29 +69,43 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
   return (
     <>
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The deal was deleted." />}
-      {totalDeals === 0 ? (
-        <EmptyState />
-      ) : (
-        <>
-          <section aria-label="Open deals">
-            <p className="num text-[15px] text-ink-2 wrap-anywhere">
-              <strong className="text-ink">{openValue}</strong> still open across {openCount} {openCount === 1 ? "deal" : "deals"}.
-            </p>
-          </section>
-          <nav aria-label="View" className="segments">
-            {(["board", "list"] as const).map((view) => (
-              <Link key={view} href={dealsHref({ view })} aria-current={filters.view === view ? "page" : undefined} className="segment">
-                {view === "board" ? "By stage" : "List"}
+      <TopBar current="/deals" business={membership.workspace.name} />
+      <main className={`${PAGE} animate-fade`}>
+        {totalDeals === 0 ? (
+          <>
+            <h1 className="sr-only">Deals</h1>
+            <EmptyState />
+          </>
+        ) : (
+          <>
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <h1 className="look-title">Deals</h1>
+              <Link href="/deals/new" className="pill">
+                <Icon name="plus" className="size-4" weight={2.4} />
+                Add deal
               </Link>
-            ))}
-          </nav>
-          {filters.view === "board" ? (
-            <Board workspaceId={workspaceId} totals={totals} today={todayIn(membership.workspace.timezone)} />
-          ) : (
-            <DealList workspaceId={workspaceId} filters={filters} totals={totals} />
-          )}
-        </>
-      )}
+            </div>
+            <section aria-label="Open deals" className="pt-2 pb-4">
+              <p className="num text-[26px] leading-tight font-black tracking-[-0.3px] wrap-anywhere">{openValue}</p>
+              <p className="look-body num text-ink-2">
+                still open across {openCount} {openCount === 1 ? "deal" : "deals"}
+              </p>
+            </section>
+            <nav aria-label="View" className="segments">
+              {(["board", "list"] as const).map((view) => (
+                <Link key={view} href={dealsHref({ view })} aria-current={filters.view === view ? "page" : undefined} className="segment">
+                  {view === "board" ? "By stage" : "List"}
+                </Link>
+              ))}
+            </nav>
+            {filters.view === "board" ? (
+              <Board workspaceId={workspaceId} totals={totals} today={todayIn(membership.workspace.timezone)} />
+            ) : (
+              <DealList workspaceId={workspaceId} filters={filters} totals={totals} totalDeals={totalDeals} />
+            )}
+          </>
+        )}
+      </main>
     </>
   );
 }
@@ -99,22 +118,22 @@ async function Board({ workspaceId, totals, today }: { workspaceId: string; tota
   return (
     <>
       {openShown >= BOARD_OPEN_LIMIT && (
-        <FormAlert tone="info">
-          Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Use the list to see them all.
-        </FormAlert>
+        <div className="pt-4">
+          <FormAlert tone="info">Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Use the list to see them all.</FormAlert>
+        </div>
       )}
       {STAGES.filter((stage) => totals[stage].count > 0).map((stage) => {
         const total = totals[stage];
         const headingId = `stage-${stage}`;
         return (
-          <section key={stage} aria-labelledby={headingId} className="mt-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id={headingId} className={`small num font-extrabold ${STAGE_TEXT[stage]}`}>
+          <section key={stage} aria-labelledby={headingId} className="pt-6">
+            <div className="flex items-baseline justify-between gap-3 pb-2">
+              <h2 id={headingId} className="look-heading num text-ink-2">
                 {STAGE_LABELS[stage]} ({total.count})
               </h2>
               <span className="small num text-right font-bold text-ink-2">{stageValue(total)}</span>
             </div>
-            <ul>
+            <ul className="flex flex-col gap-2">
               {deals
                 .filter((d) => d.stage === stage)
                 .map((deal) => (
@@ -122,7 +141,7 @@ async function Board({ workspaceId, totals, today }: { workspaceId: string; tota
                 ))}
             </ul>
             {(stage === "won" || stage === "lost") && total.count > BOARD_CLOSED_LIMIT && (
-              <Link href={dealsHref({ view: "list", stage })} className="btn btn-text -ml-3">
+              <Link href={dealsHref({ view: "list", stage })} className="link inline-flex min-h-11 items-center text-[15px]">
                 See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals
               </Link>
             )}
@@ -133,46 +152,42 @@ async function Board({ workspaceId, totals, today }: { workspaceId: string; tota
   );
 }
 
-async function DealList({ workspaceId, filters, totals }: { workspaceId: string; filters: DealFilters; totals: Record<string, StageTotal> }) {
+type DealListProps = { workspaceId: string; filters: DealFilters; totals: Record<string, StageTotal>; totalDeals: number };
+
+async function DealList({ workspaceId, filters, totals, totalDeals }: DealListProps) {
   const { deals, total } = await listDeals(workspaceId, filters);
 
   return (
     <>
-      <nav aria-label="Filter by stage" className="flex flex-wrap gap-2">
+      <nav aria-label="Filter by stage" className="flex flex-wrap gap-2 pt-3.5 pb-4">
         {[undefined, ...STAGES].map((stage) => (
-          <Link key={stage ?? "all"} href={dealsHref({ view: "list", stage })} aria-current={filters.stage === stage ? "page" : undefined} className="chip num px-3.5">
-            {stage ? `${STAGE_LABELS[stage]} (${totals[stage].count})` : "All"}
+          <Link key={stage ?? "all"} href={dealsHref({ view: "list", stage })} aria-current={filters.stage === stage ? "page" : undefined} className="look-chip num inline-flex items-center">
+            {stage ? `${STAGE_LABELS[stage]} ${totals[stage].count}` : `All ${totalDeals}`}
           </Link>
         ))}
       </nav>
 
       {deals.length === 0 ? (
         <section className="flex flex-col items-start gap-1">
-          <h2 className="text-[15px] font-normal text-ink-2">No deals in this stage.</h2>
-          <Link href={dealsHref({ view: "list" })} className="btn btn-text -ml-3">
+          <h2 className="look-body text-ink-2">No deals in this stage.</h2>
+          <Link href={dealsHref({ view: "list" })} className="link flex min-h-11 items-center text-[15px]">
             Show all deals
           </Link>
         </section>
       ) : (
         <>
-          <p className="small num text-ink-2" aria-live="polite">
+          {/* The chips already show the numbers; this says them aloud. */}
+          <p className="sr-only" aria-live="polite">
             {total} {total === 1 ? "deal" : "deals"}
           </p>
-          <ul>
+          <ul className="flex flex-col gap-2 pb-2">
             {deals.map((deal) => (
-              <li key={deal.id}>
-                <Link href={`/deals/${deal.id}`} className="press flex min-h-14 items-center justify-between gap-3 rounded-xl py-2">
-                  <span className="flex min-w-0 flex-col items-start gap-1">
-                    <span className="font-semibold wrap-anywhere">{deal.title}</span>
-                    <span className="small num text-ink-2 wrap-anywhere">
-                      {[deal.contact.full_name, deal.service, deal.expected_close_date && `Close ${formatDateOnly(deal.expected_close_date)}`]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                    <StageBadge stage={deal.stage} />
-                  </span>
-                  <span className="num shrink-0 text-[15px] font-bold">{deal.value ? formatMoney(deal.value, deal.currency) : "Not priced yet"}</span>
-                </Link>
+              <li key={deal.id} className={DEAL_BOX}>
+                <DealLink deal={deal}>
+                  {STAGE_LABELS[deal.stage]} · {deal.contact.full_name}
+                  {deal.service && ` · ${deal.service}`}
+                  {deal.expected_close_date && ` · Close ${formatDateOnly(deal.expected_close_date)}`}
+                </DealLink>
               </li>
             ))}
           </ul>
@@ -191,10 +206,11 @@ function stageValue(total: StageTotal) {
 
 function EmptyState() {
   return (
-    <section className="flex flex-col items-center gap-3 px-3 pt-10 text-center">
-      <h2 className="text-[22px] font-extrabold">No deals yet</h2>
-      <p className="max-w-80 text-ink-2">A deal is a piece of work you hope to win, like a website or an event. Add one to see what you could win.</p>
-      <Link href="/deals/new" className="btn btn-main mt-1.5">
+    <section className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 pt-2 text-center">
+      <ShopDrawing />
+      <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">No deals yet</h2>
+      <p className="look-body max-w-[300px] text-ink-2">A deal is something you hope to sell, like a flat or a wedding website. Add one to see what you could earn.</p>
+      <Link href="/deals/new" className="pill pill-main pill-big mt-1.5 w-full">
         Add your first deal
       </Link>
     </section>

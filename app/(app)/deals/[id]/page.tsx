@@ -2,129 +2,122 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DEAL_BOX } from "@/components/deals/deal-link";
 import { MoveStageForm } from "@/components/deals/move-stage-form";
-import { StageBadge } from "@/components/deals/stage-badge";
+import { PersonAvatar } from "@/components/look/person";
+import { Facts, Section } from "@/components/look/section";
+import { TopBar } from "@/components/look/top-bar";
 import { ActionButton } from "@/components/ui/action-button";
 import { BackLink } from "@/components/ui/back-link";
-import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { Icon } from "@/components/ui/icon";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { listTeammates } from "@/lib/contacts/queries";
 import { deleteDeal, moveDeal } from "@/lib/deals/actions";
 import { getDeal } from "@/lib/deals/queries";
 import { formatDateOnly } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
+import { STAGE_LABELS } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Deal" };
 
+const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
+
 export default function DealPage({ params, searchParams }: PageProps<"/deals/[id]">) {
   return (
-    <div className="flex animate-slide-in flex-col gap-4">
-      <BackLink href="/deals">Deals</BackLink>
-      <Suspense fallback={<FormSkeleton fields={4} />}>
-        <DealDetails params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/deals" />
+          <main className={PAGE}>
+            <BackLink href="/deals">Deals</BackLink>
+            <ListSkeleton label="Loading this deal" />
+          </main>
+        </>
+      }
+    >
+      <DealDetails params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { membership } = await requireWorkspace(`/deals/${id}`);
-  const deal = await getDeal(membership.workspace.id, id);
+  const { id: workspaceId, name: businessName, timezone: timeZone } = membership.workspace;
+  const deal = await getDeal(workspaceId, id);
   if (!deal) notFound();
 
   const { saved } = await searchParams;
-  const teammates = await listTeammates(membership.workspace.id);
-  const owner = teammates.find((t) => t.id === deal.owner_id);
-  const timeZone = membership.workspace.timezone;
+  const teammates = await listTeammates(workspaceId);
   const formatDay = (timestamp: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone }).format(new Date(timestamp));
 
   return (
-    <div className="space-y-6">
+    <>
       {saved === "created" && <ArrivalToast params={["saved"]} text="Deal added." />}
       {saved === "updated" && <ArrivalToast params={["saved"]} text="Changes saved." />}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="wrap-anywhere title">{deal.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-2">
-            <StageBadge stage={deal.stage} />
-            <span>
-              with{" "}
-              <Link href={`/contacts/${deal.contact.id}`} className="text-accent-500 hover:text-accent-500 hover:underline">
-                {deal.contact.full_name}
-              </Link>
-            </span>
-          </div>
+      <TopBar current="/deals" business={businessName} />
+      <main className={`${PAGE} animate-slide-in`}>
+        <BackLink href="/deals">Deals</BackLink>
+
+        <div className="flex items-start justify-between gap-3.5 pt-1">
+          <h1 className="look-title min-w-0 pt-1.5 wrap-anywhere">{deal.title}</h1>
+          <Link href={`/deals/${deal.id}/edit`} className="pill">
+            Edit
+          </Link>
         </div>
-        <Link
-          href={`/follow-ups/new?contact=${deal.contact.id}&deal=${deal.id}`}
-          className="btn btn-plain"
-        >
-          Add follow-up
-        </Link>
-        <Link
-          href={`/deals/${deal.id}/edit`}
-          className="btn btn-plain"
-        >
-          Edit
-        </Link>
-      </div>
 
-      <p className="title">{deal.value ? formatMoney(deal.value, deal.currency) : <span className="text-ink-2">No value yet</span>}</p>
+        <div className={`${DEAL_BOX} mt-3.5 p-4`}>
+          <p className="num text-[26px] leading-tight font-black tracking-[-0.3px] wrap-anywhere">
+            {deal.value ? formatMoney(deal.value, deal.currency) : "Not priced yet"}
+          </p>
+          <p className="small num mt-0.5 font-semibold text-ink-2">
+            {STAGE_LABELS[deal.stage]} since {formatDay(deal.stage_changed_at)}
+          </p>
+          {deal.stage === "lost" && deal.lost_reason && <p className="look-body mt-2 whitespace-pre-wrap wrap-anywhere">Why it was lost: {deal.lost_reason}</p>}
+          {deal.stage === "won" && <p className="look-body mt-2 text-ink-2">A won deal makes them a customer.</p>}
+          <h2 className="mt-4 mb-1.5 text-sm font-extrabold">Move to another stage</h2>
+          <MoveStageForm action={moveDeal} dealId={deal.id} dealTitle={deal.title} stage={deal.stage} size="full" />
+        </div>
 
-      <section aria-labelledby="stage-heading" className="card">
-        <h2 id="stage-heading" className="mb-3 font-semibold">
-          Move to another stage
-        </h2>
-        <MoveStageForm action={moveDeal} dealId={deal.id} dealTitle={deal.title} stage={deal.stage} size="full" />
-        {deal.stage === "won" && (
-          <p className="mt-3 text-sm text-ink-2">A won deal makes them a customer.</p>
-        )}
-      </section>
+        <Section id="client" title="Client" action={{ href: `/follow-ups/new?contact=${deal.contact.id}&deal=${deal.id}`, label: "Add follow-up" }}>
+          <Link
+            href={`/contacts/${deal.contact.id}`}
+            className="-mx-4 flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-selected sm:-mx-6 sm:rounded-card sm:px-6"
+          >
+            <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} />
+            <span className="look-name min-w-0 flex-1">{deal.contact.full_name}</span>
+            <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" weight={2.2} />
+          </Link>
+        </Section>
 
-      <dl className="grid gap-4 card sm:grid-cols-2">
-        <Detail label="Service" value={deal.service} />
-        <Detail label="Owner" value={owner?.name ?? null} />
-        <Detail label="Expected close" value={deal.expected_close_date && formatDateOnly(deal.expected_close_date)} />
-        <Detail label="In this stage since" value={formatDay(deal.stage_changed_at)} />
-        {deal.closed_at && <Detail label={deal.stage === "won" ? "Won on" : "Lost on"} value={formatDay(deal.closed_at)} />}
-        <Detail label="Added" value={formatDay(deal.created_at)} />
-        {deal.stage === "lost" && (
-          <div className="sm:col-span-2">
-            <dt className="text-sm text-ink-2">Why it was lost</dt>
-            <dd className="mt-1 whitespace-pre-wrap wrap-anywhere text-ink">{deal.lost_reason || "—"}</dd>
-          </div>
-        )}
-      </dl>
+        <Section id="details" title="Details">
+          <Facts
+            facts={[
+              { label: "Service", value: deal.service },
+              { label: "Looked after by", value: teammates.find((t) => t.id === deal.owner_id)?.name },
+              { label: "Expected close", value: deal.expected_close_date && formatDateOnly(deal.expected_close_date) },
+              { label: deal.stage === "won" ? "Won on" : "Lost on", value: deal.closed_at && formatDay(deal.closed_at) },
+              { label: "Added", value: formatDay(deal.created_at) },
+            ]}
+          />
+        </Section>
 
-      <section aria-labelledby="danger-heading" className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 id="danger-heading" className="font-semibold">
+        <Section id="danger" title="Delete deal">
+          <p className="look-body mb-3 text-ink-2">You can&apos;t get it back. To keep a record, move it to Lost instead.</p>
+          <ActionButton
+            action={deleteDeal}
+            fields={{ dealId: deal.id }}
+            pendingLabel="Deleting…"
+            confirm={{ title: `Delete “${deal.title}”?`, text: "It goes for everyone in your team, and you can't get it back." }}
+            tone="danger"
+          >
             Delete deal
-          </h2>
-          <p className="text-sm text-ink-2">This can&apos;t be undone. Mark it lost instead to keep a record.</p>
-        </div>
-        <ActionButton
-          action={deleteDeal}
-          fields={{ dealId: deal.id }}
-          pendingLabel="Deleting…"
-          confirm={{ title: `Delete “${deal.title}”?`, text: "It goes for everyone in your team, and you can't get it back." }}
-          tone="danger"
-        >
-          Delete deal
-        </ActionButton>
-      </section>
-    </div>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string | null }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="mt-1 wrap-anywhere text-ink">{value || "—"}</dd>
-    </div>
+          </ActionButton>
+        </Section>
+      </main>
+    </>
   );
 }

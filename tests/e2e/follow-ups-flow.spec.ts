@@ -135,6 +135,16 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
 
   // 10. The dark look is remembered, and no page scrolls sideways on a small phone.
   await page.goto("/more");
+  // "Phone" follows the phone, even while the page is open, and is remembered.
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Phone" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Phone" })).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).not.toHaveAttribute("data-theme");
   await page.getByRole("button", { name: "Dark" }).click();
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/team", "/profile", "/more", "/more/messages", "/more/summary", "/more/summary/email", "/contacts/import", adaUrl]) {

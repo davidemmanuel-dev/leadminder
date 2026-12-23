@@ -143,6 +143,9 @@
   .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); }
   .segment { display: flex; min-height: 44px; align-items: center; justify-content: center; border-radius: 10px; padding-inline: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
   .segment[aria-pressed="true"], .segment[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px hsl(220 28% 10% / 0.14); }
+  /* New look: no shadow, the chosen one is green. */
+  [data-look="new"] .segment:is([aria-pressed="true"], [aria-current="page"]) { color: var(--accent-700); box-shadow: none; }
+  :root[data-theme="dark"] [data-look="new"] .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--accent-50); }
   .chip { display: inline-flex; min-height: 44px; align-items: center; border-radius: 999px; background: var(--soft); padding-inline: 16px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
   .chip[aria-current="page"], .chip:has(:checked) { background: var(--accent-50); color: var(--accent-700); }
   .chip:has(:focus-visible) { outline: 2px solid var(--accent-500); outline-offset: 2px; }

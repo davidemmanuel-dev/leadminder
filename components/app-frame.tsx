@@ -1,10 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { AddClientButton, BottomNav, TopNav } from "@/components/app-nav";
+import { BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
 import { AddButton, BottomMenu } from "@/components/look/bottom-menu";
-import { hasNewLook, tabOf } from "@/components/look/screens";
+import { hasNewLook, isList, tabOf } from "@/components/look/screens";
 import { ToastHost } from "@/components/ui/toast";
 
 /** The menus around every signed-in page, in the look that page has. */
@@ -25,7 +25,7 @@ export function AppFrame({ page, children }: { page: string; children: React.Rea
       <div key="page" role={isNew ? undefined : "main"} className={isNew ? "pb-44 sm:pb-28" : page}>
         {children}
       </div>
-      {isNew ? tabOf(pathname) === pathname && <AddButton /> : <AddClientButton />}
+      {isList(pathname) && <AddButton />}
       <ToastHost key="toast" />
       {isNew ? <BottomMenu current={tabOf(pathname)} /> : <BottomNav />}
     </div>

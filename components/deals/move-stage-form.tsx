@@ -47,7 +47,7 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
           type="submit"
           disabled={pending || target === stage}
           aria-label={`Move ${dealTitle}`}
-          className="btn btn-soft min-h-12"
+          className="pill min-h-12 px-5"
         >
           {pending ? "Moving…" : "Move"}
         </button>

@@ -2,14 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "@/components/ui/icon";
-
-const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/today", label: "Today", icon: "star" },
-  { href: "/contacts", label: "Clients", icon: "clients" },
-  { href: "/deals", label: "Deals", icon: "deals" },
-  { href: "/more", label: "More", icon: "more" },
-];
+import { TABS } from "@/components/look/tabs";
+import { Icon } from "@/components/ui/icon";
 
 function isCurrent(pathname: string, href: string) {
   if (href === "/more" && (pathname === "/team" || pathname === "/profile")) return true;
@@ -59,20 +53,5 @@ export function BottomNav() {
         );
       })}
     </nav>
-  );
-}
-
-/** The round "+" on the main lists. It moves up while a message is showing. */
-export function AddClientButton() {
-  const pathname = usePathname();
-  if (!["/today", "/contacts", "/deals"].includes(pathname)) return null;
-  return (
-    <Link
-      href="/contacts/new"
-      aria-label="Add a client"
-      className="fab fixed right-5 bottom-24 z-20 flex size-14 items-center justify-center rounded-full bg-accent-500 text-on-accent shadow-accent sm:right-[max(20px,calc(50%-372px))] sm:bottom-8"
-    >
-      <Icon name="plus" className="size-6" weight={2.6} />
-    </Link>
   );
 }

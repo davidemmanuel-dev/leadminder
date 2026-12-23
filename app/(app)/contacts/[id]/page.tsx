@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
 import { DoneForm } from "@/components/follow-ups/done-form";
 import { DoneToast } from "@/components/follow-ups/done-toast";
 import { PersonAvatar, PersonLabel } from "@/components/look/person";
+import { Facts, Section } from "@/components/look/section";
 import { TopBar } from "@/components/look/top-bar";
 import { WhatsAppButton } from "@/components/messages/whatsapp-button";
 import { ActionButton } from "@/components/ui/action-button";
@@ -19,7 +21,6 @@ import { getContact, listTeammates } from "@/lib/contacts/queries";
 import { listContactDeals } from "@/lib/deals/queries";
 import { listContactFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn, todayIn } from "@/lib/format/date";
-import { formatMoney } from "@/lib/format/money";
 import { firstName } from "@/lib/format/name";
 import { listContactActivity, listMessages } from "@/lib/messages/queries";
 import { STAGE_LABELS } from "@/lib/validation/deal";
@@ -86,7 +87,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
     { label: "Found you through", value: contact.source },
     { label: "Looked after by", value: teammates.length > 1 ? teammates.find((t) => t.id === contact.owner_id)?.name : null },
     { label: "Added", value: day(contact.created_at) },
-  ].filter((fact) => fact.value);
+  ];
 
   return (
     <>
@@ -181,14 +182,8 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           ) : (
             <ul className="flex flex-col gap-2">
               {deals.map((deal) => (
-                <li key={deal.id}>
-                  <Link href={`/deals/${deal.id}`} className="press flex min-h-14 items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-surface px-4 py-2.5">
-                    <span className="flex min-w-0 flex-col">
-                      <span className="look-body font-extrabold wrap-anywhere">{deal.title}</span>
-                      <span className="small font-semibold text-ink-2">{STAGE_LABELS[deal.stage]}</span>
-                    </span>
-                    <span className="look-body num shrink-0 font-extrabold">{deal.value ? formatMoney(deal.value, deal.currency) : "Not priced yet"}</span>
-                  </Link>
+                <li key={deal.id} className={DEAL_BOX}>
+                  <DealLink deal={deal}>{STAGE_LABELS[deal.stage]}</DealLink>
                 </li>
               ))}
             </ul>
@@ -196,14 +191,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         </Section>
 
         <Section id="details" title="Details">
-          <dl className="flex flex-col gap-2.5">
-            {facts.map(({ label, value }) => (
-              <div key={label} className="look-body flex justify-between gap-4">
-                <dt className="shrink-0 text-ink-2">{label}</dt>
-                <dd className="num text-right font-extrabold wrap-anywhere">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <Facts facts={facts} />
         </Section>
 
         <Section id="danger" title="Delete client">
@@ -225,26 +213,6 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         </Section>
       </main>
     </>
-  );
-}
-
-type SectionProps = { id: string; title: string; action?: { href: string; label: string }; children: React.ReactNode };
-
-function Section({ id, title, action, children }: SectionProps) {
-  return (
-    <section aria-labelledby={`${id}-heading`} className="pt-6">
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <h2 id={`${id}-heading`} className="look-heading text-ink-2">
-          {title}
-        </h2>
-        {action && (
-          <Link href={action.href} className="link flex min-h-11 items-center text-sm">
-            {action.label}
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
   );
 }
 
