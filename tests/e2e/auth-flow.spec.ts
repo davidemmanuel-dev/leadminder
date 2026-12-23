@@ -14,6 +14,7 @@ test.describe.configure({ mode: "serial" });
 const email = `e2e-${Date.now()}@example.com`;
 const firstPassword = "first-password-123";
 const secondPassword = "second-password-456";
+const thirdPassword = "third-password-789";
 
 async function signIn(page: Page, password: string) {
   await page.goto("/login");
@@ -98,7 +99,25 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await signIn(page, secondPassword);
   await expect(page).toHaveURL("/today");
 
-  // 10. A used confirmation link can't be reused.
+  // 10. Changing the password needs the current one; a wrong one changes nothing.
+  await page.goto("/profile");
+  async function changePassword(current: string) {
+    await page.getByLabel("Current password").fill(current);
+    await page.getByLabel("New password", { exact: true }).fill(thirdPassword);
+    await page.getByLabel("Confirm new password").fill(thirdPassword);
+    await page.getByRole("button", { name: "Change password" }).click();
+  }
+  await changePassword("not-my-password");
+  await expect(page.getByText("That isn't your current password.")).toBeVisible();
+  await changePassword(secondPassword);
+  await expect(page.getByText("Your password has been changed.")).toBeVisible();
+  await signOut(page);
+  await signIn(page, secondPassword);
+  await expect(alert(page, "don't match")).toBeVisible();
+  await signIn(page, thirdPassword);
+  await expect(page).toHaveURL("/today");
+
+  // 11. A used confirmation link can't be reused.
   await signOut(page);
   await page.goto(confirmLink);
   await expect(page).toHaveURL("/login?error=link");

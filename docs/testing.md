@@ -26,6 +26,9 @@ Real keys must never be committed.
 - `tests/e2e/auth-flow.spec.ts` is the full sign-up and password-reset journey. It needs the local Supabase stack and its inbox (`MAILPIT_URL`), so it is skipped elsewhere and **required** in CI.
 - `tests/e2e/workspace-flow.spec.ts` is the team journey: create a workspace, invite a teammate by link, the teammate registers and joins, roles change, the last owner cannot leave. Same requirements as the auth flow.
 - `tests/e2e/contacts-flow.spec.ts` is the contacts journey: add contacts, check the WhatsApp and email links, search, filter by status, edit, delete, and confirm that another business cannot open the contact's page. Same requirements as the auth flow.
+- `tests/e2e/deals-flow.spec.ts` is the deals journey: add a contact and a deal from their page, server-side checks on the title and value, move a deal, see exact pipeline totals on the board, lose a deal with a reason and win one from the board (the contact becomes a customer), the list view, editing, another business cannot open the deal, and deleting. Same requirements as the auth flow.
+
+If port 3000 is busy, use another one for both the app and the links in emails: set `E2E_PORT=3100` for the tests and `SUPABASE_AUTH_SITE_URL=http://localhost:3100` before `npx supabase start`.
 
 Run them locally after a build:
 
@@ -41,6 +44,7 @@ npm run test:e2e
 - `01_workspace_isolation.test.sql`: one workspace cannot read or change another's data; anonymous visitors and non-members see nothing; nobody can write membership rows directly.
 - `02_membership_functions.test.sql`: creating workspaces, invitations (who can invite whom, email must match, expiry, single use), role changes and removals, and that a workspace always keeps an owner.
 - `03_contacts.test.sql`: members can add, edit and delete their own workspace's contacts; other workspaces, non-members and anonymous visitors cannot; a contact cannot be moved between workspaces; its owner must be a teammate; when someone leaves the team their contacts stay.
+- `04_deals.test.sql`: the same isolation checks for deals, plus: a deal can only be linked to its own workspace's contacts and teammates; the currency, creator and closing date cannot be forged; a lost reason only stays on lost deals; winning a deal makes the contact a customer; pipeline totals are exact and only count visible deals; deleting a contact deletes their deals.
 
 They run in CI. To run them on your own computer you need Docker:
 

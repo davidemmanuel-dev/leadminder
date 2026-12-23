@@ -15,3 +15,8 @@ Quotations need exact totals. JavaScript floating-point numbers produce errors s
 ## Consequences
 - Totals are identical everywhere they appear.
 - Tests for rounding live in the database test suite.
+
+## First use (Milestone 5: deals)
+- `deals.value` is `numeric(14,2)` and each deal stores its currency, copied from the workspace.
+- The app reads values as text and validates typed amounts as strings, so they never become JavaScript numbers.
+- Column totals and the open-pipeline total are added up in Postgres (`deal_stage_totals`, `deal_open_pipeline_total`). Deals have no rounding step, so the rounding rule above is still to be confirmed with quotations.

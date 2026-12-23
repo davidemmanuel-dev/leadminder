@@ -24,6 +24,7 @@ The browser may also talk to Supabase directly with the public publishable key. 
 | Authentication | Done (Milestone 2): register, confirm email, login, logout, forgot/reset password, profile (name, password), protected `(app)` area |
 | Workspaces (Milestone 3) | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` with RLS and membership functions (`supabase/migrations/20261214180657_workspaces.sql`); onboarding, team page, invitation links, workspace switcher |
 | Contacts (Milestone 4) | `contacts` table with RLS (`supabase/migrations/20261214185106_contacts.sql`); list with search, status filter and pages, add, edit, delete, one-tap call/WhatsApp/email links (`app/(app)/contacts/`, `lib/contacts/`) |
+| Deals (Milestone 5) | `deals` table with RLS and pipeline-total functions (`supabase/migrations/20261223091242_deals.sql`); board and list views, add, edit, move between stages, win/lose, delete, deals on the contact page (`app/(app)/deals/`, `lib/deals/`) |
 | Tests and CI | Vitest unit tests, Playwright browser tests and GitHub Actions CI (with a local Supabase stack); pgTAP database security tests (`supabase/tests/`) |
 
 ## Target folder structure
@@ -45,7 +46,7 @@ lib/auth/          verified-user helpers
 lib/workspace/     active workspace and role helpers
 lib/validation/    Zod schemas shared by forms and Server Actions
 lib/<feature>/     actions.ts (mutations) and queries.ts (reads)
-lib/format/        money, dates, time zones (Intl)
+lib/format/        money and dates (Intl), display only
 types/database.ts  generated from the development project's schema; regenerate after each migration
 supabase/migrations/  versioned SQL
 supabase/tests/       pgTAP database tests
@@ -66,7 +67,7 @@ proxy.ts
 
 ## Data model
 
-Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3) and `contacts` (Milestone 4). The rest is planned. See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
+Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3), `contacts` (Milestone 4) and `deals` (Milestone 5). The rest is planned. See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
 
 ```
 auth.users 1─1 profiles
@@ -93,6 +94,16 @@ Every business table has a `workspace_id`. Child tables reference parents with c
 - Reading: `lib/contacts/queries.ts` (server-only). Writing: Server Actions in `lib/contacts/actions.ts`, which take the workspace from `requireWorkspace()` and validate with `lib/validation/contact.ts`.
 - Search, status and page live in the URL (`/contacts?q=…&status=lead&page=2`), so a filtered list can be bookmarked or shared with a teammate.
 - WhatsApp links need an international number. A local number such as `0803…` gets the country code that matches the workspace currency (NGN → +234, GHS → +233, KES → +254, ZAR → +27, GBP → +44); see `lib/contacts/links.ts`.
+
+## Deals: how the app uses them
+
+- A deal is always with one contact; a contact can have many deals (ADR 0003). The stages are fixed: New, Contacted, Qualified, Proposal sent, Negotiation, Won, Lost.
+- `/deals` shows a **board** (one column per stage) or a **list** (`/deals?view=list&stage=won&page=2`). Stages change with a drop-down and a Move button on each card and on the deal page, so the board works by keyboard and on phones without drag-and-drop. On a phone the columns stack; on a wide screen the board scrolls sideways.
+- Losing a deal needs a short reason. Winning one makes its contact a customer; the database does this (a trigger), so it happens however the deal is won.
+- Money: the value is `numeric(14,2)`. The app reads it as text (`value::text`), validates typed amounts as strings (`normalizeAmount`) and never turns them into JavaScript numbers. Column and pipeline totals are added up by the database (`deal_stage_totals`, `deal_open_pipeline_total`). Each deal stores the currency it was created in, copied from the workspace.
+- Deleting a contact deletes their deals; the contact page warns about this.
+- Reading: `lib/deals/queries.ts`. Writing: `lib/deals/actions.ts`, which take the workspace from `requireWorkspace()` and validate with `lib/validation/deal.ts`.
+- Adding a deal lists the workspace's first 1,000 contacts by name. For larger workspaces, use "Add deal" on the contact's page; a searchable picker can come later.
 
 ## Future integrations (designed for, not built)
 

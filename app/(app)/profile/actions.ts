@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
 import { createClient } from "@/lib/supabase/server";
-import { newPasswordSchema, profileSchema, readFields, toFieldErrors } from "@/lib/validation/auth";
+import { changePasswordSchema, profileSchema, readFields, toFieldErrors } from "@/lib/validation/auth";
 
 const SIGNED_OUT = "Your session has ended. Please sign in again.";
 
@@ -31,16 +31,32 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
 }
 
 export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = newPasswordSchema.safeParse(readFields(formData, ["password", "confirmPassword"] as const));
+  const parsed = changePasswordSchema.safeParse(
+    readFields(formData, ["currentPassword", "password", "confirmPassword"] as const),
+  );
   if (!parsed.success) {
     return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
   }
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return { status: "error", message: SIGNED_OUT };
+  if (!data?.claims?.sub || !data.claims.email) return { status: "error", message: SIGNED_OUT };
 
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  // Someone at an unlocked computer must not be able to take over the account. Checked here
+  // as well as by Supabase, whose "require current password" setting may be off in a project.
+  const { error: currentError } = await supabase.auth.signInWithPassword({
+    email: data.claims.email,
+    password: parsed.data.currentPassword,
+  });
+  if (currentError?.code === "invalid_credentials") {
+    return { status: "error", fieldErrors: { currentPassword: "That isn't your current password." } };
+  }
+  if (currentError) return { status: "error", message: authErrorMessage(currentError) };
+
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+    current_password: parsed.data.currentPassword,
+  });
   if (error) {
     const message = authErrorMessage(error);
     if (error.code === "weak_password" || error.code === "same_password") {

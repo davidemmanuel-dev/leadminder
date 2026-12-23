@@ -9,7 +9,7 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, Playwright tests (SMTP and dashboard settings: owner action) | Done |
 | M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Done (applied to the development project on 2026-12-14) |
 | M4 | Contacts: table, RLS, isolation tests, list with search, filter and pages, add, edit, delete, call/WhatsApp/email links | Done (applied to the development project on 2026-12-14) |
-| M5 | Deals and pipeline | Not started |
+| M5 | Deals and pipeline: table, RLS, isolation tests, board and list views, add, edit, move, win/lose, delete, deals on the contact page | Built, in review (applied to the development project on 2026-12-23) |
 | M6 | Follow-ups and Today view | Not started |
 | M7 | Contact profile and activity history | Not started |
 | M8 | Dashboard | Not started |

@@ -17,7 +17,7 @@ export default function ProfilePage() {
       </Suspense>
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Change password</h2>
-        <NewPasswordForm action={changePassword} submitLabel="Change password" />
+        <NewPasswordForm action={changePassword} submitLabel="Change password" askCurrent />
       </section>
     </div>
   );

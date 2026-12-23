@@ -75,7 +75,7 @@ npx supabase db push
 
 `npx supabase db push --dry-run` lists what would be applied, without changing anything. Undo scripts for development live in `supabase/rollbacks/`. They delete data, so never run one on production.
 
-Applied to the development project so far: `20261214180657_workspaces` (Milestone 3) and `20261214185106_contacts` (Milestone 4, applied 2026-12-14). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
+Applied to the development project so far: `20261214180657_workspaces` (Milestone 3), `20261214185106_contacts` (Milestone 4, applied 2026-12-14), and `20261223091242_deals` with its fix `20261223091259_won_deal_edits` (Milestone 5, applied 2026-12-23). If the tool used to apply a migration records a different version, rename the file to match (as was done for contacts). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
 
 After the schema changes, regenerate the TypeScript types:
 
@@ -115,6 +115,7 @@ If a template still uses `{{ .ConfirmationURL }}`, confirmation links will not s
 ### 3. Password and sign-in rules
 
 - Minimum password length: **8** (Authentication → Sign In / Providers → Email). The app checks this too, but the server setting is what actually enforces it.
+- Require current password to change it: **on**. The app checks this too, but only this setting stops someone calling Supabase directly with a signed-in session.
 - Confirm email: **on**.
 - Leaked-password protection: **off** for now. It likely requires the Pro plan; enable it in production.
 
@@ -130,4 +131,5 @@ The built-in sender is for testing: it is heavily rate-limited and may only deli
 | Site URL / redirect URLs | Not checked yet: owner to confirm |
 | Email templates (token-hash links) | **Not yet updated: required for Milestone 2** |
 | Minimum password length 8 | Not yet set |
+| Require current password to change it | Not yet set |
 | Custom SMTP | Not configured |
