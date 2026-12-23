@@ -4,7 +4,7 @@ import { alert } from "./helpers";
 // These tests need no database: they check redirects, pages and server-side validation.
 
 test.describe("route protection", () => {
-  for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/deals/new", "/profile", "/team", "/onboarding"]) {
+  for (const path of ["/today", "/contacts", "/contacts/new", "/deals", "/deals/new", "/follow-ups/new", "/more", "/profile", "/team", "/onboarding"]) {
     test(`signed-out visitors to ${path} are sent to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(`/login?next=${encodeURIComponent(path)}`);

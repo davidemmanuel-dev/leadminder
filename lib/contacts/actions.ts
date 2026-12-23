@@ -4,9 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/lib/auth/form-state";
+import { todayIn } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { toFieldErrors } from "@/lib/validation/auth";
 import { CONTACT_FIELDS, contactSchema, toContactRow } from "@/lib/validation/contact";
+import { addDays, DEFAULT_FOLLOW_UP_TITLE, firstFollowUpSchema } from "@/lib/validation/follow-up";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 // Contacts always go into, and are changed only within, the workspace the
@@ -14,7 +16,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
 // membership again in the database.
 
 const GENERIC = "Something went wrong. Please try again.";
-const NOT_FOUND = "That contact no longer exists. It may have been deleted.";
+const NOT_FOUND = "That client no longer exists. It may have been deleted.";
 
 function readContactForm(formData: FormData) {
   const values: Record<string, string> = {};
@@ -37,13 +39,14 @@ function databaseError(error: { code?: string }, values: Record<string, string>)
 }
 
 export async function createContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = readContactForm(formData);
+  const followUp = firstFollowUpSchema.parse(formData.get("followUp"));
+  const values = { ...readContactForm(formData), followUp };
   const parsed = contactSchema.safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
   }
 
-  const { membership } = await requireWorkspace("/contacts/new");
+  const { user, membership } = await requireWorkspace("/contacts/new");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("contacts")
@@ -52,6 +55,17 @@ export async function createContact(_prev: FormState, formData: FormData): Promi
     .single();
   if (error || !data) return databaseError(error ?? {}, values);
 
+  if (followUp !== "none") {
+    const { error: followUpError } = await supabase.from("follow_ups").insert({
+      workspace_id: membership.workspace.id,
+      contact_id: data.id,
+      title: DEFAULT_FOLLOW_UP_TITLE,
+      due_on: addDays(todayIn(membership.workspace.timezone), Number(followUp)),
+      assignee_id: parsed.data.ownerId ?? user.id,
+    });
+    // The client is safely saved, so say what is missing instead of failing the whole form.
+    if (followUpError) redirect(`/contacts/${data.id}?saved=no-follow-up`);
+  }
   redirect(`/contacts/${data.id}?saved=created`);
 }
 

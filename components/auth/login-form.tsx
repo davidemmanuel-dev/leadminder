@@ -11,6 +11,7 @@ import { initialFormState } from "@/lib/auth/form-state";
 
 const NOTICES: Record<string, { tone: "error" | "success" | "info"; text: string }> = {
   link: { tone: "error", text: "That confirmation link has expired or was already used. Sign in, or register again to get a new link." },
+  confirmed: { tone: "success", text: "Your email is confirmed. Sign in to continue." },
   signed_out: { tone: "info", text: "You've been signed out." },
 };
 
@@ -21,9 +22,11 @@ export function LoginForm() {
   const notice =
     searchParams.get("error") === "link"
       ? NOTICES.link
-      : searchParams.get("signed_out")
-        ? NOTICES.signed_out
-        : null;
+      : searchParams.get("confirmed")
+        ? NOTICES.confirmed
+        : searchParams.get("signed_out")
+          ? NOTICES.signed_out
+          : null;
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -52,16 +55,16 @@ export function LoginForm() {
         error={errors.password}
       />
       <div className="text-right text-sm">
-        <Link href="/forgot-password" className="font-medium text-violet-300 hover:text-violet-200">
+        <Link href="/forgot-password" className="font-medium text-accent hover:text-accent">
           Forgot your password?
         </Link>
       </div>
       <SubmitButton pending={pending} pendingLabel="Signing in…">
         Sign in
       </SubmitButton>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-muted">
         New to LeadMinder?{" "}
-        <Link href="/register" className="font-medium text-violet-300 hover:text-violet-200">
+        <Link href="/register" className="font-medium text-accent hover:text-accent">
           Create an account
         </Link>
       </p>

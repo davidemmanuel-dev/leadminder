@@ -8,7 +8,7 @@ import { updateContact } from "@/lib/contacts/actions";
 import { getContact, listTeammates } from "@/lib/contacts/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Edit contact" };
+export const metadata: Metadata = { title: "Edit client" };
 
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (
@@ -30,10 +30,10 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${contact.id}`} className="text-sm text-slate-400 hover:text-white">
+        <Link href={`/contacts/${contact.id}`} className="text-sm text-muted hover:text-ink">
           ← {contact.full_name}
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Edit contact</h1>
+        <h1 className="mt-2 text-3xl font-bold">Edit client</h1>
       </div>
       <ContactForm
         action={updateContact}

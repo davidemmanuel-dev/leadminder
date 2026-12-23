@@ -37,7 +37,7 @@ const invitationRow = z.object({
 export default function TeamPage() {
   return (
     <div className="max-w-3xl space-y-10">
-      <h1 className="text-3xl font-semibold">Team</h1>
+      <h1 className="text-3xl font-bold">Team</h1>
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <TeamContent />
       </Suspense>
@@ -58,8 +58,8 @@ async function TeamContent() {
 
   return (
     <>
-      <p className="-mt-6 text-slate-400">
-        People in <span className="text-slate-200">{workspace.name}</span>. You are {article(myRole)}{" "}
+      <p className="-mt-6 text-muted">
+        People in <span className="text-ink">{workspace.name}</span>. You are {article(myRole)}{" "}
         {ROLE_LABELS[myRole].toLowerCase()}.
       </p>
 
@@ -67,7 +67,7 @@ async function TeamContent() {
         <h2 id="members-heading" className="text-lg font-semibold">
           Members ({members.length})
         </h2>
-        <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+        <ul className="divide-y divide-line rounded-xl border border-line">
           {members.map((member) => {
             const isMe = member.user_id === user.id;
             const name = member.full_name || member.email;
@@ -76,15 +76,15 @@ async function TeamContent() {
                 <div className="min-w-0">
                   <p className="truncate font-medium">
                     {name}
-                    {isMe && <span className="text-slate-400"> (you)</span>}
+                    {isMe && <span className="text-muted"> (you)</span>}
                   </p>
-                  <p className="truncate text-sm text-slate-400">{member.email}</p>
+                  <p className="truncate text-sm text-muted">{member.email}</p>
                 </div>
                 <div className="flex flex-wrap items-start gap-3 sm:justify-end">
                   {canChangeRoles(myRole) ? (
                     <RoleForm userId={member.user_id} role={member.role} memberName={name} />
                   ) : (
-                    <span className="rounded-full border border-slate-700 px-3 py-1 text-sm text-slate-300">
+                    <span className="rounded-full border border-line-strong px-3 py-1 text-sm text-muted">
                       {ROLE_LABELS[member.role]}
                     </span>
                   )}
@@ -124,7 +124,7 @@ async function TeamContent() {
             <h2 id="invite-heading" className="text-lg font-semibold">
               Invite someone
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               We&apos;ll create a private link for you to send them. It only works for the email address you enter.
             </p>
           </div>
@@ -137,17 +137,17 @@ async function TeamContent() {
           <h2 id="pending-heading" className="text-lg font-semibold">
             Open invitations
           </h2>
-          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+          <ul className="divide-y divide-line rounded-xl border border-line">
             {invitations.map((invitation) => {
               const { expired } = invitation;
               return (
                 <li key={invitation.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{invitation.email}</p>
-                    <p className="text-sm text-slate-400">
+                    <p className="text-sm text-muted">
                       {ROLE_LABELS[invitation.role]} ·{" "}
                       {expired ? (
-                        <span className="text-amber-300">Expired</span>
+                        <span className="text-warn">Expired</span>
                       ) : (
                         <>Expires {formatDate.format(new Date(invitation.expires_at))}</>
                       )}

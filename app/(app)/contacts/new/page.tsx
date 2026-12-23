@@ -7,16 +7,16 @@ import { createContact } from "@/lib/contacts/actions";
 import { listTeammates } from "@/lib/contacts/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Add contact" };
+export const metadata: Metadata = { title: "Add client" };
 
 export default function NewContactPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href="/contacts" className="text-sm text-slate-400 hover:text-white">
-          ← Contacts
+        <Link href="/contacts" className="text-sm text-muted hover:text-ink">
+          ← Clients
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Add contact</h1>
+        <h1 className="mt-2 text-3xl font-bold">Add client</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewContactForm />
@@ -33,7 +33,8 @@ async function NewContactForm() {
       action={createContact}
       teammates={teammates}
       defaults={{ lifecycle: "lead", ownerId: user.id }}
-      submitLabel="Save contact"
+      isNew
+      submitLabel="Save client"
       cancelHref="/contacts"
     />
   );

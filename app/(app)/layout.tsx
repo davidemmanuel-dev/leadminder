@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
 import { WorkspaceSwitcher } from "@/components/workspace/workspace-switcher";
 import { requireWorkspace } from "@/lib/workspace/current";
@@ -12,7 +12,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-page text-ink">
       <Suspense fallback={<AppShellFallback />}>
         <AuthenticatedShell>{children}</AuthenticatedShell>
       </Suspense>
@@ -26,37 +26,21 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="border-b border-slate-800">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Brand href="/today" />
             <WorkspaceSwitcher memberships={memberships} activeId={membership.workspace.id} />
-            <nav aria-label="Main" className="flex gap-5 text-sm">
-              <Link href="/today" className="text-slate-300 hover:text-white">
-                Today
-              </Link>
-              <Link href="/contacts" className="text-slate-300 hover:text-white">
-                Contacts
-              </Link>
-              <Link href="/deals" className="text-slate-300 hover:text-white">
-                Deals
-              </Link>
-              <Link href="/team" className="text-slate-300 hover:text-white">
-                Team
-              </Link>
-              <Link href="/profile" className="text-slate-300 hover:text-white">
-                Profile
-              </Link>
-            </nav>
+            <TopNav />
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="max-w-48 truncate text-slate-400" title={displayName}>
+          <div className="hidden items-center gap-4 text-sm sm:flex">
+            <span className="max-w-48 truncate text-muted" title={displayName}>
               {displayName}
             </span>
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
+                className="rounded-lg border border-line-strong px-3 py-1.5 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
               >
                 Sign out
               </button>
@@ -64,7 +48,8 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:py-10">{children}</main>
+      <BottomNav />
     </>
   );
 }
@@ -72,7 +57,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
 function AppShellFallback() {
   return (
     <div aria-busy="true" aria-label="Loading">
-      <div className="h-16 border-b border-slate-800" />
+      <div className="h-16 border-b border-line" />
     </div>
   );
 }

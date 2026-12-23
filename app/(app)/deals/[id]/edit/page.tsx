@@ -33,10 +33,10 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
   return (
     <>
       <div>
-        <Link href={`/deals/${deal.id}`} className="text-sm text-slate-400 hover:text-white">
+        <Link href={`/deals/${deal.id}`} className="text-sm text-muted hover:text-ink">
           ← {deal.title}
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Edit deal</h1>
+        <h1 className="mt-2 text-3xl font-bold">Edit deal</h1>
       </div>
       <DealForm
         action={updateDeal}

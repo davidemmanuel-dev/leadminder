@@ -25,9 +25,9 @@ const optionalText = (max: number, label: string) =>
 
 export const contactSchema = z.object({
   fullName: z
-    .string({ error: "Enter the contact's name." })
+    .string({ error: "Enter the client's name." })
     .trim()
-    .min(1, "Enter the contact's name.")
+    .min(1, "Enter the client's name.")
     .max(200, "Use no more than 200 characters."),
   email: z.preprocess(blankToUndefined, emailSchema.optional()),
   phone: z.preprocess(

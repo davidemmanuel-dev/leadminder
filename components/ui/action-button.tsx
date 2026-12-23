@@ -19,8 +19,8 @@ export function ActionButton({ action, fields, children, pendingLabel, confirmMe
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const styles =
     tone === "danger"
-      ? "border-red-500/40 text-red-200 hover:bg-red-500/10"
-      : "border-slate-700 text-slate-200 hover:bg-slate-900";
+      ? "border-danger/40 text-danger hover:bg-danger-soft"
+      : "border-line-strong text-ink hover:bg-surface";
 
   return (
     <form
@@ -36,12 +36,12 @@ export function ActionButton({ action, fields, children, pendingLabel, confirmMe
       <button
         type="submit"
         disabled={pending}
-        className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-60 ${styles}`}
+        className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60 ${styles}`}
       >
         {pending ? pendingLabel : children}
       </button>
       {state.status === "error" && state.message && (
-        <p role="alert" className="max-w-56 text-right text-xs text-red-300">
+        <p role="alert" className="max-w-56 text-right text-xs text-danger">
           {state.message}
         </p>
       )}

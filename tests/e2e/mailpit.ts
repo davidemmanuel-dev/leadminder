@@ -18,14 +18,14 @@ export async function waitForEmailLink(to: string, subjectIncludes: string): Pro
     };
     const match = list.messages.find(
       (m) =>
-        m.Subject.includes(subjectIncludes) &&
+        m.Subject.toLowerCase().includes(subjectIncludes) &&
         m.To.some((recipient) => recipient.Address.toLowerCase() === to.toLowerCase()),
     );
     if (match) {
       const message = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${match.ID}`)).json()) as {
         HTML: string;
       };
-      const href = message.HTML.match(/href="([^"]*\/auth\/confirm[^"]*)"/)?.[1];
+      const href = message.HTML.match(/href="([^"]*\/auth\/v1\/verify[^"]*)"/)?.[1];
       if (!href) throw new Error(`No confirmation link in "${match.Subject}"`);
       return href.replaceAll("&amp;", "&");
     }

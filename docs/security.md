@@ -66,16 +66,25 @@ For every application table:
 - The "won deal makes the contact a customer" trigger also runs as the caller, so it can only change contacts the user could change anyway.
 - Tests: `supabase/tests/04_deals.test.sql` (49 checks), including linking a deal to another workspace's contact, forging the currency, and a person in two workspaces trying to move a deal between them.
 
+## Follow-ups: how they are implemented (Milestone 6)
+
+- Migration `supabase/migrations/20261223101424_follow_ups.sql`. Undo script (development only, deletes every follow-up): `supabase/rollbacks/20261223101424_follow_ups_down.sql`.
+- RLS is on, with the same four member-only policies as contacts and deals. Composite foreign keys keep the contact, deal and assignee in the same workspace.
+- Who finished a follow-up and when are set by the database and cannot be forged. The contact, deal and workspace are fixed once it exists.
+- `complete_follow_up` and `undo_complete_follow_up` run as the caller (`SECURITY INVOKER`), so RLS applies; anonymous visitors cannot call them.
+- Tests: `supabase/tests/05_follow_ups.test.sql` (39 checks). One of them fails if **any** table in the `public` schema has RLS off.
+
 ## Known open items
 
 | Item | Status |
 |---|---|
-| Hosted email templates use token-hash links | **Owner action needed**: see setup.md |
+| Hosted email templates | Supabase defaults until custom SMTP is set up; see setup.md |
 | Custom SMTP for auth emails | Not configured |
 | Leaked-password protection | Off (Supabase advisor warning) |
 | Server-side minimum password length | To be set in Supabase dashboard |
 | CAPTCHA on sign-up | Planned before public launch |
 | Security headers / CSP | Planned before launch |
+| CSP and the theme script | The small inline script in `app/layout.tsx` (light or dark before first paint) needs a hash or nonce when the CSP is added |
 | Rate limiting | Supabase Auth built-in limits only. Workspaces: at most 10 owned per user and 50 open invitations per workspace |
 | Supabase advisor: "signed-in users can execute SECURITY DEFINER function" (8 warnings) | **Intended.** These are the membership functions; each checks the caller's role itself, and anonymous visitors cannot call them (ADR 0002). Covered by `supabase/tests/02_membership_functions.test.sql` |
 | Supabase advisor: unindexed foreign keys (`invited_by`, `accepted_by`, `created_by`) | Low priority. Add indexes in a later migration (`deals.created_by` is indexed) |
@@ -87,7 +96,7 @@ For every application table:
 - Error messages come from `lib/auth/errors.ts`; raw Supabase errors are never shown.
 - Sign-up and forgot-password give the same answer whether or not an email is registered, so they cannot be used to discover accounts.
 - Changing a password while signed in needs the current password. Resetting a forgotten one relies on the emailed link instead.
-- Email links go to `/auth/confirm`, which verifies the token hash and only redirects to same-site paths (`lib/auth/redirect.ts`).
+- Email links go to `/auth/confirm`, which exchanges Supabase's one-time code (or verifies a token hash) and only redirects to same-site paths (`lib/auth/redirect.ts`).
 - Sign-out is POST-only (`/auth/signout`).
 - `proxy.ts` refreshes the session and redirects early. The signed-in layout (`app/(app)/layout.tsx`) and each action verify the user again with `getClaims()`.
 - The user's name lives in Supabase user metadata for **display only**. It is never used for permissions.

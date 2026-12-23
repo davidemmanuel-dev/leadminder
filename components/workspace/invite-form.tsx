@@ -29,8 +29,8 @@ export function InviteForm({ roles }: { roles: Role[] }) {
     <div className="space-y-4">
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
-        <div className="space-y-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4">
-          <p role="status" className="text-sm text-emerald-200">
+        <div className="space-y-3 rounded-lg border border-success/40 bg-success-soft p-4">
+          <p role="status" className="text-sm text-success">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -42,12 +42,12 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               readOnly
               value={link}
               onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200"
+              className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink"
             />
             <button
               type="button"
               onClick={() => copy(link)}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {copied === link ? "Copied" : "Copy link"}
             </button>

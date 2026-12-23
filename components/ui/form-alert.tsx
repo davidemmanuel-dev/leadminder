@@ -4,9 +4,9 @@ type FormAlertProps = {
 };
 
 const STYLES = {
-  error: "border-red-500/40 bg-red-500/10 text-red-200",
-  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  info: "border-violet-500/40 bg-violet-500/10 text-violet-200",
+  error: "border-danger/40 bg-danger-soft text-danger",
+  success: "border-success/40 bg-success-soft text-success",
+  info: "border-accent/40 bg-accent-soft text-accent",
 } as const;
 
 /** A message box for form results. Errors are announced immediately by screen readers. */

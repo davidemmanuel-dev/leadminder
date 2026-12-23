@@ -35,7 +35,7 @@ This Next.js version differs from older releases. Read the bundled docs in `node
 - `lib/supabase/env.ts`: `getSupabaseEnv()` validates the two public env vars and throws a clear error naming any that are missing (never their values). All Supabase clients use it; don't read the env vars with `!` elsewhere.
 - `lib/supabase/client.ts`: `createClient()` for Client Components (browser client).
 - `lib/supabase/server.ts`: async `createClient()` for Server Components, Server Actions and Route Handlers. It reads `cookies()` from `next/headers`. `setAll` swallows errors because Server Components can't write cookies.
-- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/contacts`, `/deals`, `/profile`, `/team`, `/onboarding`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`. It also remembers invitation links opened while signed out (`lm_invite` cookie).
+- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/contacts`, `/deals`, `/follow-ups`, `/more`, `/profile`, `/team`, `/onboarding`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`. It also remembers invitation links opened while signed out (`lm_invite` cookie).
 - `lib/auth/user.ts`: `getCurrentUser()` / `requireUser()` (server-only, verified via `getClaims()`). With `cacheComponents` on, call them inside a component wrapped in `<Suspense>`.
 
 Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/client`).
@@ -44,16 +44,17 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 
 **Routes:**
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
-- `app/auth/confirm/route.ts`: verifies email links (`token_hash` + `type`) and redirects only to safe same-site paths. Hosted email templates must use the token-hash links in `supabase/templates/`.
+- `app/auth/confirm/route.ts`: handles email links and redirects only to safe same-site paths. Supabase's default emails arrive with a `code`; the templates in `supabase/templates/` (`token_hash` + `type`) need custom SMTP.
 - `app/auth/signout/route.ts`: POST-only sign-out.
 - `app/(app)/`: the signed-in area (`today`, `contacts`, `deals`, `team`, `profile`); its layout wraps everything in `requireWorkspace()` (`lib/workspace/current.ts`), which sends users without a workspace to `/onboarding`.
 - `app/onboarding/`: create a workspace. `app/invite/[token]/`: view and accept an invitation link.
 - Workspace actions: `lib/workspace/actions.ts` (create, switch, accept) and `app/(app)/team/actions.ts` (invite, revoke, change role, remove). They use the workspace from `requireWorkspace()`, never one sent by the browser, and call the Postgres membership functions via `supabase.rpc`. Error codes map to messages in `lib/workspace/errors.ts`.
 - Contacts: pages in `app/(app)/contacts/`, reads in `lib/contacts/queries.ts`, Server Actions in `lib/contacts/actions.ts`, call/WhatsApp/email links in `lib/contacts/links.ts`. Leads are contacts with `lifecycle = 'lead'` (ADR 0003).
 - Deals: pages in `app/(app)/deals/` (board and list views; stages change with a drop-down and button, no drag-and-drop), reads in `lib/deals/queries.ts`, Server Actions in `lib/deals/actions.ts`, validation in `lib/validation/deal.ts`. Money is an exact decimal string end to end: totals come from the database functions `deal_stage_totals` and `deal_open_pipeline_total`, and `lib/format/money.ts` only formats (ADR 0004).
+- Follow-ups: `app/(app)/today/` shows one person first, then the rest and what is coming up; add and change in `app/(app)/follow-ups/`; reads and Server Actions in `lib/follow-ups/`; date rules in `lib/validation/follow-up.ts` (ADR 0006). Finishing one always goes through the `complete_follow_up` database function.
 - Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 
-UI style so far: dark `slate-950` background with `violet` accents.
+UI style: light by default, dark as a choice stored on the device (`components/theme.tsx`). Use the named colours from `app/globals.css` (`bg-page`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-accent`, `text-danger`...), never fixed Tailwind colours. On screen, contacts are called **clients**; the code, URLs and tables say `contacts`. Navigation is in `components/app-nav.tsx` (top on wide screens, bottom bar on phones).
 
 ## Project docs
 
@@ -69,5 +70,16 @@ Read these before planning work; they hold decisions that must not be lost betwe
 
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
+- **Stop before any UI or design work.** Before writing code for it, tell the owner in plain words which screens are involved, what each one needs to do, and who uses it. Then wait: the owner will come back with a design direction from their senior UI/UX designer. Build nothing for those screens until they do.
 - Never print or commit `.env.local` or credential values.
 - Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.
+
+## Token saving
+
+- Keep replies short. No long summaries of what you did unless the owner asks.
+- Read only the files you need for the task. Search with grep first instead of opening whole folders.
+- Don't re-read a file you've already read in this chat unless it changed.
+- Don't run the full test suite after every small edit. Run only the tests for the files you changed, and the full suite once at the end.
+- Don't print long logs or command output. Show only the errors or the last few lines.
+- Before a big task, give a short plan of at most 5 steps and wait for the owner's OK.
+- When a task is finished, remind the owner to type /clear before the next one.

@@ -1,13 +1,13 @@
 import { STAGE_LABELS, type Stage } from "@/lib/validation/deal";
 
 const STYLES: Record<Stage, string> = {
-  new: "border-slate-600 bg-slate-800 text-slate-200",
-  contacted: "border-sky-500/40 bg-sky-500/10 text-sky-200",
+  new: "border-line-strong bg-line text-ink",
+  contacted: "border-accent/40 bg-accent-soft text-accent",
   qualified: "border-indigo-500/40 bg-indigo-500/10 text-indigo-200",
-  proposal_sent: "border-violet-500/40 bg-violet-500/10 text-violet-200",
-  negotiation: "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  won: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  lost: "border-red-500/40 bg-red-500/10 text-red-200",
+  proposal_sent: "border-accent/40 bg-accent-soft text-accent",
+  negotiation: "border-warn/40 bg-warn-soft text-warn",
+  won: "border-success/40 bg-success-soft text-success",
+  lost: "border-danger/40 bg-danger-soft text-danger",
 };
 
 export function StageBadge({ stage }: { stage: Stage }) {

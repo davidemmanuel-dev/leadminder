@@ -1,9 +1,9 @@
 import { LIFECYCLE_LABELS, type Lifecycle } from "@/lib/validation/contact";
 
 const STYLES: Record<Lifecycle, string> = {
-  lead: "border-violet-500/40 bg-violet-500/10 text-violet-200",
-  customer: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  inactive: "border-slate-600 bg-slate-800 text-slate-300",
+  lead: "border-accent/40 bg-accent-soft text-accent",
+  customer: "border-success/40 bg-success-soft text-success",
+  inactive: "border-line-strong bg-line text-muted",
 };
 
 export function LifecycleBadge({ lifecycle }: { lifecycle: Lifecycle }) {

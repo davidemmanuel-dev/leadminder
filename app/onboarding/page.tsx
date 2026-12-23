@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Set up your workspace" };
 
 export default function OnboardingPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
+    <main className="flex min-h-screen items-center justify-center bg-page px-6 py-12 text-ink">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Brand href="/today" />
@@ -37,9 +37,9 @@ async function OnboardingContent() {
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-semibold">{isFirst ? "Set up your business" : "Create another workspace"}</h1>
-        <p className="text-slate-400">
-          A workspace holds your contacts, deals and follow-ups. You can invite your team once it&apos;s set up.
+        <h1 className="text-3xl font-bold">{isFirst ? "Set up your business" : "Create another workspace"}</h1>
+        <p className="text-muted">
+          A workspace holds your clients, deals and follow-ups. You can invite your team once it&apos;s set up.
         </p>
       </div>
       {pendingInvite.success && (
@@ -55,12 +55,12 @@ async function OnboardingContent() {
         {isFirst ? (
           <span />
         ) : (
-          <Link href="/today" className="font-medium text-violet-300 hover:text-violet-200">
+          <Link href="/today" className="font-medium text-accent hover:text-accent">
             ← Back to LeadMinder
           </Link>
         )}
         <form action="/auth/signout" method="post">
-          <button type="submit" className="text-slate-400 hover:text-white">
+          <button type="submit" className="text-muted hover:text-ink">
             Sign out
           </button>
         </form>

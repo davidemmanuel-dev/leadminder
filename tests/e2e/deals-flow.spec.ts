@@ -36,18 +36,18 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(page).toHaveURL("/deals");
   await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
   await page.getByRole("link", { name: "Add your first deal" }).click();
-  await expect(page.getByRole("heading", { name: "Add a contact first" })).toBeVisible();
-  await page.getByRole("link", { name: "Add contact" }).click();
+  await expect(page.getByRole("heading", { name: "Add a client first" })).toBeVisible();
+  await page.getByRole("link", { name: "Add client" }).click();
   await page.getByLabel("Full name").fill("Ada Lead");
-  await page.getByRole("button", { name: "Save contact" }).click();
-  await expect(page.getByText("Contact added.")).toBeVisible();
+  await page.getByRole("button", { name: "Save client" }).click();
+  await expect(page.getByText("Client added.")).toBeVisible();
   const adaUrl = page.url();
 
   // 2. Add a deal from the contact's page: the contact is already chosen.
   await expect(page.getByText("No deals with Ada Lead yet.")).toBeVisible();
   await page.getByRole("link", { name: "Add deal" }).click();
   await expect(page).toHaveURL(/\/deals\/new\?contact=/);
-  await expect(page.getByLabel("Contact", { exact: true })).not.toHaveValue("");
+  await expect(page.getByLabel("Client", { exact: true })).not.toHaveValue("");
 
   // The title is required and the value must be a number, checked on the server.
   await page.getByLabel("Value in NGN (optional)").fill("lots");
@@ -73,16 +73,22 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   // 4. A second deal from the Deals page, with pennies.
   await page.goto("/deals/new");
   await page.getByLabel("Deal title").fill("Logo refresh");
-  await page.getByLabel("Contact", { exact: true }).selectOption({ label: "Ada Lead" });
+  await page.getByLabel("Client", { exact: true }).selectOption({ label: "Ada Lead" });
   await page.getByLabel("Value in NGN (optional)").fill("1500.50");
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByText("Deal added.")).toBeVisible();
 
   // 5. The board adds the open pipeline up exactly.
   await page.goto("/deals");
-  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦251,500.50");
+  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦251,500.50");
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
+
+  // On a small phone the board scrolls inside itself; the page does not.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.setViewportSize(size);
 
   // 6. Lose a deal from the board: a reason is needed.
   await page.getByLabel("Stage for Logo refresh").selectOption("lost");
@@ -95,7 +101,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.getByLabel("Stage for Wedding website").selectOption("won");
   await page.getByRole("button", { name: "Move Wedding website" }).click();
   await expect(column(page, "Won").getByRole("link", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦0.00");
+  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦0.00");
 
   await page.goto(adaUrl);
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();

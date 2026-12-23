@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Deal" };
 export default function DealPage({ params, searchParams }: PageProps<"/deals/[id]">) {
   return (
     <div className="max-w-2xl space-y-6">
-      <Link href="/deals" className="text-sm text-slate-400 hover:text-white">
+      <Link href="/deals" className="text-sm text-muted hover:text-ink">
         ← Deals
       </Link>
       <Suspense fallback={<FormSkeleton fields={4} />}>
@@ -48,38 +48,44 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="break-words text-3xl font-semibold">{deal.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          <h1 className="break-words text-3xl font-bold">{deal.title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
             <StageBadge stage={deal.stage} />
             <span>
               with{" "}
-              <Link href={`/contacts/${deal.contact.id}`} className="text-violet-300 hover:text-violet-200 hover:underline">
+              <Link href={`/contacts/${deal.contact.id}`} className="text-accent hover:text-accent hover:underline">
                 {deal.contact.full_name}
               </Link>
             </span>
           </div>
         </div>
         <Link
+          href={`/follow-ups/new?contact=${deal.contact.id}&deal=${deal.id}`}
+          className="ml-auto rounded-lg border border-line-strong px-4 py-2 font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Add follow-up
+        </Link>
+        <Link
           href={`/deals/${deal.id}/edit`}
-          className="rounded-lg border border-slate-700 px-4 py-2 font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
+          className="rounded-lg border border-line-strong px-4 py-2 font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
         >
           Edit
         </Link>
       </div>
 
-      <p className="text-3xl font-semibold">{deal.value ? formatMoney(deal.value, deal.currency) : <span className="text-slate-400">No value yet</span>}</p>
+      <p className="text-3xl font-bold">{deal.value ? formatMoney(deal.value, deal.currency) : <span className="text-muted">No value yet</span>}</p>
 
-      <section aria-labelledby="stage-heading" className="rounded-xl border border-slate-800 p-5">
+      <section aria-labelledby="stage-heading" className="rounded-xl border border-line p-5">
         <h2 id="stage-heading" className="mb-3 font-semibold">
           Move to another stage
         </h2>
         <MoveStageForm action={moveDeal} dealId={deal.id} dealTitle={deal.title} stage={deal.stage} size="full" />
         {deal.stage === "won" && (
-          <p className="mt-3 text-sm text-slate-400">Won deals make their contact a customer.</p>
+          <p className="mt-3 text-sm text-muted">A won deal makes them a customer.</p>
         )}
       </section>
 
-      <dl className="grid gap-4 rounded-xl border border-slate-800 p-5 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-xl border border-line p-5 sm:grid-cols-2">
         <Detail label="Service" value={deal.service} />
         <Detail label="Owner" value={owner?.name ?? null} />
         <Detail label="Expected close" value={deal.expected_close_date && formatDateOnly(deal.expected_close_date)} />
@@ -88,18 +94,18 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
         <Detail label="Added" value={formatDay(deal.created_at)} />
         {deal.stage === "lost" && (
           <div className="sm:col-span-2">
-            <dt className="text-sm text-slate-400">Why it was lost</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-slate-100">{deal.lost_reason || "—"}</dd>
+            <dt className="text-sm text-muted">Why it was lost</dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words text-ink">{deal.lost_reason || "—"}</dd>
           </div>
         )}
       </dl>
 
-      <section aria-labelledby="danger-heading" className="flex flex-col gap-3 border-t border-slate-800 pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-labelledby="danger-heading" className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="danger-heading" className="font-semibold">
             Delete deal
           </h2>
-          <p className="text-sm text-slate-400">This can&apos;t be undone. Mark it lost instead to keep a record.</p>
+          <p className="text-sm text-muted">This can&apos;t be undone. Mark it lost instead to keep a record.</p>
         </div>
         <ActionButton
           action={deleteDeal}
@@ -118,8 +124,8 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="min-w-0">
-      <dt className="text-sm text-slate-400">{label}</dt>
-      <dd className="mt-1 break-words text-slate-100">{value || "—"}</dd>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-1 break-words text-ink">{value || "—"}</dd>
     </div>
   );
 }

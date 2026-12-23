@@ -36,7 +36,7 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
           name="stage"
           value={target}
           onChange={(event) => setTarget(event.target.value as Stage)}
-          className={`min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 text-white focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400 ${control}`}
+          className={`min-w-0 flex-1 rounded-lg border border-line-strong bg-surface text-ink focus:border-accent focus-visible:ring-2 focus-visible:ring-accent ${control}`}
         >
           {STAGES.map((s) => (
             <option key={s} value={s}>
@@ -48,14 +48,14 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
           type="submit"
           disabled={pending || target === stage}
           aria-label={`Move ${dealTitle}`}
-          className={`rounded-lg border border-slate-700 font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-50 ${control}`}
+          className={`rounded-lg border border-line-strong font-medium text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${control}`}
         >
           {pending ? "Moving…" : "Move"}
         </button>
       </div>
       {target === "lost" && target !== stage && (
         <div>
-          <label htmlFor={`${id}-reason`} className="mb-1 block text-sm text-slate-300">
+          <label htmlFor={`${id}-reason`} className="mb-1 block text-sm text-muted">
             Why was it lost?
           </label>
           <input
@@ -65,17 +65,17 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
             required
             autoComplete="off"
             placeholder="e.g. no budget"
-            className={`w-full rounded-lg border border-slate-700 bg-slate-900 text-white placeholder:text-slate-500 focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400 ${control}`}
+            className={`w-full rounded-lg border border-line-strong bg-surface text-ink placeholder:text-muted focus:border-accent focus-visible:ring-2 focus-visible:ring-accent ${control}`}
           />
         </div>
       )}
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       )}
       {state.status === "success" && state.message && !compact && (
-        <p role="status" className="text-sm text-emerald-300">
+        <p role="status" className="text-sm text-success">
           {state.message}
         </p>
       )}

@@ -7,23 +7,34 @@ const ALLOWED_TYPES: readonly EmailOtpType[] = ["email", "signup", "recovery", "
 
 /**
  * Handles links from Supabase emails (sign-up confirmation and password reset).
- * The email templates send `token_hash` and `type`; verifying them signs the user in.
+ *
+ * - Supabase's default emails check the link themselves, then send the visitor
+ *   here with a one-time `code`. Only the browser that asked for the email can
+ *   exchange it for a session.
+ * - Our own templates (supabase/templates/, needs custom SMTP) send a
+ *   `token_hash`, which works in any browser.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const fallback = type === "recovery" ? "/reset-password" : "/today";
-  const next = safeNextPath(searchParams.get("next"), fallback);
+  const isRecovery = type === "recovery";
+  const next = safeNextPath(searchParams.get("next"), isRecovery ? "/reset-password" : "/today");
+  const goTo = (path: string) => NextResponse.redirect(new URL(path, request.url), { status: 303 });
 
-  if (tokenHash && type && ALLOWED_TYPES.includes(type)) {
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return goTo(next);
+    // Supabase only sends a code once the email is confirmed, so someone who
+    // opened the link in another browser just needs to sign in.
+    if (!isRecovery) return goTo("/login?confirmed=1");
+  } else if (tokenHash && type && ALLOWED_TYPES.includes(type)) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) {
-      return NextResponse.redirect(new URL(next, request.url), { status: 303 });
-    }
+    if (!error) return goTo(next);
   }
 
-  const failure = type === "recovery" ? "/forgot-password?error=link" : "/login?error=link";
-  return NextResponse.redirect(new URL(failure, request.url), { status: 303 });
+  return goTo(isRecovery ? "/forgot-password?error=link" : "/login?error=link");
 }

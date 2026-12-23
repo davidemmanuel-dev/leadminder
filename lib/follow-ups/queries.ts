@@ -1,0 +1,91 @@
+import "server-only";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+
+/** Today shows at most this many waiting, and this many still to come. */
+export const DUE_LIMIT = 50;
+export const UPCOMING_LIMIT = 20;
+
+const followUpRow = z.object({
+  id: z.string(),
+  title: z.string(),
+  notes: z.string().nullable(),
+  due_on: z.string(),
+  // Postgres sends 09:00:00; the app works in hours and minutes.
+  due_time: z.string().transform((t) => t.slice(0, 5)).nullable(),
+  assignee_id: z.string().nullable(),
+  done: z.boolean(),
+  outcome: z.string().nullable(),
+  completed_at: z.string().nullable(),
+  contact: z.object({
+    id: z.string(),
+    full_name: z.string(),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+    notes: z.string().nullable(),
+  }),
+  deal: z.object({ id: z.string(), title: z.string() }).nullable(),
+});
+
+export type FollowUp = z.infer<typeof followUpRow>;
+
+const COLUMNS =
+  "id, title, notes, due_on, due_time, assignee_id, done, outcome, completed_at, " +
+  "contact:contacts!inner(id, full_name, phone, email, notes), deal:deals(id, title)";
+
+/**
+ * Open follow-ups: those due up to today (late ones first) and the next ones
+ * after that. With `forUserId`, only that person's and unassigned ones.
+ */
+export async function listOpenFollowUps(workspaceId: string, today: string, forUserId?: string) {
+  const supabase = await createClient();
+  const open = () => {
+    const query = supabase
+      .from("follow_ups")
+      .select(COLUMNS, { count: "exact" })
+      .eq("workspace_id", workspaceId)
+      .eq("done", false)
+      .order("due_on")
+      .order("due_time", { nullsFirst: false })
+      .order("created_at");
+    return forUserId ? query.or(`assignee_id.eq.${z.uuid().parse(forUserId)},assignee_id.is.null`) : query;
+  };
+  const [due, upcoming] = await Promise.all([
+    open().lte("due_on", today).limit(DUE_LIMIT),
+    open().gt("due_on", today).limit(UPCOMING_LIMIT),
+  ]);
+  if (due.error || upcoming.error) throw new Error("Could not load follow-ups");
+  return {
+    due: z.array(followUpRow).parse(due.data ?? []),
+    dueTotal: due.count ?? 0,
+    upcoming: z.array(followUpRow).parse(upcoming.data ?? []),
+    upcomingTotal: upcoming.count ?? 0,
+  };
+}
+
+/** A contact's open follow-ups, soonest first, and their latest finished ones. */
+export async function listContactFollowUps(workspaceId: string, contactId: string) {
+  const supabase = await createClient();
+  const base = (done: boolean) =>
+    supabase.from("follow_ups").select(COLUMNS).eq("workspace_id", workspaceId).eq("contact_id", contactId).eq("done", done);
+  const [open, done] = await Promise.all([
+    base(false).order("due_on").order("due_time", { nullsFirst: false }).limit(50),
+    base(true).order("completed_at", { ascending: false }).limit(10),
+  ]);
+  if (open.error || done.error) throw new Error("Could not load follow-ups");
+  return { open: z.array(followUpRow).parse(open.data ?? []), done: z.array(followUpRow).parse(done.data ?? []) };
+}
+
+/** One follow-up in the workspace, or null if it doesn't exist there. */
+export async function getFollowUp(workspaceId: string, id: string): Promise<FollowUp | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("follow_ups")
+    .select(COLUMNS)
+    .eq("workspace_id", workspaceId)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Could not load follow-up");
+  return data ? followUpRow.parse(data) : null;
+}

@@ -14,10 +14,10 @@ export default function NewDealPage({ searchParams }: PageProps<"/deals/new">) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href="/deals" className="text-sm text-slate-400 hover:text-white">
+        <Link href="/deals" className="text-sm text-muted hover:text-ink">
           ← Deals
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Add deal</h1>
+        <h1 className="mt-2 text-3xl font-bold">Add deal</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewDealForm searchParams={searchParams} />
@@ -36,11 +36,11 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
 
   if (contacts.length === 0) {
     return (
-      <section className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
-        <h2 className="text-lg font-semibold">Add a contact first</h2>
-        <p className="mx-auto mt-2 max-w-prose text-slate-400">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
-        <Link href="/contacts/new" className="mt-4 inline-block rounded-lg bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-500">
-          Add contact
+      <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
+        <h2 className="text-lg font-semibold">Add a client first</h2>
+        <p className="mx-auto mt-2 max-w-prose text-muted">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
+        <Link href="/contacts/new" className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong">
+          Add client
         </Link>
       </section>
     );
@@ -53,8 +53,8 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
   return (
     <>
       {contacts.length >= CONTACT_OPTIONS_LIMIT && (
-        <p className="text-sm text-slate-400">
-          Only the first {CONTACT_OPTIONS_LIMIT} contacts by name are listed. To add a deal for someone else, open their contact page and choose “Add deal”.
+        <p className="text-sm text-muted">
+          Only the first {CONTACT_OPTIONS_LIMIT} clients by name are listed. To add a deal for someone else, open their page and choose “Add deal”.
         </p>
       )}
       <DealForm

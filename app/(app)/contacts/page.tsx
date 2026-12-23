@@ -8,7 +8,7 @@ import { CONTACTS_PAGE_SIZE, listContacts } from "@/lib/contacts/queries";
 import { contactFiltersSchema, type ContactFilters, type Lifecycle } from "@/lib/validation/contact";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Contacts" };
+export const metadata: Metadata = { title: "Clients" };
 
 const TABS: { label: string; status?: Lifecycle }[] = [
   { label: "All" },
@@ -30,12 +30,12 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold">Contacts</h1>
+        <h1 className="text-3xl font-bold">Clients</h1>
         <Link
           href="/contacts/new"
-          className="rounded-lg bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+          className="rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Add contact
+          Add client
         </Link>
       </div>
       <Suspense fallback={<ListSkeleton />}>
@@ -55,12 +55,12 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
 
   return (
     <div className="space-y-5">
-      {first(raw.deleted) && <FormAlert tone="success">The contact was deleted.</FormAlert>}
+      {first(raw.deleted) && <FormAlert tone="success">The client was deleted.</FormAlert>}
 
       <form action="/contacts" method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
         {filters.status && <input type="hidden" name="status" value={filters.status} />}
         <label htmlFor="contact-search" className="sr-only">
-          Search contacts
+          Search clients
         </label>
         <input
           id="contact-search"
@@ -69,11 +69,11 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
           defaultValue={filters.q}
           maxLength={100}
           placeholder="Name, phone, email or company"
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white placeholder:text-slate-500 focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400"
+          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-4 py-2.5 text-ink placeholder:text-muted focus:border-accent focus-visible:ring-2 focus-visible:ring-accent"
         />
         <button
           type="submit"
-          className="rounded-lg border border-slate-700 px-4 py-2.5 font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
+          className="rounded-lg border border-line-strong px-4 py-2.5 font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
         >
           Search
         </button>
@@ -88,7 +88,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
               href={contactsHref({ q: filters.q, status: tab.status })}
               aria-current={active ? "page" : undefined}
               className={`rounded-full border px-3 py-1 text-sm ${
-                active ? "border-violet-400 bg-violet-500/20 text-violet-100" : "border-slate-700 text-slate-300 hover:bg-slate-900"
+                active ? "border-accent bg-accent-soft text-accent" : "border-line-strong text-muted hover:bg-surface"
               }`}
             >
               {tab.label}
@@ -101,21 +101,21 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
         <EmptyState filtered={isFiltered} />
       ) : (
         <>
-          <p className="text-sm text-slate-400" aria-live="polite">
-            {total} {total === 1 ? "contact" : "contacts"}
+          <p className="text-sm text-muted" aria-live="polite">
+            {total} {total === 1 ? "client" : "clients"}
             {isFiltered && " found"}
           </p>
-          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+          <ul className="divide-y divide-line rounded-xl border border-line">
             {contacts.map((contact) => (
               <li key={contact.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-white hover:text-violet-200 hover:underline">
+                    <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-ink hover:text-accent hover:underline">
                       {contact.full_name}
                     </Link>
                     <LifecycleBadge lifecycle={contact.lifecycle} />
                   </div>
-                  <p className="truncate text-sm text-slate-400">
+                  <p className="truncate text-sm text-muted">
                     {[contact.company_name, contact.phone, contact.email].filter(Boolean).join(" · ") || "No contact details yet"}
                   </p>
                 </div>
@@ -131,17 +131,17 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
           {pages > 1 && (
             <nav aria-label="Pages" className="flex items-center justify-between text-sm">
               {filters.page > 1 ? (
-                <Link href={contactsHref({ ...filters, page: filters.page - 1 })} className="text-violet-300 hover:text-violet-200">
+                <Link href={contactsHref({ ...filters, page: filters.page - 1 })} className="text-accent hover:text-accent">
                   ← Previous
                 </Link>
               ) : (
                 <span />
               )}
-              <span className="text-slate-400">
+              <span className="text-muted">
                 Page {filters.page} of {pages}
               </span>
               {filters.page < pages ? (
-                <Link href={contactsHref({ ...filters, page: filters.page + 1 })} className="text-violet-300 hover:text-violet-200">
+                <Link href={contactsHref({ ...filters, page: filters.page + 1 })} className="text-accent hover:text-accent">
                   Next →
                 </Link>
               ) : (
@@ -157,26 +157,26 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
 
 function EmptyState({ filtered }: { filtered: boolean }) {
   return (
-    <section className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
+    <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
       {filtered ? (
         <>
-          <h2 className="text-lg font-semibold">No contacts match</h2>
-          <p className="mt-2 text-slate-400">Try a different search or status.</p>
-          <Link href="/contacts" className="mt-4 inline-block font-medium text-violet-300 hover:text-violet-200">
+          <h2 className="text-lg font-semibold">No clients match</h2>
+          <p className="mt-2 text-muted">Try a different search or status.</p>
+          <Link href="/contacts" className="mt-4 inline-block font-medium text-accent hover:text-accent">
             Clear filters
           </Link>
         </>
       ) : (
         <>
-          <h2 className="text-lg font-semibold">No contacts yet</h2>
-          <p className="mx-auto mt-2 max-w-prose text-slate-400">
+          <h2 className="text-lg font-semibold">No clients yet</h2>
+          <p className="mx-auto mt-2 max-w-prose text-muted">
             Add the people you&apos;re talking to, so you never lose track of a lead.
           </p>
           <Link
             href="/contacts/new"
-            className="mt-4 inline-block rounded-lg bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-500"
+            className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"
           >
-            Add your first contact
+            Add your first client
           </Link>
         </>
       )}
@@ -187,9 +187,9 @@ function EmptyState({ filtered }: { filtered: boolean }) {
 function ListSkeleton() {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="h-11 rounded-lg bg-slate-900" />
+      <div className="h-11 rounded-lg bg-surface" />
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-16 rounded-lg bg-slate-900" />
+        <div key={i} className="h-16 rounded-lg bg-surface" />
       ))}
     </div>
   );

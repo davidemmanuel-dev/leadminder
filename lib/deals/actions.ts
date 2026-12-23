@@ -33,7 +33,7 @@ function databaseError(error: { code?: string; message?: string }, values: Recor
     if (error.message?.includes("owner")) {
       return { status: "error", fieldErrors: { ownerId: "That person is no longer in this workspace. Choose someone else." }, values };
     }
-    return { status: "error", fieldErrors: { contactId: "That contact no longer exists. Choose another." }, values };
+    return { status: "error", fieldErrors: { contactId: "That client no longer exists. Choose another." }, values };
   }
   if (error.code === "23514" || error.code === "22003") {
     return { status: "error", message: "Some details aren't in a format we can save. Please check them.", values };
