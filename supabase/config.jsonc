@@ -461,6 +461,14 @@
     // },
   },
 
+  "functions": {
+    "morning-summary": {
+      // The function checks who is calling by itself: a secret from the database's
+      // timer, or a signed-in user's token.
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
