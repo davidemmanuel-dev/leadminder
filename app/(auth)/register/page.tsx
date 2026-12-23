@@ -9,7 +9,7 @@ export default function RegisterPage() {
     <>
       <AuthHeading
         title="Create your account"
-        subtitle="Start managing your leads and clients in one place."
+        subtitle="Then add the first person waiting to hear from you."
       />
       <RegisterForm />
     </>

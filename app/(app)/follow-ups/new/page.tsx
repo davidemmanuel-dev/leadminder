@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FollowUpForm } from "@/components/follow-ups/follow-up-form";
+import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { getContact, listTeammates } from "@/lib/contacts/queries";
 import { getDeal } from "@/lib/deals/queries";
@@ -12,13 +13,19 @@ import { addDays } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Add follow-up" };
 
+const PAGE = { current: "/today", title: "Add follow-up" };
+
 export default function NewFollowUpPage({ searchParams }: PageProps<"/follow-ups/new">) {
   return (
-    <div>
-      <Suspense fallback={<FormSkeleton fields={4} />}>
-        <NewFollowUp searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <FormSkeleton fields={4} />
+        </Page>
+      }
+    >
+      <NewFollowUp searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -36,8 +43,12 @@ async function NewFollowUp({ searchParams }: Pick<PageProps<"/follow-ups/new">, 
   const about = deal?.contact_id === contact.id ? deal : null;
 
   return (
-    <div className="space-y-6">
-      <h1 className="wrap-anywhere title">Follow up with {contact.full_name}</h1>
+    <Page
+      current="/today"
+      business={membership.workspace.name}
+      back={about ? { href: `/deals/${about.id}`, label: about.title } : { href: `/contacts/${contact.id}`, label: contact.full_name }}
+      title={`Follow up with ${contact.full_name}`}
+    >
       <FollowUpForm
         action={createFollowUp}
         defaults={{ title: about?.title, dueOn: addDays(todayIn(timezone), 1), assigneeId: user.id }}
@@ -46,6 +57,6 @@ async function NewFollowUp({ searchParams }: Pick<PageProps<"/follow-ups/new">, 
         submitLabel="Save follow-up"
         cancelHref={about ? `/deals/${about.id}` : `/contacts/${contact.id}`}
       />
-    </div>
+    </Page>
   );
 }

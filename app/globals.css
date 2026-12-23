@@ -13,23 +13,19 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-accent-50: var(--accent-50);
-  --color-accent-300: var(--accent-300);
   --color-accent-500: var(--accent-500);
   --color-accent-700: var(--accent-700);
   --color-on-accent: var(--on-accent);
   --color-warn-50: var(--warn-50);
   --color-warn-600: var(--warn-600);
   --color-on-warn: var(--on-warn);
-  --color-gold-50: var(--gold-50);
   --color-gold-100: var(--gold-100);
   --color-gold-500: var(--gold-500);
   --color-gold-700: var(--gold-700);
-  --color-purple-50: var(--purple-50);
-  --color-purple-700: var(--purple-700);
   --color-toast: var(--toast);
   --color-on-toast: var(--on-toast);
   --color-toast-link: var(--toast-link);
-  /* New look only (docs/leadminder-ui-brief.md). */
+  /* The green bar and lists. */
   --color-header: var(--header);
   --color-on-header: var(--on-header);
   --color-header-sub: var(--header-sub);
@@ -38,18 +34,18 @@
   --color-on-gold: var(--on-gold);
   --radius-fab: 18px;
   --radius-sheet: 20px;
-  --animate-open: open 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  --animate-leave: leave 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-open: open 140ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-leave: leave 280ms ease-in-out forwards;
   --color-overlay: var(--overlay);
   --shadow-accent: var(--tint-accent);
   --shadow-ink: var(--tint-ink);
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
   --font-small: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius-card: 16px;
 
-  --animate-fade: fade 220ms ease backwards;
+  --animate-fade: fade 140ms ease backwards;
   --animate-up: up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-slide-in: slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-slide-in: slide-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-toast: toast 240ms ease both;
   --animate-tick: tick 220ms ease-out both;
   --animate-flash: flash 1800ms ease forwards;
@@ -59,9 +55,12 @@
 /* Only opacity and transform are ever animated. */
 @keyframes fade { from { opacity: 0; } }
 @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
-@keyframes leave { to { opacity: 0; transform: translateX(30px); } }
+/* A tiny pull back, then away. */
+@keyframes leave { 25% { opacity: 1; transform: translateX(-6px); } to { opacity: 0; transform: translateX(48px); } }
+/* The + steps aside for a message on a curve. */
+@keyframes step-up { 50% { transform: translate(-7px, -40px); } to { transform: translateY(-62px); } }
 @keyframes up { from { transform: translateY(100%); } }
-@keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(12px); } }
 @keyframes toast { from { opacity: 0; transform: translateY(14px); } }
 @keyframes tick { from { opacity: 0; transform: scale(0.4); } }
 @keyframes flash { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
@@ -100,8 +99,6 @@
 
 @layer components {
   /* Type */
-  .title { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.6px; overflow-wrap: anywhere; }
-  .title-sub { font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -0.5px; overflow-wrap: anywhere; }
   .small { font-family: var(--font-small); font-size: 13px; line-height: 1.45; }
   .eyebrow { font-family: var(--font-small); font-size: 13px; line-height: 1.45; font-weight: 800; color: var(--ink-3); }
   .num { font-variant-numeric: tabular-nums slashed-zero; }
@@ -111,7 +108,6 @@
   .quote { text-indent: -0.42em; }
 
   /* Surfaces */
-  .card { border-radius: var(--radius-card); background: var(--soft); padding: 16px; }
   .panel-warn { border-radius: var(--radius-card); background: var(--warn-50); padding: 18px; }
 
   /* Buttons */
@@ -139,18 +135,19 @@
   .field { width: 100%; min-height: 48px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--surface); padding: 10px 14px; color: var(--ink); }
   .field[aria-invalid="true"] { border-color: var(--warn-600); }
 
-  /* Two or three choices side by side; the chosen one is raised. */
+  /* Two or three choices side by side; the chosen one is green. */
   .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); }
   .segment { display: flex; min-height: 44px; align-items: center; justify-content: center; border-radius: 10px; padding-inline: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
-  .segment[aria-pressed="true"], .segment[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px hsl(220 28% 10% / 0.14); }
-  /* New look: no shadow, the chosen one is green. */
-  [data-look="new"] .segment:is([aria-pressed="true"], [aria-current="page"]) { color: var(--accent-700); box-shadow: none; }
-  :root[data-theme="dark"] [data-look="new"] .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--accent-50); }
+  .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--surface); color: var(--accent-700); }
+  :root[data-theme="dark"] .segment:is([aria-pressed="true"], [aria-current="page"]) { background: var(--accent-50); }
   .chip { display: inline-flex; min-height: 44px; align-items: center; border-radius: 999px; background: var(--soft); padding-inline: 16px; font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
   .chip[aria-current="page"], .chip:has(:checked) { background: var(--accent-50); color: var(--accent-700); }
   .chip:has(:focus-visible) { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 
-  /* New look (docs/leadminder-ui-brief.md): used inside [data-look="new"] only. */
+  /* Type, chips and pills from docs/leadminder-ui-brief.md. */
+  /* A label, such as "New lead". Not for tapping, so smaller than a chip. */
+  .label { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--soft); padding: 2px 9px; font-family: var(--font-small); font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .look-headline { font-size: 26px; line-height: 1.15; font-weight: 900; letter-spacing: -0.3px; overflow-wrap: anywhere; text-wrap: balance; }
   .look-title { font-size: 22px; line-height: 1.2; font-weight: 900; letter-spacing: -0.3px; }
   .look-name { font-size: 17px; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }
   .look-body { font-size: 15px; line-height: 1.4; font-weight: 600; }
@@ -187,7 +184,7 @@
 }
 
 .fab { transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-:root:has([data-toast]) .fab { transform: translateY(-62px); }
+:root:has([data-toast]) .fab { transform: translateY(-62px); animation: step-up 240ms ease-in-out; }
 /* Empty Today and Clients pages have their own "Add your first client" button.
    Pages Next.js keeps in memory, hidden with display: none, don't count. */
 :root:has([data-no-clients]:not([style*="display: none"] *)) .fab { display: none; }

@@ -52,7 +52,7 @@ export function NewPasswordForm({ action, submitLabel, askCurrent = false }: New
         maxLength={72}
         error={errors.confirmPassword}
       />
-      <SubmitButton pending={pending} pendingLabel="Saving…">
+      <SubmitButton pending={pending} pendingLabel="Saving…" variant={askCurrent ? "secondary" : "primary"}>
         {submitLabel}
       </SubmitButton>
     </form>

@@ -82,6 +82,7 @@ test("deals, follow-ups, the done note and messages keep their typing", async ({
   // A deal, including the question that only shows for a lost one.
   await page.goto(`/deals/new?contact=${id}`);
   await page.getByLabel("Deal title").fill("Wedding cake");
+  await page.getByText("More details (optional)").filter({ visible: true }).click();
   await page.getByLabel("Stage").selectOption("lost");
   await page.getByLabel("Why was it lost?").fill("No budget");
   await context.clearCookies();

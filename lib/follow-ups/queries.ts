@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { todayIn } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { LIFECYCLES } from "@/lib/validation/contact";
 
@@ -63,6 +64,21 @@ export async function listOpenFollowUps(workspaceId: string, today: string, forU
     upcoming: z.array(followUpRow).parse(upcoming.data ?? []),
     upcomingTotal: upcoming.count ?? 0,
   };
+}
+
+/** How many were finished today, by one person or by everyone. */
+export async function countDoneToday(workspaceId: string, timezone: string, userId?: string) {
+  const supabase = await createClient();
+  const query = supabase
+    .from("follow_ups")
+    .select("completed_at")
+    .eq("workspace_id", workspaceId)
+    .eq("done", true)
+    .gte("completed_at", new Date(Date.now() - 86_400_000).toISOString());
+  const { data, error } = await (userId ? query.eq("completed_by", userId) : query);
+  if (error) throw new Error("Could not count finished follow-ups");
+  const today = todayIn(timezone);
+  return data.filter((row) => row.completed_at && todayIn(timezone, new Date(row.completed_at)) === today).length;
 }
 
 /** A contact's open follow-ups, soonest first, and their latest finished ones. */

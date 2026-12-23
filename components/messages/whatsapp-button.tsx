@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
 import { whatsAppLink } from "@/lib/contacts/links";
+import { formatPhone } from "@/lib/format/phone";
 import { firstName } from "@/lib/format/name";
 import { logWhatsApp } from "@/lib/messages/actions";
 import type { MessageTemplate } from "@/lib/messages/queries";
@@ -63,7 +64,7 @@ function WhatsAppSheet({ contact, messages, callingCode, onClose }: Omit<WhatsAp
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="look-title wrap-anywhere">WhatsApp {first}</h2>
-            {contact.phone && <p className="small num text-ink-2">{contact.phone}</p>}
+            {contact.phone && <p className="small num text-ink-2">{formatPhone(contact.phone)}</p>}
           </div>
           <button type="button" onClick={onClose} className="min-h-11 px-1 font-semibold text-ink-2">
             Cancel

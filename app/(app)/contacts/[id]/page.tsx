@@ -18,11 +18,12 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { deleteContact } from "@/lib/contacts/actions";
 import { callingCodeForCurrency, mailtoLink, telLink } from "@/lib/contacts/links";
-import { getContact, listTeammates } from "@/lib/contacts/queries";
+import { getContact, isOnlyContact, listTeammates } from "@/lib/contacts/queries";
 import { listContactDeals } from "@/lib/deals/queries";
 import { listContactFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn, todayIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
+import { formatPhone } from "@/lib/format/phone";
 import { listContactActivity, listMessages } from "@/lib/messages/queries";
 import { STAGE_LABELS } from "@/lib/validation/deal";
 import { activityLabel } from "@/lib/validation/message";
@@ -67,12 +68,13 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
 
   const { saved, done, next } = await searchParams;
   const now = nowIn(timezone);
-  const [teammates, deals, followUps, activity, messages] = await Promise.all([
+  const [teammates, deals, followUps, activity, messages, isFirst] = await Promise.all([
     listTeammates(workspaceId),
     listContactDeals(workspaceId, contact.id),
     listContactFollowUps(workspaceId, contact.id),
     listContactActivity(workspaceId, contact.id),
     listMessages(workspaceId),
+    saved === "created" && isOnlyContact(workspaceId),
   ]);
   const first = firstName(contact.full_name);
   const day = (timestamp: string) => shortDay(todayIn(timezone, new Date(timestamp)), now.today);
@@ -83,7 +85,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
   const soonest = followUps.open.at(0);
   const nowDue = soonest && dueState(soonest, now) !== "upcoming";
   const facts = [
-    { label: "Phone", value: contact.phone },
+    { label: "Phone", value: contact.phone && formatPhone(contact.phone) },
     { label: "Email", value: contact.email },
     { label: "Found you through", value: contact.source },
     { label: "Looked after by", value: teammates.length > 1 ? teammates.find((t) => t.id === contact.owner_id)?.name : null },
@@ -92,7 +94,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
 
   return (
     <>
-      {typeof saved === "string" && SAVED[saved] && <ArrivalToast params={["saved"]} text={SAVED[saved]} />}
+      {typeof saved === "string" && SAVED[saved] && <ArrivalToast params={["saved"]} text={isFirst ? `${SAVED[saved]} That's your first one!` : SAVED[saved]} />}
       <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
       <TopBar current="/contacts" business={businessName} />

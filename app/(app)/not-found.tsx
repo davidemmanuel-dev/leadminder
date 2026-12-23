@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { hasNewLook, tabOf } from "@/components/look/screens";
+import { tabOf } from "@/components/look/screens";
 import { TABS } from "@/components/look/tabs";
 import { TopBar } from "@/components/look/top-bar";
 
@@ -20,7 +20,6 @@ export default function NotFound() {
       </Link>
     </div>
   );
-  if (!hasNewLook(pathname)) return message;
   return (
     <>
       <TopBar current={tab} />

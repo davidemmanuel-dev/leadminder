@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
+import { DayProgress } from "@/components/follow-ups/day-progress";
 import { DoneToast } from "@/components/follow-ups/done-toast";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
 import { TopBar } from "@/components/look/top-bar";
@@ -9,7 +10,7 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { callingCodeForCurrency } from "@/lib/contacts/links";
 import { hasContacts, listTeammates } from "@/lib/contacts/queries";
-import { listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
+import { countDoneToday, listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
 import { greeting, waitingSince } from "@/lib/format/greeting";
@@ -47,10 +48,11 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
   const now = nowIn(timezone);
   const everyone = who === "everyone";
-  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages] = await Promise.all([
+  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday] = await Promise.all([
     listOpenFollowUps(workspaceId, now.today, everyone ? undefined : user.id),
     listTeammates(workspaceId),
     listMessages(workspaceId),
+    countDoneToday(workspaceId, timezone, everyone ? undefined : user.id),
   ]);
   const late = due.filter((f) => dueState(f, now) === "late");
   const today = due.filter((f) => dueState(f, now) === "today");
@@ -109,11 +111,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
           <NoClients />
         ) : (
           <>
-            {dueTotal === 0 && (
-              <p className="mx-auto max-w-80 animate-fade look-name px-2 pt-6 pb-5 text-center text-balance text-accent-700">
-                Everybody has heard from you.{!everyone && name && ` Well done, ${name}.`}
-              </p>
-            )}
+            <DayProgress done={doneToday} left={dueTotal} name={everyone ? null : name} />
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
             )}

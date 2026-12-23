@@ -23,7 +23,7 @@ export function DealCard({ deal, today }: { deal: Deal; today: string }) {
       <details className="-mt-2 px-4">
         <summary
           aria-label={`Move to another stage: ${deal.title}`}
-          className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-bold text-accent-500 hover:text-accent-700 [&::-webkit-details-marker]:hidden"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center text-sm font-bold text-accent-500 hover:text-accent-700 [&::-webkit-details-marker]:hidden"
         >
           Move
         </summary>

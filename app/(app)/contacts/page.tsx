@@ -14,6 +14,7 @@ import { listNextFollowUps, type NextFollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
 import { whenLabel } from "@/lib/format/greeting";
 import { contactFiltersSchema, type ContactFilters, type Lifecycle } from "@/lib/validation/contact";
+import { formatPhone } from "@/lib/format/phone";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { dueState, type Now } from "@/supabase/functions/_shared/due";
 
@@ -146,7 +147,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
 /** One client: what is planned next, or how to reach them when nothing is. Opens their page. */
 function ClientLink({ contact, next, now, fresh }: { contact: Contact; next?: NextFollowUp; now: Now; fresh: boolean }) {
   const state = next && dueState(next, now);
-  const details = contact.company_name ?? contact.phone ?? contact.email;
+  const details = contact.company_name ?? (contact.phone && formatPhone(contact.phone)) ?? contact.email;
   return (
     <li className="relative">
       {fresh && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-flash bg-gold-100 motion-reduce:hidden sm:rounded-card" />}

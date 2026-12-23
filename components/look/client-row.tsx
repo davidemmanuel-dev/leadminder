@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Icon } from "@/components/ui/icon";
 import { PersonSummary, ROW, type PersonSummaryProps } from "@/components/look/person";
 
 export type ClientRowProps = Omit<PersonSummaryProps, "full"> & {
@@ -19,11 +20,16 @@ export function ClientRow({ open, onToggle, leaving = false, onLeft, children, .
   return (
     <li
       inert={leaving}
-      className={`sm:rounded-card ${open ? "bg-selected" : ""} ${leaving ? "animate-leave motion-reduce:hidden" : ""}`}
+      className={`relative sm:rounded-card ${open ? "bg-selected" : ""} ${leaving ? "animate-leave motion-reduce:hidden" : ""}`}
       onAnimationEnd={(event) => {
         if (leaving && event.target === event.currentTarget) onLeft?.();
       }}
     >
+      {leaving && (
+        <span aria-hidden="true" className="absolute top-2.5 left-4 z-10 flex size-[50px] animate-tick items-center justify-center rounded-full bg-accent-500 text-on-accent sm:left-6">
+          <Icon name="tick" className="size-6" weight={3} />
+        </span>
+      )}
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={open ? panel : undefined} className={ROW}>
         <PersonSummary {...person} full={open} />
       </button>

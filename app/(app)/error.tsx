@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { hasNewLook, tabOf } from "@/components/look/screens";
+import { tabOf } from "@/components/look/screens";
 import { TopBar } from "@/components/look/top-bar";
 
 /** Shown inside the app when a page can't be loaded, such as with no data; the menu stays usable. */
@@ -21,7 +21,6 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
       </button>
     </div>
   );
-  if (!hasNewLook(pathname)) return message;
   return (
     <>
       <TopBar current={tabOf(pathname)} />

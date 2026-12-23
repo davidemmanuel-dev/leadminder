@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
-import { Brand } from "@/components/brand";
+import { AuthHeading } from "@/components/auth/auth-heading";
+import { OutsidePage } from "@/components/look/outside-page";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { AcceptInvitationForm } from "@/components/workspace/accept-invitation-form";
@@ -23,16 +24,11 @@ const invitationRow = z.object({
 
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-page px-6 py-12 text-ink">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <Brand />
-        </div>
-        <Suspense fallback={<FormSkeleton fields={1} />}>
-          <InviteContent params={params} />
-        </Suspense>
-      </div>
-    </main>
+    <OutsidePage>
+      <Suspense fallback={<FormSkeleton fields={1} />}>
+        <InviteContent params={params} />
+      </Suspense>
+    </OutsidePage>
   );
 }
 
@@ -43,26 +39,25 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   if (!user) {
     return (
-      <div className="space-y-6 text-center">
-        <h1 className="title">You&apos;ve been invited</h1>
-        <p className="text-ink-2">
-          Someone has invited you to join their team on LeadMinder. Sign in, or create an account, with the email
-          address the invitation was sent to.
-        </p>
-        <div className="space-y-3">
+      <div>
+        <AuthHeading
+          title="You've been invited"
+          subtitle="Someone wants you on their team in LeadMinder. Sign in, or create an account, with the email address the invitation was sent to."
+        />
+        <div className="flex flex-col gap-3">
           <Link
             href={`/login?next=${encodeURIComponent(invitePath)}`}
-            className="btn btn-main"
+            className="pill pill-main pill-big"
           >
             Sign in to accept
           </Link>
           <Link
             href="/register"
-            className="block btn btn-plain"
+            className="pill pill-big"
           >
             Create an account
           </Link>
-          <p className="text-sm text-ink-2">
+          <p className="look-body text-ink-2">
             After confirming your email, you&apos;ll be able to come back to this invitation.
           </p>
         </div>
@@ -75,7 +70,8 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
   let invitation: z.infer<typeof invitationRow> | undefined;
   if (validToken) {
     const supabase = await createClient();
-    const { data } = await supabase.rpc("get_invitation", { invitation_token: validToken });
+    const { data, error } = await supabase.rpc("get_invitation", { invitation_token: validToken });
+    if (error) throw new Error("Could not load the invitation");
     invitation = z.array(invitationRow).parse(data ?? [])[0];
   }
 
@@ -86,10 +82,10 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
         ? "This invitation has expired. Ask the person who invited you for a new link."
         : "This invitation has already been used.";
     return (
-      <div className="space-y-6 text-center">
-        <h1 className="title">Invitation unavailable</h1>
+      <div className="flex flex-col items-start gap-5">
+        <AuthHeading title="Invitation unavailable" />
         <FormAlert tone="error">{reason}</FormAlert>
-        <Link href="/today" className="font-medium text-accent-500 hover:text-accent-500">
+        <Link href="/today" className="pill">
           Go to LeadMinder
         </Link>
       </div>
@@ -101,13 +97,10 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2 text-center">
-        <h1 className="title">Join {invitation.workspace_name}</h1>
-        <p className="text-ink-2">
-          {inviter} invited you to join as {invitation.role === "admin" ? "an" : "a"}{" "}
-          {ROLE_LABELS[invitation.role].toLowerCase()}.
-        </p>
-      </div>
+      <AuthHeading
+        title={`Join ${invitation.workspace_name}`}
+        subtitle={`${inviter} invited you to join as ${invitation.role === "admin" ? "an" : "a"} ${ROLE_LABELS[invitation.role].toLowerCase()}.`}
+      />
       {emailMatches ? (
         <AcceptInvitationForm token={validToken} workspaceName={invitation.workspace_name} />
       ) : (
@@ -119,7 +112,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
           <form action="/auth/signout" method="post">
             <button
               type="submit"
-              className="w-full btn btn-plain"
+              className="pill pill-big w-full"
             >
               Sign out
             </button>

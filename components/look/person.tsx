@@ -27,15 +27,15 @@ export function PersonAvatar({ id, name, large = false }: { id: string; name: st
   );
 }
 
-/** A coloured dot, always with its words. */
+/** A label as a small pill: a coloured dot, always with its words. */
 export function PersonLabel({ label, note }: { label: keyof typeof LABELS; note?: string | null }) {
   return (
-    <span className="small flex items-start gap-1.5 font-semibold text-ink-2">
-      <span aria-hidden="true" className={`mt-[5px] size-[9px] shrink-0 rounded-full ${LABELS[label].dot}`} />
-      <span className="min-w-0 wrap-anywhere">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+      <span className="label">
+        <span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${LABELS[label].dot}`} />
         {LABELS[label].text}
-        {note && ` · ${note}`}
       </span>
+      {note && <span className="small min-w-0 font-semibold text-ink-2 wrap-anywhere">{note}</span>}
     </span>
   );
 }

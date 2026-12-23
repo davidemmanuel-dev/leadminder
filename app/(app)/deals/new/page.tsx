@@ -2,46 +2,53 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
-import { BackLink } from "@/components/ui/back-link";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
 import { createDeal } from "@/lib/deals/actions";
-import { CONTACT_OPTIONS_LIMIT, listContactOptions } from "@/lib/deals/queries";
+import { CONTACT_OPTIONS_LIMIT, listContactOptions, listRecentContactIds } from "@/lib/deals/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Add deal" };
 
+const PAGE = { current: "/deals", back: { href: "/deals", label: "Deals" }, title: "Add deal" };
+
 export default function NewDealPage({ searchParams }: PageProps<"/deals/new">) {
   return (
-    <div className="space-y-6">
-      <div>
-        <BackLink href="/deals">Deals</BackLink>
-        <h1 className="mt-2 title">Add deal</h1>
-      </div>
-      <Suspense fallback={<FormSkeleton fields={5} />}>
-        <NewDealForm searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <FormSkeleton fields={5} />
+        </Page>
+      }
+    >
+      <NewDealForm searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "searchParams">) {
   const { user, membership } = await requireWorkspace("/deals/new");
-  const [contacts, teammates, { contact }] = await Promise.all([
+  const [contacts, recentIds, teammates, { contact }] = await Promise.all([
     listContactOptions(membership.workspace.id),
+    listRecentContactIds(membership.workspace.id),
     listTeammates(membership.workspace.id),
     searchParams,
   ]);
 
   if (contacts.length === 0) {
     return (
-      <section className="rounded-card bg-soft p-8 text-center">
-        <h2 className="text-lg font-extrabold">Add a client first</h2>
-        <p className="mx-auto mt-2 max-w-prose text-ink-2">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
-        <Link href="/contacts/new" className="mt-4 btn btn-main">
-          Add client
-        </Link>
-      </section>
+      <Page {...PAGE} business={membership.workspace.name}>
+        <section className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 pt-2 text-center">
+          <ShopDrawing />
+          <h2 className="look-headline">Add a client first</h2>
+          <p className="look-body max-w-[300px] text-ink-2">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
+          <Link href="/contacts/new" className="pill pill-main pill-big mt-1.5 w-full">
+            Add client
+          </Link>
+        </section>
+      </Page>
     );
   }
 
@@ -50,21 +57,22 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
   const backHref = preset ? `/contacts/${preset}` : "/deals";
 
   return (
-    <>
+    <Page {...PAGE} business={membership.workspace.name}>
       {contacts.length >= CONTACT_OPTIONS_LIMIT && (
-        <p className="text-sm text-ink-2">
+        <p className="look-body mb-4 text-ink-2">
           Only the first {CONTACT_OPTIONS_LIMIT} clients by name are listed. To add a deal for someone else, open their page and choose “Add deal”.
         </p>
       )}
       <DealForm
         action={createDeal}
         contacts={contacts}
+        recentIds={recentIds}
         teammates={teammates}
         currency={membership.workspace.currency}
         defaults={{ contactId: preset, stage: "new", ownerId: user.id }}
         submitLabel="Save deal"
         cancelHref={backHref}
       />
-    </>
+    </Page>
   );
 }

@@ -32,7 +32,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
         <div className="space-y-3 rounded-card bg-accent-50 p-4">
-          <p role="status" className="text-sm text-accent-700">
+          <p role="status" className="look-body text-accent-700">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -49,7 +49,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
             <button
               type="button"
               onClick={() => copy(link)}
-              className="btn bg-accent-500 text-on-accent"
+              className="pill pill-main min-h-12 px-5"
             >
               {copied === link ? "Copied" : "Copy link"}
             </button>
@@ -74,7 +74,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           error={errors.role}
         />
         <div className="sm:col-span-2">
-          <SubmitButton pending={pending} pendingLabel="Creating link…">
+          <SubmitButton pending={pending} pendingLabel="Creating link…" variant={link ? "secondary" : "primary"}>
             Create invitation link
           </SubmitButton>
         </div>

@@ -149,3 +149,11 @@ export async function listContactOptions(workspaceId: string) {
     name: c.company_name ? `${c.full_name} (${c.company_name})` : c.full_name,
   }));
 }
+
+/** The clients added last, newest first, to offer before the full list. */
+export async function listRecentContactIds(workspaceId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").select("id").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(5);
+  if (error) throw new Error("Could not load contacts");
+  return data.map((c) => c.id);
+}

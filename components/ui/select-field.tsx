@@ -1,9 +1,12 @@
 import type { SelectHTMLAttributes } from "react";
 
+type Option = { value: string; label: string };
+
 type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   name: string;
   label: string;
-  options: readonly { value: string; label: string }[];
+  /** Choices, or headed groups of them. */
+  options: readonly (Option | { label: string; options: Option[] })[];
   error?: string;
   hint?: string;
 };
@@ -28,11 +31,15 @@ export function SelectField({ name, label, options, error, hint, id, className, 
         className={`field ${className ?? ""}`}
         {...select}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {options.map((item) =>
+          "options" in item ? (
+            <optgroup key={item.label} label={item.label}>
+              {item.options.map(toOption)}
+            </optgroup>
+          ) : (
+            toOption(item)
+          ),
+        )}
       </select>
       {hint && !error && (
         <p id={hintId} className="small mt-1.5 text-ink-2">
@@ -45,5 +52,13 @@ export function SelectField({ name, label, options, error, hint, id, className, 
         </p>
       )}
     </div>
+  );
+}
+
+function toOption({ value, label }: Option) {
+  return (
+    <option key={value} value={value}>
+      {label}
+    </option>
   );
 }

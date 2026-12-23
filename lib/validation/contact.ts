@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleanPhone } from "@/lib/format/phone";
 import { emailSchema } from "@/lib/validation/auth";
 
 export const LIFECYCLES = ["lead", "customer", "inactive"] as const;
@@ -65,7 +66,7 @@ export function toContactRow(input: ContactInput) {
   return {
     full_name: input.fullName,
     email: input.email ?? null,
-    phone: input.phone ?? null,
+    phone: input.phone ? cleanPhone(input.phone) : null,
     company_name: input.companyName ?? null,
     source: input.source ?? null,
     lifecycle: input.lifecycle,

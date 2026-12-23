@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { FormButtons } from "@/components/ui/form-buttons";
 import { SelectField } from "@/components/ui/select-field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 
@@ -32,7 +31,7 @@ export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel,
       {Object.entries(hidden).map(([name, v]) => (
         <input key={name} type="hidden" name={name} value={v} />
       ))}
-      <Field name="title" label="What's it about?" required maxLength={200} autoComplete="off" placeholder="e.g. Website quote" defaultValue={value("title")} error={errors.title} />
+      <Field name="title" label="What's it about?" required maxLength={200} autoComplete="off" placeholder="e.g. Send the quote" defaultValue={value("title")} error={errors.title} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field name="dueOn" type="date" label="Date" required defaultValue={value("dueOn")} error={errors.dueOn} />
         <Field name="dueTime" type="time" label="Time (optional)" defaultValue={value("dueTime")} error={errors.dueTime} />
@@ -49,16 +48,7 @@ export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel,
       ) : (
         <input type="hidden" name="assigneeId" value={value("assigneeId")} />
       )}
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="btn btn-text text-ink-2">
-          Cancel
-        </Link>
-        <div className="sm:w-48">
-          <SubmitButton pending={pending} pendingLabel="Saving…">
-            {submitLabel}
-          </SubmitButton>
-        </div>
-      </div>
+      <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
     </form>
   );
 }

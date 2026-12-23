@@ -31,8 +31,8 @@ async function ResetPasswordContent() {
           This page only works from the link in your password reset email, and that link may have
           expired.
         </FormAlert>
-        <p className="text-center text-sm">
-          <Link href="/forgot-password" className="font-medium text-accent-500 hover:text-accent-500">
+        <p className="look-body text-center">
+          <Link href="/forgot-password" className="link inline-flex min-h-11 items-center">
             Request a new reset link
           </Link>
         </p>

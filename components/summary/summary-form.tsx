@@ -71,7 +71,7 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
             <span className="look-name block text-ink-2">Phone alerts</span>
             <span className="look-body block text-ink-2">A buzz on your phone at the same time</span>
           </span>
-          <span className="small shrink-0 font-bold text-ink-2">Coming soon</span>
+          <span className="label shrink-0">Coming soon</span>
         </div>
       </div>
       <div className="look-body min-h-6 pt-1">

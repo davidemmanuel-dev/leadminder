@@ -82,7 +82,7 @@ export function TodayList({ total, groups, ...shared }: Shared & { total: number
   );
 }
 
-const SLIDE_MS = 320;
+const SLIDE_MS = 280;
 
 /** Keeps people who have just been finished on the list while they slide away. */
 function useLeaving(groups: TodayGroup[]) {

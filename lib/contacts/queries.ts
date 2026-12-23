@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { phoneSearchPattern } from "@/lib/format/phone";
 import { createClient } from "@/lib/supabase/server";
 import { LIFECYCLES, sanitizeSearch, type ContactFilters } from "@/lib/validation/contact";
 
@@ -26,7 +27,9 @@ const COLUMNS = "id, full_name, email, phone, company_name, source, lifecycle, n
 /** The search as a database condition, or null when there is nothing to search for. */
 function matching(q: ContactFilters["q"]) {
   const search = sanitizeSearch(q);
-  return search ? ["full_name", "email", "phone", "company_name"].map((column) => `${column}.ilike.%${search}%`).join(",") : null;
+  if (!search) return null;
+  const phone = phoneSearchPattern(search);
+  return [...["full_name", "email", "phone", "company_name"].map((column) => `${column}.ilike.%${search}%`), ...(phone ? [`phone.ilike.${phone}`] : [])].join(",");
 }
 
 /**
@@ -98,4 +101,12 @@ export async function listTeammates(workspaceId: string) {
   const { data, error } = await supabase.rpc("workspace_member_list", { target_workspace_id: workspaceId });
   if (error) throw new Error("Could not load teammates");
   return (data ?? []).map((m) => ({ id: m.user_id, name: m.full_name || m.email }));
+}
+
+/** Whether this business has exactly one client, to celebrate the first. */
+export async function isOnlyContact(workspaceId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").select("id").eq("workspace_id", workspaceId).limit(2);
+  if (error) throw new Error("Could not load contacts");
+  return data.length === 1;
 }
