@@ -12,7 +12,7 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
   const selectId = `role-${userId}`;
 
   return (
-    <form action={formAction} className="flex flex-col items-end gap-1">
+    <form action={formAction} className="flex flex-col items-start gap-1">
       <input type="hidden" name="userId" value={userId} />
       <div className="flex items-center gap-2">
         <label htmlFor={selectId} className="sr-only">
@@ -22,7 +22,7 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
           id={selectId}
           name="role"
           defaultValue={role}
-          className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-sm text-ink focus-visible:ring-2 focus-visible:ring-accent"
+          className="field w-auto"
         >
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -33,18 +33,18 @@ export function RoleForm({ userId, role, memberName }: { userId: string; role: R
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+          className="btn btn-text"
         >
           {pending ? "Saving…" : "Save role"}
         </button>
       </div>
       {state.status === "error" && state.message && (
-        <p role="alert" className="max-w-56 text-right text-xs text-danger">
+        <p role="alert" className="text-sm font-semibold text-warn-600">
           {state.message}
         </p>
       )}
       {state.status === "success" && state.message && !pending && (
-        <p role="status" className="text-right text-xs text-success">
+        <p role="status" className="text-sm font-semibold text-accent-700">
           {state.message}
         </p>
       )}

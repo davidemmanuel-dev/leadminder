@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
+import { BackLink } from "@/components/ui/back-link";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { createContact } from "@/lib/contacts/actions";
 import { listTeammates } from "@/lib/contacts/queries";
@@ -11,12 +11,10 @@ export const metadata: Metadata = { title: "Add client" };
 
 export default function NewContactPage() {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <div>
-        <Link href="/contacts" className="text-sm text-muted hover:text-ink">
-          ← Clients
-        </Link>
-        <h1 className="mt-2 text-3xl font-bold">Add client</h1>
+        <BackLink href="/contacts">Clients</BackLink>
+        <h1 className="mt-2 title">Add client</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewContactForm />

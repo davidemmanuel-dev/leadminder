@@ -76,6 +76,26 @@ export async function listContactFollowUps(workspaceId: string, contactId: strin
   return { open: z.array(followUpRow).parse(open.data ?? []), done: z.array(followUpRow).parse(done.data ?? []) };
 }
 
+/** The soonest open follow-up of each of these contacts, by contact id. */
+export async function listNextFollowUps(workspaceId: string, contactIds: string[]) {
+  const next = new Map<string, { due_on: string; due_time: string | null }>();
+  if (contactIds.length === 0) return next;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("follow_ups")
+    .select("contact_id, due_on, due_time")
+    .eq("workspace_id", workspaceId)
+    .eq("done", false)
+    .in("contact_id", contactIds)
+    .order("due_on")
+    .order("due_time", { nullsFirst: false });
+  if (error) throw new Error("Could not load follow-ups");
+  for (const row of data) {
+    if (!next.has(row.contact_id)) next.set(row.contact_id, { due_on: row.due_on, due_time: row.due_time?.slice(0, 5) ?? null });
+  }
+  return next;
+}
+
 /** One follow-up in the workspace, or null if it doesn't exist there. */
 export async function getFollowUp(workspaceId: string, id: string): Promise<FollowUp | null> {
   if (!z.uuid().safeParse(id).success) return null;

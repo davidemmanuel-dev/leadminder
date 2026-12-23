@@ -68,6 +68,14 @@ export async function getContact(workspaceId: string, contactId: string): Promis
   return data ? contactRow.parse(data) : null;
 }
 
+/** Whether the workspace has any contacts yet. */
+export async function hasContacts(workspaceId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").select("id").eq("workspace_id", workspaceId).limit(1);
+  if (error) throw new Error("Could not load contacts");
+  return data.length > 0;
+}
+
 /** Teammates who can own contacts: the workspace's members. */
 export async function listTeammates(workspaceId: string) {
   const supabase = await createClient();

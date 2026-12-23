@@ -45,7 +45,12 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims?.sub);
   const { pathname, search } = request.nextUrl;
 
-  if (!isSignedIn && matches(pathname, PROTECTED_PREFIXES)) {
+  // A save (Server Action) can't follow a redirect from here: the browser would show
+  // "We couldn't load this page". Let it through; every action checks the user itself
+  // and sends signed-out people to sign in.
+  const isAction = request.method === "POST" && request.headers.has("next-action");
+
+  if (!isSignedIn && !isAction && matches(pathname, PROTECTED_PREFIXES)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", `${pathname}${search}`);
     return redirectKeepingCookies(loginUrl, supabaseResponse);

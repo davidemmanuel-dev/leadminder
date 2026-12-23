@@ -8,8 +8,9 @@ import { todayIn } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { toFieldErrors } from "@/lib/validation/auth";
 import { CONTACT_FIELDS, contactSchema, toContactRow } from "@/lib/validation/contact";
-import { addDays, DEFAULT_FOLLOW_UP_TITLE, firstFollowUpSchema } from "@/lib/validation/follow-up";
+import { DEFAULT_FOLLOW_UP_TITLE, firstFollowUpSchema } from "@/lib/validation/follow-up";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { addDays } from "@/supabase/functions/_shared/due";
 
 // Contacts always go into, and are changed only within, the workspace the
 // server resolved for the user (requireWorkspace). Row Level Security checks

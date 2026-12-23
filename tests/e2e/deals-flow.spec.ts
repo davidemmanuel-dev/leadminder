@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { alert, registerAndConfirm } from "./helpers";
+import { alert, pressAndConfirm, registerAndConfirm, sidewaysScroll } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -20,7 +20,12 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await expect(page).toHaveURL("/today");
 }
 
-/** A column of the pipeline board, found by its stage name. */
+/** Opens the stage picker of a deal in the "By stage" view. */
+async function openMove(page: Page, title: string) {
+  await page.getByRole("listitem").filter({ hasText: title }).getByText("Move", { exact: true }).first().click();
+}
+
+/** A stage of the pipeline, found by its name. */
 function column(page: Page, stage: string) {
   return page.getByRole("region", { name: new RegExp(`^${stage} \\(`) });
 }
@@ -28,16 +33,15 @@ function column(page: Page, stage: string) {
 test("add deals, move them through the pipeline, win and lose; other businesses can't see them", async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
-  page.on("dialog", (dialog) => dialog.accept());
   await setUpWorkspace(page, owner, "Tunde Digital");
 
   // 1. Empty pipeline; a deal needs a contact first.
-  await page.getByRole("link", { name: "Deals" }).first().click();
+  await page.getByRole("link", { name: "Deals", exact: true }).click();
   await expect(page).toHaveURL("/deals");
   await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
   await page.getByRole("link", { name: "Add your first deal" }).click();
   await expect(page.getByRole("heading", { name: "Add a client first" })).toBeVisible();
-  await page.getByRole("link", { name: "Add client" }).click();
+  await page.getByRole("link", { name: "Add client", exact: true }).click();
   await page.getByLabel("Full name").fill("Ada Lead");
   await page.getByRole("button", { name: "Save client" }).click();
   await expect(page.getByText("Client added.")).toBeVisible();
@@ -84,13 +88,14 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
 
-  // On a small phone the board scrolls inside itself; the page does not.
+  // Nothing scrolls sideways on a small phone.
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 360, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   await page.setViewportSize(size);
 
   // 6. Lose a deal from the board: a reason is needed.
+  await openMove(page, "Logo refresh");
   await page.getByLabel("Stage for Logo refresh").selectOption("lost");
   await page.getByLabel("Why was it lost?").fill("No budget this year");
   await page.getByRole("button", { name: "Move Logo refresh" }).click();
@@ -98,6 +103,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(column(page, "Lost")).toContainText("Lost: No budget this year");
 
   // 7. Win the other one: Ada becomes a customer.
+  await openMove(page, "Wedding website");
   await page.getByLabel("Stage for Wedding website").selectOption("won");
   await page.getByRole("button", { name: "Move Wedding website" }).click();
   await expect(column(page, "Won").getByRole("link", { name: "Wedding website" })).toBeVisible();
@@ -116,7 +122,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
 
   // 9. Edit: choosing Lost in the form also needs a reason.
   await page.goto(weddingUrl);
-  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
   await page.getByLabel("Stage", { exact: true }).selectOption("lost");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Say briefly why the deal was lost.")).toBeVisible();
@@ -140,8 +146,8 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   // 11. Delete the lost deal.
   await page.goto("/deals?view=list&stage=lost");
   await page.getByRole("link", { name: "Logo refresh" }).click();
-  await page.getByRole("button", { name: "Delete deal" }).click();
-  await expect(page).toHaveURL("/deals?deleted=1");
+  await pressAndConfirm(page, "Delete deal");
+  await expect(page).toHaveURL("/deals");
   await expect(page.getByText("The deal was deleted.")).toBeVisible();
   await expect(alert(page, "Something went wrong")).toHaveCount(0);
 

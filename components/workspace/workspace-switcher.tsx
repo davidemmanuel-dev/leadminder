@@ -1,43 +1,44 @@
 import Link from "next/link";
+import { initials } from "@/lib/format/name";
 import type { Membership } from "@/lib/workspace/active";
 import { switchWorkspace } from "@/lib/workspace/actions";
 
+type WorkspaceSwitcherProps = { memberships: Membership[]; activeId: string; people: number };
+
 /** Shows the open workspace and lets the user switch or create another. Works without JavaScript. */
-export function WorkspaceSwitcher({ memberships, activeId }: { memberships: Membership[]; activeId: string }) {
+export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSwitcherProps) {
   const active = memberships.find((m) => m.workspace.id === activeId);
+  const name = active?.workspace.name ?? "";
+  const others = people - 1;
 
   return (
-    <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent">
-        <span className="sr-only">Workspace: </span>
-        <span className="max-w-40 truncate">{active?.workspace.name}</span>
-        <span aria-hidden="true" className="text-muted group-open:rotate-180">
-          ▾
+    <details className="group rounded-card bg-soft">
+      <summary className="flex list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-500 font-extrabold text-on-accent">
+          {initials(name)}
         </span>
+        <span className="min-w-0 flex-1">
+          <span className="sr-only">Workspace: </span>
+          <span className="block text-[17px] font-bold wrap-anywhere">{name}</span>
+          <span className="num block text-sm text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
+        </span>
+        <span className="small font-bold text-accent-500">Switch</span>
       </summary>
-      <div className="absolute left-0 z-10 mt-2 w-64 rounded-lg border border-line-strong bg-surface p-2 shadow-lg">
-        <p className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted">Your workspaces</p>
+      <div className="px-4 pb-3">
         <ul>
           {memberships.map((m) => (
             <li key={m.workspace.id}>
               <form action={switchWorkspace}>
                 <input type="hidden" name="workspaceId" value={m.workspace.id} />
-                <button
-                  type="submit"
-                  aria-current={m.workspace.id === activeId ? "true" : undefined}
-                  className="w-full truncate rounded-md px-2 py-2 text-left text-sm text-ink hover:bg-line aria-[current=true]:text-accent"
-                >
+                <button type="submit" aria-current={m.workspace.id === activeId ? "true" : undefined} className="min-h-11 w-full truncate text-left font-semibold aria-[current=true]:text-accent-700">
                   {m.workspace.name}
                 </button>
               </form>
             </li>
           ))}
         </ul>
-        <Link
-          href="/onboarding"
-          className="mt-1 block rounded-md border-t border-line px-2 py-2 text-sm text-accent hover:bg-line"
-        >
-          + Create a workspace
+        <Link href="/onboarding" className="btn btn-text -ml-3">
+          Create a workspace
         </Link>
       </div>
     </details>

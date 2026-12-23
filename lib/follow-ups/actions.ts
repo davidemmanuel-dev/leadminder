@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/lib/auth/form-state";
@@ -124,17 +125,18 @@ export async function completeFollowUp(_prev: FormState, formData: FormData): Pr
   redirect(`${returnPath(formData.get("from"))}?${params}`);
 }
 
-export async function undoCompleteFollowUp(_prev: FormState, formData: FormData): Promise<FormState> {
-  const id = z.uuid().safeParse(formData.get("followUpId"));
-  if (!id.success) return { status: "error", message: NOT_FOUND };
-  const nextId = z.uuid().safeParse(formData.get("nextId"));
+/** Puts a finished follow-up back, and removes the next one made with it. */
+export async function undoCompleteFollowUp(followUpId: string, nextId: string | null): Promise<FormState> {
+  const ids = z.object({ followUpId: z.uuid(), nextId: z.uuid().nullable() }).safeParse({ followUpId, nextId });
+  if (!ids.success) return { status: "error", message: NOT_FOUND };
 
   await requireWorkspace("/today");
   const supabase = await createClient();
   const { error } = await supabase.rpc("undo_complete_follow_up", {
-    target_follow_up_id: id.data,
-    next_follow_up_id: nextId.success ? nextId.data : undefined,
+    target_follow_up_id: ids.data.followUpId,
+    next_follow_up_id: ids.data.nextId ?? undefined,
   });
   if (error) return { status: "error", message: error.code === "P0002" ? "That was already undone." : GENERIC };
-  redirect(returnPath(formData.get("from")));
+  refresh();
+  return { status: "success" };
 }

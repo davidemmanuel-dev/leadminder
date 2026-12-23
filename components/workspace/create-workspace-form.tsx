@@ -8,11 +8,13 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from "@/lib/validation/workspace";
 import { createWorkspace } from "@/lib/workspace/actions";
+import { thenOpen } from "./enter-workspace";
 
 const currencyOptions = CURRENCY_OPTIONS.map((c) => ({ value: c.code, label: c.label }));
+const createAndOpen = thenOpen(createWorkspace, "/today");
 
 export function CreateWorkspaceForm({ timeZones }: { timeZones: string[] }) {
-  const [state, formAction, pending] = useActionState(createWorkspace, initialFormState);
+  const [state, formAction, pending] = useActionState(createAndOpen, initialFormState);
   const errors = state.fieldErrors ?? {};
   const timeZoneOptions = timeZones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
 

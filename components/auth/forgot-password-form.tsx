@@ -19,7 +19,7 @@ export function ForgotPasswordForm() {
       <div className="space-y-5">
         <FormAlert tone="success">{state.message}</FormAlert>
         <p className="text-center text-sm">
-          <Link href="/login" className="font-medium text-accent hover:text-accent">
+          <Link href="/login" className="font-medium text-accent-500 hover:text-accent-500">
             Back to sign in
           </Link>
         </p>
@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
         Send reset link
       </SubmitButton>
       <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-accent hover:text-accent">
+        <Link href="/login" className="font-medium text-accent-500 hover:text-accent-500">
           Back to sign in
         </Link>
       </p>

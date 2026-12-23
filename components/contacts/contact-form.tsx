@@ -86,12 +86,12 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
         <>
           {notes}
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">When should you follow up?</legend>
+            <legend className="field-label">When should you follow up?</legend>
             <div className="flex flex-wrap gap-2">
               {FIRST_CHOICES.map((c) => (
                 <label
                   key={c.value}
-                  className="flex min-h-11 cursor-pointer items-center rounded-lg border border-line-strong px-4 font-medium has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-accent"
+                  className="chip cursor-pointer"
                 >
                   <input type="radio" name="followUp" value={c.value} defaultChecked={(state.values?.followUp ?? "1") === c.value} className="sr-only" />
                   {c.label}
@@ -100,7 +100,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
             </div>
           </fieldset>
           <details open={Boolean(errors.companyName || errors.source || errors.ownerId || errors.lifecycle)}>
-            <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent focus-visible:outline-2 focus-visible:outline-accent">
+            <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent-500">
               More details (optional)
             </summary>
             <div className="pt-3">{details}</div>
@@ -114,7 +114,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-muted hover:text-ink">
+        <Link href={cancelHref} className="btn btn-text text-ink-2">
           Cancel
         </Link>
         <div className="sm:w-48">

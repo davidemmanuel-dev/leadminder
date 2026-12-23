@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { registerAndConfirm } from "./helpers";
+import { pressAndConfirm, registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -21,19 +21,25 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
 }
 
 function contactRow(page: Page, name: string) {
-  return page.getByRole("listitem").filter({ has: page.getByRole("link", { name, exact: true }) });
+  return page.getByRole("listitem").filter({ has: page.getByRole("link", { name }) });
 }
 
 test("add, find, edit and delete contacts; other businesses can't see them", async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
-  page.on("dialog", (dialog) => dialog.accept());
   await setUpWorkspace(page, owner, "Funmi Events");
 
   // 1. Empty list invites the first contact.
-  await page.getByRole("link", { name: "Clients" }).first().click();
+  await page.getByRole("link", { name: "Clients", exact: true }).click();
   await expect(page).toHaveURL("/contacts");
   await expect(page.getByRole("heading", { name: "No clients yet" })).toBeVisible();
+  // One button for one job: no floating + here, but it is there on Deals.
+  const plus = page.getByRole("link", { name: "Add a client", exact: true });
+  await expect(plus).toBeHidden();
+  await page.getByRole("link", { name: "Deals", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
+  await expect(plus).toBeVisible();
+  await page.getByRole("link", { name: "Clients", exact: true }).click();
   await page.getByRole("link", { name: "Add your first client" }).click();
 
   // 2. The name is required, checked on the server.
@@ -49,7 +55,11 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await page.getByRole("button", { name: "Save client" }).click();
   await expect(page.getByText("Client added.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ada Lead" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "WhatsApp Ada Lead" })).toHaveAttribute("href", "https://wa.me/2348031234567");
+  await page.getByRole("button", { name: "WhatsApp Ada Lead" }).click();
+  await page.getByRole("button", { name: "Write my own message" }).click();
+  await expect(page.getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/2348031234567\?text=/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Email Ada Lead" })).toHaveAttribute("href", "mailto:ada@example.com");
   const adaUrl = page.url();
 
@@ -64,8 +74,9 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   // 5. Search and filter.
   await page.goto("/contacts");
   await expect(page.getByText("2 clients")).toBeVisible();
+  await expect(plus).toBeVisible();
   await page.getByLabel("Search clients").fill("weddings");
-  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page).toHaveURL("/contacts?q=weddings");
   await expect(contactRow(page, "Ada Lead")).toBeVisible();
   await expect(contactRow(page, "Bola Customer")).toHaveCount(0);
 
@@ -74,11 +85,11 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await expect(contactRow(page, "Bola Customer")).toHaveCount(0);
 
   await page.goto("/contacts?q=nobody-matches");
-  await expect(page.getByRole("heading", { name: "No clients match" })).toBeVisible();
+  await expect(page.getByText("No one matches “nobody-matches”")).toBeVisible();
 
   // 6. Edit: Ada becomes a customer.
   await page.goto(adaUrl);
-  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
   await page.getByLabel("Status").selectOption("customer");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
@@ -98,11 +109,11 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await otherContext.close();
 
   // 8. Delete Bola.
-  await contactRow(page, "Bola Customer").getByRole("link", { name: "Bola Customer", exact: true }).click();
-  await page.getByRole("button", { name: "Delete client" }).click();
-  await expect(page).toHaveURL("/contacts?deleted=1");
+  await contactRow(page, "Bola Customer").getByRole("link", { name: "Bola Customer" }).click();
+  await pressAndConfirm(page, "Delete client");
+  await expect(page).toHaveURL("/contacts");
   await expect(page.getByText("The client was deleted.")).toBeVisible();
-  await expect(page.getByText("1 client")).toBeVisible();
+  await expect(page.getByText("1 client", { exact: true })).toBeVisible();
 
   await context.close();
 });

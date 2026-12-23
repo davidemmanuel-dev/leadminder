@@ -3,32 +3,32 @@ import { Brand } from "@/components/brand";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col bg-page text-ink">
+    <main className="flex min-h-svh flex-col bg-page text-ink">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6">
         <Brand />
-        <Link href="/login" className="text-sm font-medium text-muted hover:text-ink">
+        <Link href="/login" className="text-sm font-medium text-ink-2 hover:text-ink">
           Sign in
         </Link>
       </header>
       <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 pb-24">
-        <p className="text-sm font-semibold uppercase tracking-wider text-accent">Never miss a lead</p>
-        <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-accent-500">Never miss a lead</p>
+        <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">
           Every enquiry, every follow-up, in one place.
         </h1>
-        <p className="mt-6 max-w-xl text-lg text-muted">
+        <p className="mt-6 max-w-xl text-lg text-ink-2">
           LeadMinder helps freelancers and small agencies keep track of clients, opportunities and
           the follow-ups that win work.
         </p>
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             href="/register"
-            className="rounded-lg bg-accent text-on-accent px-5 py-3 font-semibold hover:bg-accent-strong"
+            className="btn btn-main"
           >
             Create your account
           </Link>
           <Link
             href="/login"
-            className="rounded-lg border border-line-strong px-5 py-3 font-semibold text-ink hover:bg-surface"
+            className="btn btn-plain"
           >
             Sign in
           </Link>

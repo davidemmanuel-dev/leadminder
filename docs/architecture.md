@@ -106,6 +106,13 @@ Every business table has a `workspace_id`. Child tables reference parents with c
 - Reading: `lib/deals/queries.ts`. Writing: `lib/deals/actions.ts`, which take the workspace from `requireWorkspace()` and validate with `lib/validation/deal.ts`.
 - Adding a deal lists the workspace's first 1,000 contacts by name. For larger workspaces, use "Add deal" on the contact's page; a searchable picker can come later.
 
+## Messages, import and the morning summary: how the app uses them
+
+- WhatsApp: `components/messages/whatsapp-button.tsx` fills a ready-made message and opens a `wa.me` link. Tapping "Open WhatsApp" adds a line to `activities`; the app can't know whether the message was sent.
+- Import: `lib/contacts/read-file.ts` reads the file in the browser, `lib/contacts/import.ts` holds the rules (used in the browser and on the server), and `lib/contacts/import-actions.ts` checks and saves. All rows are added together or none.
+- Morning summary: ADR 0007. Settings in `lib/summary/`, screens in `app/(app)/more/summary/`.
+- `supabase/functions/_shared/` is shared by the app and the Edge Function. Keep it free of app imports.
+
 ## Future integrations (designed for, not built)
 
 - **Reminders:** a scheduled job finds due follow-ups and writes to an outbox table. Channels (email, push, WhatsApp) read the outbox.

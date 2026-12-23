@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ContactLinks } from "@/components/contacts/contact-links";
-import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
-import { FormAlert } from "@/components/ui/form-alert";
-import { CONTACTS_PAGE_SIZE, listContacts } from "@/lib/contacts/queries";
+import { SearchBox } from "@/components/contacts/search-box";
+import { Avatar } from "@/components/ui/avatar";
+import { Icon } from "@/components/ui/icon";
+import { Pager } from "@/components/ui/pager";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
+import { CONTACTS_PAGE_SIZE, listContacts, type Contact } from "@/lib/contacts/queries";
+import { listNextFollowUps } from "@/lib/follow-ups/queries";
+import { nowIn } from "@/lib/format/date";
 import { contactFiltersSchema, type ContactFilters, type Lifecycle } from "@/lib/validation/contact";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { dueState, shortDay, type Due, type Now } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -28,17 +34,15 @@ function contactsHref(filters: Partial<ContactFilters>) {
 
 export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Clients</h1>
-        <Link
-          href="/contacts/new"
-          className="rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Add client
+    <div className="flex animate-fade flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="title">Clients</h1>
+        <Link href="/contacts/import" className="btn btn-soft px-4">
+          <Icon name="import" className="size-[18px]" weight={2.2} />
+          Import
         </Link>
       </div>
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton label="Loading your clients" />}>
         <ContactsContent searchParams={searchParams} />
       </Suspense>
     </div>
@@ -50,148 +54,96 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
   const raw = await searchParams;
   const filters = contactFiltersSchema.parse({ q: first(raw.q), status: first(raw.status), page: first(raw.page) });
   const { contacts, total } = await listContacts(membership.workspace.id, filters);
-  const pages = Math.max(1, Math.ceil(total / CONTACTS_PAGE_SIZE));
+  const nextFollowUps = await listNextFollowUps(membership.workspace.id, contacts.map((c) => c.id));
+  const now = nowIn(membership.workspace.timezone);
   const isFiltered = Boolean(filters.q || filters.status);
+  // Just imported: everyone added from that moment on is briefly highlighted.
+  const importedAt = Date.parse(first(raw.imported) ?? "");
 
-  return (
-    <div className="space-y-5">
-      {first(raw.deleted) && <FormAlert tone="success">The client was deleted.</FormAlert>}
-
-      <form action="/contacts" method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
-        {filters.status && <input type="hidden" name="status" value={filters.status} />}
-        <label htmlFor="contact-search" className="sr-only">
-          Search clients
-        </label>
-        <input
-          id="contact-search"
-          name="q"
-          type="search"
-          defaultValue={filters.q}
-          maxLength={100}
-          placeholder="Name, phone, email or company"
-          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-4 py-2.5 text-ink placeholder:text-muted focus:border-accent focus-visible:ring-2 focus-visible:ring-accent"
-        />
-        <button
-          type="submit"
-          className="rounded-lg border border-line-strong px-4 py-2.5 font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          Search
-        </button>
-      </form>
-
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        {TABS.map((tab) => {
-          const active = filters.status === tab.status;
-          return (
-            <Link
-              key={tab.label}
-              href={contactsHref({ q: filters.q, status: tab.status })}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                active ? "border-accent bg-accent-soft text-accent" : "border-line-strong text-muted hover:bg-surface"
-              }`}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {contacts.length === 0 ? (
-        <EmptyState filtered={isFiltered} />
-      ) : (
-        <>
-          <p className="text-sm text-muted" aria-live="polite">
-            {total} {total === 1 ? "client" : "clients"}
-            {isFiltered && " found"}
-          </p>
-          <ul className="divide-y divide-line rounded-xl border border-line">
-            {contacts.map((contact) => (
-              <li key={contact.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-ink hover:text-accent hover:underline">
-                      {contact.full_name}
-                    </Link>
-                    <LifecycleBadge lifecycle={contact.lifecycle} />
-                  </div>
-                  <p className="truncate text-sm text-muted">
-                    {[contact.company_name, contact.phone, contact.email].filter(Boolean).join(" · ") || "No contact details yet"}
-                  </p>
-                </div>
-                <ContactLinks
-                  name={contact.full_name}
-                  phone={contact.phone}
-                  email={contact.email}
-                  currency={membership.workspace.currency}
-                />
-              </li>
-            ))}
-          </ul>
-          {pages > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-              {filters.page > 1 ? (
-                <Link href={contactsHref({ ...filters, page: filters.page - 1 })} className="text-accent hover:text-accent">
-                  ← Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-muted">
-                Page {filters.page} of {pages}
-              </span>
-              {filters.page < pages ? (
-                <Link href={contactsHref({ ...filters, page: filters.page + 1 })} className="text-accent hover:text-accent">
-                  Next →
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-function EmptyState({ filtered }: { filtered: boolean }) {
-  return (
-    <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
-      {filtered ? (
-        <>
-          <h2 className="text-lg font-semibold">No clients match</h2>
-          <p className="mt-2 text-muted">Try a different search or status.</p>
-          <Link href="/contacts" className="mt-4 inline-block font-medium text-accent hover:text-accent">
-            Clear filters
-          </Link>
-        </>
-      ) : (
-        <>
-          <h2 className="text-lg font-semibold">No clients yet</h2>
-          <p className="mx-auto mt-2 max-w-prose text-muted">
-            Add the people you&apos;re talking to, so you never lose track of a lead.
-          </p>
-          <Link
-            href="/contacts/new"
-            className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"
-          >
+  if (total === 0 && !isFiltered) {
+    return (
+      <>
+        {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
+        <section data-no-clients className="flex flex-col items-center gap-3 px-3 pt-10 text-center">
+          <h2 className="text-[22px] font-extrabold">No clients yet</h2>
+          <p className="max-w-72 text-ink-2">Add the people you&apos;re talking to, so you never lose track of a lead.</p>
+          <Link href="/contacts/new" className="btn btn-main mt-1.5">
             Add your first client
           </Link>
-        </>
+          <Link href="/contacts/import" className="btn btn-text">
+            Import from a spreadsheet
+          </Link>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
+      <SearchBox q={filters.q} status={filters.status} />
+
+      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+        {TABS.map((tab) => (
+          <Link
+            key={tab.label}
+            href={contactsHref({ q: filters.q, status: tab.status })}
+            aria-current={filters.status === tab.status ? "page" : undefined}
+            className="chip px-3.5"
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+
+      <p className="small num text-ink-2" aria-live="polite">
+        {total} {total === 1 ? "client" : "clients"}
+        {isFiltered && " found"}
+      </p>
+
+      {contacts.length === 0 ? (
+        <div className="flex flex-col items-start gap-1">
+          <p className="text-[15px] text-ink-2 wrap-anywhere">
+            {filters.q ? `No one matches “${filters.q}”. Check the spelling, or tap + to add them.` : "Nobody has this status yet."}
+          </p>
+          <Link href="/contacts" className="btn btn-text -ml-3">
+            Show all clients
+          </Link>
+        </div>
+      ) : (
+        <ul>
+          {contacts.map((contact) => (
+            <ClientRow
+              key={contact.id}
+              contact={contact}
+              due={nextFollowUps.get(contact.id)}
+              now={now}
+              fresh={importedAt > 0 && Date.parse(contact.created_at) >= importedAt}
+            />
+          ))}
+        </ul>
       )}
-    </section>
+      <Pager page={filters.page} pages={Math.ceil(total / CONTACTS_PAGE_SIZE)} href={(page) => contactsHref({ ...filters, page })} />
+    </>
   );
 }
 
-function ListSkeleton() {
+function ClientRow({ contact, due, now, fresh }: { contact: Contact; due?: Due; now: Now; fresh: boolean }) {
+  const state = due && dueState(due, now);
+  const next = !due ? "No reminder" : state === "late" ? "Late" : state === "today" ? "Due today" : shortDay(due.due_on, now.today);
+  const colour = state === "late" ? "text-warn-600" : state === "today" ? "text-accent-700" : "text-ink-3";
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="h-11 rounded-lg bg-surface" />
-      {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-16 rounded-lg bg-surface" />
-      ))}
-    </div>
+    <li className="relative">
+      {fresh && <span aria-hidden="true" className="pointer-events-none absolute -inset-x-2.5 inset-y-0.5 animate-flash rounded-xl bg-gold-100 motion-reduce:hidden" />}
+      <Link href={`/contacts/${contact.id}`} className="press relative flex min-h-[60px] items-center gap-3 rounded-xl py-2">
+        <Avatar id={contact.id} name={contact.full_name} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold">{contact.full_name}</span>
+          <span className="small num truncate text-ink-2">{contact.company_name ?? contact.phone ?? contact.email ?? "No contact details yet"}</span>
+        </span>
+        <span className={`small num shrink-0 font-semibold ${colour}`}>{next}</span>
+      </Link>
+    </li>
   );
 }
 

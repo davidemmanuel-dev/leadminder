@@ -7,7 +7,7 @@ A follow-up is a promise such as "call Ada on Tuesday", sometimes with a time. T
 
 ## Decision
 - `follow_ups` stores `due_on` (a date) and an optional `due_time`, both on the business's own clock.
-- "Late", "today" and "coming up" are worked out when the page is shown, by comparing them with the current date and time in the workspace's time zone (`lib/validation/follow-up.ts`).
+- "Late", "today" and "coming up" are worked out when the page is shown, by comparing them with the current date and time in the workspace's time zone (`supabase/functions/_shared/due.ts`).
 - With a time, it is late from the next minute. Without one, it is late from the next day.
 - Finishing a follow-up and making the next one is a single database function, and so is undoing it.
 

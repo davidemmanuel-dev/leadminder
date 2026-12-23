@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
+import { BackLink } from "@/components/ui/back-link";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { updateContact } from "@/lib/contacts/actions";
 import { getContact, listTeammates } from "@/lib/contacts/queries";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Edit client" };
 
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <EditContact params={params} />
       </Suspense>
@@ -30,10 +30,8 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${contact.id}`} className="text-sm text-muted hover:text-ink">
-          ← {contact.full_name}
-        </Link>
-        <h1 className="mt-2 text-3xl font-bold">Edit client</h1>
+        <BackLink href={`/contacts/${contact.id}`}>{contact.full_name}</BackLink>
+        <h1 className="mt-2 title">Edit client</h1>
       </div>
       <ContactForm
         action={updateContact}

@@ -1,48 +1,77 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { THEME_KEY } from "@/components/theme-script";
+import { useEffect, useSyncExternalStore } from "react";
+import { DARK_QUERY, THEME_KEY } from "@/components/theme-script";
 
 const CHANGED = "lm-theme-changed";
+const CHOICES = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "auto", label: "Phone" },
+] as const;
+type Theme = (typeof CHOICES)[number]["value"];
+
+// Private browsing can refuse storage; the choice then lasts until the page closes.
+let unsaved: Theme | null = null;
+
+function chosen(): Theme {
+  if (unsaved) return unsaved;
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === "dark" || saved === "auto" ? saved : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function apply() {
+  const theme = chosen();
+  const dark = theme === "dark" || (theme === "auto" && window.matchMedia(DARK_QUERY).matches);
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+}
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGED, onChange);
   return () => window.removeEventListener(CHANGED, onChange);
 }
 
-function choose(theme: "light" | "dark") {
-  document.documentElement.dataset.theme = theme;
+function choose(theme: Theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
+    unsaved = null;
   } catch {
-    // Private browsing can refuse storage; the choice then lasts until the page closes.
+    unsaved = theme;
   }
+  apply();
   window.dispatchEvent(new Event(CHANGED));
 }
 
-/** Light or dark, remembered on this device. */
+/** Keeps "Phone" in step when the phone itself switches between light and dark. */
+export function ThemeFollower() {
+  useEffect(() => {
+    const query = window.matchMedia(DARK_QUERY);
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return null;
+}
+
+/** Light, dark, or whatever the phone uses, remembered on this device. */
 export function ThemePicker() {
-  const theme = useSyncExternalStore(
-    subscribe,
-    () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
-    () => "light",
-  );
+  const theme = useSyncExternalStore(subscribe, chosen, () => "light");
   return (
-    <fieldset>
-      <legend className="mb-2 font-medium">Appearance</legend>
-      <div className="flex gap-2">
-        {(["light", "dark"] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={theme === option}
-            onClick={() => choose(option)}
-            className="min-h-11 rounded-lg border border-line-strong px-4 font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
-          >
-            {option === "light" ? "Light" : "Dark"}
+    <section aria-labelledby="appearance-heading" className="flex flex-col gap-2">
+      <h2 id="appearance-heading" className="eyebrow">
+        Appearance
+      </h2>
+      <div role="group" aria-labelledby="appearance-heading" className="segments">
+        {CHOICES.map(({ value, label }) => (
+          <button key={value} type="button" aria-pressed={theme === value} onClick={() => choose(value)} className="segment">
+            {label}
           </button>
         ))}
       </div>
-    </fieldset>
+    </section>
   );
 }

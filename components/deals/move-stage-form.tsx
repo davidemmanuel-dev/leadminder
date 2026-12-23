@@ -22,7 +22,6 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
   const [target, setTarget] = useState<Stage>(stage);
   const id = useId();
   const compact = size === "compact";
-  const control = compact ? "px-2 py-1.5 text-sm" : "px-3 py-2.5";
 
   return (
     <form action={formAction} className="space-y-2">
@@ -36,7 +35,7 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
           name="stage"
           value={target}
           onChange={(event) => setTarget(event.target.value as Stage)}
-          className={`min-w-0 flex-1 rounded-lg border border-line-strong bg-surface text-ink focus:border-accent focus-visible:ring-2 focus-visible:ring-accent ${control}`}
+          className="field min-w-0 flex-1"
         >
           {STAGES.map((s) => (
             <option key={s} value={s}>
@@ -48,14 +47,14 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
           type="submit"
           disabled={pending || target === stage}
           aria-label={`Move ${dealTitle}`}
-          className={`rounded-lg border border-line-strong font-medium text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${control}`}
+          className="btn btn-soft min-h-12"
         >
           {pending ? "Moving…" : "Move"}
         </button>
       </div>
       {target === "lost" && target !== stage && (
         <div>
-          <label htmlFor={`${id}-reason`} className="mb-1 block text-sm text-muted">
+          <label htmlFor={`${id}-reason`} className="field-label">
             Why was it lost?
           </label>
           <input
@@ -65,17 +64,17 @@ export function MoveStageForm({ action, dealId, dealTitle, stage, size = "compac
             required
             autoComplete="off"
             placeholder="e.g. no budget"
-            className={`w-full rounded-lg border border-line-strong bg-surface text-ink placeholder:text-muted focus:border-accent focus-visible:ring-2 focus-visible:ring-accent ${control}`}
+            className="field"
           />
         </div>
       )}
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm font-semibold text-warn-600">
           {state.message}
         </p>
       )}
       {state.status === "success" && state.message && !compact && (
-        <p role="status" className="text-sm text-success">
+        <p role="status" className="text-sm font-semibold text-accent-700">
           {state.message}
         </p>
       )}
