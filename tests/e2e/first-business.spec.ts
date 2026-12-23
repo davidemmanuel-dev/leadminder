@@ -22,12 +22,12 @@ test("someone who signs in before setting up a business stays on Today afterward
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill("Ife Foods");
   await page.getByRole("button", { name: "Create workspace" }).click();
-  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   // It used to flash and go back to the setup page.
   await page.waitForTimeout(1000);
   await expect(page).toHaveURL("/today");
-  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   // A second business opens straight away, without the first one's pages.
   await page.goto("/more");
@@ -54,10 +54,10 @@ test("a business created in one tab doesn't leave the other tab stuck on setup",
   await other.goto("/onboarding");
   await other.getByLabel("Business name").fill("Ife Foods");
   await other.getByRole("button", { name: "Create workspace" }).click();
-  await expect(other.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(other.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   await page.getByRole("link", { name: "LeadMinder" }).click();
-  await expect(page.getByRole("heading", { name: "Nobody to follow up yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
   await page.waitForTimeout(1000); // Long enough for a bounce to show.
   await expect(page).toHaveURL("/today");
 });

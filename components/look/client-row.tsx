@@ -7,6 +7,8 @@ export const WHEN_COLOURS = { late: "text-warn-600", today: "text-accent-700", s
 
 const LABELS = {
   lead: { text: "New lead", dot: "bg-(--dot-lead)" },
+  customer: { text: "Customer", dot: "bg-(--dot-paid)" },
+  inactive: { text: "Inactive", dot: "bg-ink-3" },
   waiting: { text: "Waiting on payment", dot: "bg-(--dot-waiting)" },
   paid: { text: "Paid", dot: "bg-(--dot-paid)" },
 };
@@ -36,9 +38,11 @@ export type ClientRowProps = {
   when: string;
   due: keyof typeof WHEN_COLOURS;
   label: keyof typeof LABELS;
+  /** Said after the label, such as "for Bola". */
+  note?: string;
   open: boolean;
   onToggle: () => void;
-  /** Slides the row away, then calls onLeft. */
+  /** Slides the row away, then calls onLeft if given. */
   leaving?: boolean;
   onLeft?: () => void;
   /** The buttons that show when the row is open. */
@@ -46,11 +50,12 @@ export type ClientRowProps = {
 };
 
 /** One person, like a chat in WhatsApp. Tapping opens the buttons in place. */
-export function ClientRow({ id, name, what, when, due, label, open, onToggle, leaving = false, onLeft, children }: ClientRowProps) {
+export function ClientRow({ id, name, what, when, due, label, note, open, onToggle, leaving = false, onLeft, children }: ClientRowProps) {
   const panel = useId();
   return (
     <li
-      className={`sm:rounded-card ${open ? "bg-selected" : ""} ${leaving ? "animate-leave" : ""}`}
+      inert={leaving}
+      className={`sm:rounded-card ${open ? "bg-selected" : ""} ${leaving ? "animate-leave motion-reduce:hidden" : ""}`}
       onAnimationEnd={(event) => {
         if (leaving && event.target === event.currentTarget) onLeft?.();
       }}
@@ -72,6 +77,7 @@ export function ClientRow({ id, name, what, when, due, label, open, onToggle, le
           <span className="small flex items-center gap-1.5 font-semibold text-ink-2">
             <span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${LABELS[label].dot}`} />
             {LABELS[label].text}
+            {note && ` · ${note}`}
           </span>
         </span>
       </button>

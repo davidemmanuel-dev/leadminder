@@ -82,7 +82,7 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   const upload = (name: string, text: string) => page.getByLabel("Spreadsheet file").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 
   // 1. A file that isn't a spreadsheet.
-  await page.getByRole("link", { name: "Import from a spreadsheet" }).click();
+  await page.getByRole("link", { name: "Or import a spreadsheet" }).click();
   await upload("photo.pdf", "x");
   await expect(page.getByRole("heading", { name: "We couldn't open that file" })).toBeVisible();
   await page.getByRole("button", { name: "Choose another file" }).click();

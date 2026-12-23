@@ -73,9 +73,9 @@
 }
 
 /*
- * The new look (docs/leadminder-ui-brief.md), waiting for approval. It only applies
- * inside [data-look="new"], which is the test page. Once approved, these values
- * replace the ones above and the wrapper goes away.
+ * The new look (docs/leadminder-ui-brief.md), arriving one screen at a time. It only
+ * applies inside [data-look="new"]: the screens listed in components/app-frame.tsx and
+ * the test page. When every screen has it, these values replace the ones above.
  * "Filled in" marks colours the brief doesn't give.
  */
 [data-look="new"] {
@@ -89,6 +89,7 @@
   --selected: #f3f8f4;
   --line: #ece7dc;
   --line-2: #c9d3cc;
+  --line-strong: #a9b5ad; /* filled in: dashed borders */
   --ink: #1f2421;
   --ink-2: #59605b;
   --ink-3: #6a716c;
@@ -135,6 +136,7 @@
   --selected: #1a2a22;
   --line: #26302b;
   --line-2: #34403a;
+  --line-strong: #5d6a62;
   --ink: #ecf1ee;
   --ink-2: #aeb8b2;
   --ink-3: #8e9893;

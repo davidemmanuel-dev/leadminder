@@ -29,7 +29,7 @@
   --color-toast: var(--toast);
   --color-on-toast: var(--on-toast);
   --color-toast-link: var(--toast-link);
-  /* New look only, until it is approved (docs/leadminder-ui-brief.md). */
+  /* New look only (docs/leadminder-ui-brief.md). */
   --color-header: var(--header);
   --color-on-header: var(--on-header);
   --color-header-sub: var(--header-sub);

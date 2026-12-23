@@ -17,12 +17,12 @@ type WhatsAppButtonProps = {
   messages: MessageTemplate[];
   /** The business's country code, for numbers saved like 0803... */
   callingCode?: string;
-  /** A round button on Today, or a labelled one on the client's page. */
-  look?: "round" | "tile";
+  /** A pill on Today, or a labelled one on the client's page. */
+  look?: "pill" | "tile";
 };
 
 /** Opens a sheet to pick or write a message, then hands it to WhatsApp. */
-export function WhatsAppButton({ contact, messages, callingCode, look = "round" }: WhatsAppButtonProps) {
+export function WhatsAppButton({ contact, messages, callingCode, look = "pill" }: WhatsAppButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -31,13 +31,13 @@ export function WhatsAppButton({ contact, messages, callingCode, look = "round" 
         onClick={() => setOpen(true)}
         aria-label={`WhatsApp ${contact.full_name}`}
         className={
-          look === "round"
-            ? "press flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-50 text-accent-500"
+          look === "pill"
+            ? "pill pill-main"
             : "press small flex min-h-16 flex-col items-center justify-center gap-1 rounded-[14px] bg-accent-50 font-bold text-ink"
         }
       >
-        <Icon name="whatsapp" className="size-5 text-accent-500" />
-        {look === "tile" && "WhatsApp"}
+        <Icon name="whatsapp" className={look === "pill" ? "size-4" : "size-5 text-accent-500"} weight={look === "pill" ? 2.2 : 2} />
+        WhatsApp
       </button>
       {open && <WhatsAppSheet contact={contact} messages={messages} callingCode={callingCode} onClose={() => setOpen(false)} />}
     </>

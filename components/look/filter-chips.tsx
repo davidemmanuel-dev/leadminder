@@ -1,7 +1,7 @@
 type FilterChipsProps<Key extends string> = {
   /** Read out by screen readers, such as "Show". */
   label: string;
-  chips: { key: Key; label: string; count: number }[];
+  chips: { key: Key; label: string; count: number | string }[];
   chosen: Key;
   onChoose: (key: Key) => void;
 };

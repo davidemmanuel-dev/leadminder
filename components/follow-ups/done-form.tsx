@@ -17,8 +17,8 @@ type DoneFormProps = {
   from: string;
   /** The business's date. */
   today: string;
-  /** A tick box on Today, or a wide button on the client's page. */
-  look?: "tick" | "button";
+  /** A pill on Today; a tick box or a wide button on the client's page. */
+  look?: "pill" | "tick" | "button";
 };
 
 /** "Done", then a short question: when should we remind you again? */
@@ -30,7 +30,11 @@ export function DoneForm({ followUpId, name, from, today, look = "tick" }: DoneF
 
   return (
     <>
-      {look === "tick" ? (
+      {look === "pill" ? (
+        <button type="button" onClick={() => setOpen(true)} aria-label={`Mark ${name} done`} className="pill">
+          Done
+        </button>
+      ) : look === "tick" ? (
         <button type="button" onClick={() => setOpen(true)} aria-label={`Mark ${name} done`} className="-ml-2.5 flex size-11 shrink-0 items-center justify-center">
           <span className={`relative flex size-[22px] items-center justify-center rounded-[7px] border-2 bg-surface ${open ? "border-accent-500" : "border-line-strong"}`}>
             {open && (

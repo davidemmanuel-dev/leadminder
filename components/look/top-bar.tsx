@@ -4,8 +4,8 @@ import { Icon } from "@/components/ui/icon";
 import { initials } from "@/lib/format/name";
 
 type TopBarProps = {
-  /** The business whose initials show on the right. */
-  business: string;
+  /** The business whose initials show on the right. Left out while loading. */
+  business?: string;
   /** Address of the page you're on. */
   current: string;
   /** One line, such as "Good evening, Tolu. 2 people have been waiting on you." */
@@ -36,13 +36,15 @@ export function TopBar({ business, current, children }: TopBarProps) {
           <Link href="/contacts" aria-label="Search clients" className="flex size-11 items-center justify-center rounded-full">
             <Icon name="search" className="size-[22px]" weight={2.2} />
           </Link>
-          <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
-            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-gold-500 text-sm font-black text-on-gold">
-              {initials(business)}
-            </span>
-          </Link>
+          {business && (
+            <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
+              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-gold-500 text-sm font-black text-on-gold">
+                {initials(business)}
+              </span>
+            </Link>
+          )}
         </div>
-        {children && <p className="num text-base leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
+        {children && <p className="num min-h-[45px] sm:min-h-0 text-base leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
       </div>
     </header>
   );

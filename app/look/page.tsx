@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import { LookPreview } from "@/app/look/preview";
-
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
+import { nunito } from "@/components/look/font";
 
 export const metadata: Metadata = { title: "New look", robots: { index: false } };
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { LIFECYCLES } from "@/lib/validation/contact";
 
 /** Today shows at most this many waiting, and this many still to come. */
 export const DUE_LIMIT = 50;
@@ -23,6 +24,7 @@ const followUpRow = z.object({
     phone: z.string().nullable(),
     email: z.string().nullable(),
     notes: z.string().nullable(),
+    lifecycle: z.enum(LIFECYCLES),
   }),
   deal: z.object({ id: z.string(), title: z.string() }).nullable(),
 });
@@ -31,7 +33,7 @@ export type FollowUp = z.infer<typeof followUpRow>;
 
 const COLUMNS =
   "id, title, notes, due_on, due_time, assignee_id, done, outcome, completed_at, " +
-  "contact:contacts!inner(id, full_name, phone, email, notes), deal:deals(id, title)";
+  "contact:contacts!inner(id, full_name, phone, email, notes, lifecycle), deal:deals(id, title)";
 
 /**
  * Open follow-ups: those due up to today (late ones first) and the next ones
