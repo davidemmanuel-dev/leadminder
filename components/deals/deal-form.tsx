@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -29,6 +30,7 @@ const stageOptions = STAGES.map((value) => ({ value, label: STAGE_LABELS[value] 
 
 export function DealForm({ action, defaults = {}, dealId, contacts, teammates, currency, submitLabel, cancelHref }: DealFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("deal");
   const errors = state.fieldErrors ?? {};
   const value = (name: DealField) => state.values?.[name] ?? defaults[name] ?? "";
   const [stage, setStage] = useState(value("stage") || "new");
@@ -37,7 +39,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
   const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {dealId && <input type="hidden" name="dealId" value={dealId} />}
 

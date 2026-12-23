@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { signIn } from "@/app/(auth)/actions";
+import { keepDraftFor } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -19,6 +20,8 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const [state, formAction, pending] = useActionState(signIn, initialFormState);
   const next = searchParams.get("next") ?? "";
+  // Typing in a form that led here is put back after signing in.
+  useEffect(() => keepDraftFor(next), [next]);
   const notice =
     searchParams.get("error") === "link"
       ? NOTICES.link

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -21,11 +22,12 @@ type FollowUpFormProps = {
 
 export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel, cancelHref }: FollowUpFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("follow-up");
   const errors = state.fieldErrors ?? {};
   const value = (name: keyof FollowUpFormProps["defaults"]) => state.values?.[name] ?? defaults[name] ?? "";
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {Object.entries(hidden).map(([name, v]) => (
         <input key={name} type="hidden" name={name} value={v} />

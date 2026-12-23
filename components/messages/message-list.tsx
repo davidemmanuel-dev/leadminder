@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
+import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
 import { firstName } from "@/lib/format/name";
@@ -14,6 +15,12 @@ type MessageListProps = { messages: MessageTemplate[]; businessName: string; sam
 
 export function MessageList({ messages, businessName, sampleName }: MessageListProps) {
   const [editing, setEditing] = useState<MessageTemplate | "new" | null>(null);
+  useReopen("message-", (id) => setEditing(id === "new" ? "new" : (messages.find((message) => message.id === id) ?? null)));
+  function close() {
+    forgetDraft();
+    setEditing(null);
+  }
+
   return (
     <>
       {messages.length === 0 && (
@@ -38,7 +45,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
         New message
       </button>
       {editing && (
-        <MessageEditor message={editing === "new" ? null : editing} businessName={businessName} sampleName={sampleName} onClose={() => setEditing(null)} />
+        <MessageEditor message={editing === "new" ? null : editing} businessName={businessName} sampleName={sampleName} onClose={close} />
       )}
     </>
   );
@@ -49,6 +56,7 @@ type MessageEditorProps = { message: MessageTemplate | null; businessName: strin
 function MessageEditor({ message, businessName, sampleName, onClose }: MessageEditorProps) {
   const id = useId();
   const bodyField = useRef<HTMLTextAreaElement>(null);
+  const draft = useDraft(`message-${message?.id ?? "new"}`);
   const [title, setTitle] = useState(message?.title ?? "");
   const [body, setBody] = useState(message?.body ?? "");
   const [problem, setProblem] = useState<string | null>(null);
@@ -106,6 +114,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
   return (
     <Sheet label={message ? "Edit message" : "New message"} onClose={onClose}>
       <form
+        ref={draft}
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -126,7 +135,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
           <label htmlFor={`${id}-title`} className="field-label">
             Name of the message
           </label>
-          <input id={`${id}-title`} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} autoComplete="off" placeholder="e.g. Payment reminder" className="field" />
+          <input id={`${id}-title`} name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} autoComplete="off" placeholder="e.g. Payment reminder" className="field" />
         </div>
         <div>
           <label htmlFor={`${id}-body`} className="field-label">
@@ -135,6 +144,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
           <textarea
             ref={bodyField}
             id={`${id}-body`}
+            name="body"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             rows={5}

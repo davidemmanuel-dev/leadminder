@@ -60,7 +60,10 @@ test("saving a new client or your name while signed out asks you to sign in", as
   await signOutElsewhere(page);
   await page.getByRole("button", { name: "Save name" }).click();
   await expectSignInThenBack(page, user, "/profile");
-  await expect(page.getByLabel("Full name").filter({ visible: true })).toHaveValue(user.name);
+  // The typing is kept, but nothing was saved.
+  await expect(page.getByLabel("Full name").filter({ visible: true })).toHaveValue("Someone Else");
+  await page.goto("/profile");
+  await expect(page.getByLabel("Full name")).toHaveValue(user.name);
 });
 
 test("saving a message, a setting or an import while signed out asks you to sign in", async ({ page }) => {

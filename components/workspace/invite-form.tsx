@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { inviteMember } from "@/app/(app)/team/actions";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -12,6 +13,7 @@ import { ROLE_LABELS } from "@/lib/workspace/roles";
 
 export function InviteForm({ roles }: { roles: Role[] }) {
   const [state, formAction, pending] = useActionState(inviteMember, initialFormState);
+  const draft = useDraft("invite", state.status === "success" && state);
   const [copied, setCopied] = useState<string | null>(null);
   const errors = state.fieldErrors ?? {};
   const link = state.status === "success" ? state.values?.link : undefined;
@@ -54,7 +56,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           </div>
         </div>
       )}
-      <form action={formAction} className="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-start" noValidate>
+      <form ref={draft} action={formAction} className="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-start" noValidate>
         <Field
           name="email"
           type="email"

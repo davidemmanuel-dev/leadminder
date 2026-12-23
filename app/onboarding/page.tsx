@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
+import { DraftOwner } from "@/components/drafts";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { CreateWorkspaceForm } from "@/components/workspace/create-workspace-form";
@@ -50,7 +51,9 @@ async function OnboardingContent() {
           </Link>
         </FormAlert>
       )}
-      <CreateWorkspaceForm timeZones={timeZoneOptions()} />
+      <DraftOwner id={user.id}>
+        <CreateWorkspaceForm timeZones={timeZoneOptions()} />
+      </DraftOwner>
       <div className="flex items-center justify-between text-sm">
         {isFirst ? (
           <span />

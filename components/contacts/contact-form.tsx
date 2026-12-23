@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useDraft } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
@@ -28,6 +29,7 @@ const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LA
 
 export function ContactForm({ action, defaults = {}, contactId, teammates, isNew = false, submitLabel, cancelHref }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("client");
   const errors = state.fieldErrors ?? {};
   const value = (name: keyof NonNullable<ContactFormProps["defaults"]>) => state.values?.[name] ?? defaults[name] ?? "";
   const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
@@ -63,7 +65,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, isNew
   );
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {contactId && <input type="hidden" name="contactId" value={contactId} />}
 

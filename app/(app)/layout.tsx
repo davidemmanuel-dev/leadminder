@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AddClientButton, BottomNav, TopNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
+import { DraftOwner } from "@/components/drafts";
 import { OpenPage } from "@/components/ui/open-page";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ToastHost } from "@/components/ui/toast";
@@ -44,7 +45,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
     );
   }
   return (
-    <>
+    <DraftOwner id={user.id}>
       <header className="hidden sm:block">
         <div className="mx-auto flex max-w-[604px] items-center justify-between gap-6 px-[22px] pt-5">
           <Brand href="/today" />
@@ -55,6 +56,6 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
       <AddClientButton />
       <ToastHost />
       <BottomNav />
-    </>
+    </DraftOwner>
   );
 }
