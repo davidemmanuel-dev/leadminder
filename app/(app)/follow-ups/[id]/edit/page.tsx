@@ -9,6 +9,7 @@ import { OpenPage } from "@/components/ui/open-page";
 import { listTeammates } from "@/lib/contacts/queries";
 import { deleteFollowUp, updateFollowUp } from "@/lib/follow-ups/actions";
 import { getFollowUp } from "@/lib/follow-ups/queries";
+import { todayIn } from "@/lib/format/date";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Change follow-up" };
@@ -64,6 +65,7 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
         }}
         hidden={{ followUpId: followUp.id }}
         teammates={teammates}
+        today={todayIn(membership.workspace.timezone)}
         submitLabel="Save changes"
         cancelHref={`/contacts/${followUp.contact.id}`}
       />

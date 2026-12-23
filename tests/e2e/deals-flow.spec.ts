@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { alert, pressAndConfirm, registerAndConfirm, sidewaysScroll } from "./helpers";
+import { alert, openMoreOptions, pressAndConfirm, registerAndConfirm, sidewaysScroll } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -20,12 +20,13 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await expect(page).toHaveURL("/today");
 }
 
-/** Opens the stage picker of a deal in the "By stage" view. */
-async function openMove(page: Page, title: string) {
-  await page.getByRole("listitem").filter({ hasText: title }).getByText("Move", { exact: true }).first().click();
+/** Opens every stage of a deal, and taps one. */
+async function moveTo(page: Page, title: string, stage: string) {
+  await page.getByRole("button", { name: `Move to another stage: ${title}` }).filter({ visible: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: new RegExp(`^${stage}`) }).click();
 }
 
-/** A stage of the pipeline, found by its name. */
+/** A stage, or a group of the list, found by its name. */
 function column(page: Page, stage: string) {
   return page.getByRole("region", { name: new RegExp(`^${stage} \\(`) });
 }
@@ -51,7 +52,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(page.getByText("No deals with Ada Lead yet.")).toBeVisible();
   await page.getByRole("link", { name: "Add deal" }).click();
   await expect(page).toHaveURL(/\/deals\/new\?contact=/);
-  await expect(page.getByLabel("Client", { exact: true })).not.toHaveValue("");
+  await expect(page.getByRole("button", { name: "Client Ada Lead" })).toBeVisible();
 
   // The title is required and the value must be a number, checked on the server.
   await page.getByLabel("Value in NGN (optional)").fill("lots");
@@ -60,33 +61,51 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(page.getByText("Enter an amount like 250000 or 1500.50, with no currency sign.")).toBeVisible();
 
   await page.getByLabel("Deal title").fill("Wedding website");
-  await page.getByLabel("Value in NGN (optional)").fill("250,000");
+  await page.getByLabel("Value in NGN (optional)").fill("");
+  await page.getByLabel("Value in NGN (optional)").pressSequentially("250000");
+  await expect(page.getByLabel("Value in NGN (optional)")).toHaveValue("250,000");
   await page.getByText("More details (optional)").filter({ visible: true }).click();
   await page.getByLabel("Service (optional)").fill("Web design");
   await page.getByLabel("Expected close date (optional)").fill("2030-03-31");
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByText("Deal added.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByText("₦250,000.00")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Progress" })).toContainText("₦250,000");
+  await expect(page.getByRole("region", { name: "Progress" })).toContainText("New · 5 steps to won");
   const weddingUrl = page.url();
 
   // 3. Move it on from the deal page.
-  await page.getByLabel("Stage for Wedding website").selectOption("proposal_sent");
-  await page.getByRole("button", { name: "Move Wedding website" }).click();
+  await page.getByRole("button", { name: "Move to Contacted" }).click();
+  await expect(page.getByText("“Wedding website” moved to Contacted.")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("region", { name: "Progress" })).toContainText("New · 5 steps to won");
+  await moveTo(page, "Wedding website", "Proposal sent");
   await expect(page.getByText("“Wedding website” moved to Proposal sent.")).toBeVisible();
 
   // 4. A second deal from the Deals page, with pennies.
   await page.goto("/deals/new");
   await page.getByLabel("Deal title").fill("Logo refresh");
-  await page.getByLabel("Client", { exact: true }).selectOption({ label: "Ada Lead" });
+  await page.getByRole("button", { name: "Client Choose a client" }).click();
+  await page.getByRole("dialog").getByLabel("Search clients").fill("ada");
+  await page.getByRole("dialog").getByRole("button", { name: "Ada Lead" }).click();
+  await expect(page.getByRole("button", { name: "Client Ada Lead" })).toBeVisible();
   await page.getByLabel("Value in NGN (optional)").fill("1500.50");
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByText("Deal added.")).toBeVisible();
 
-  // 5. The board adds the open pipeline up exactly.
+  // 5. The page adds the open pipeline up exactly. The list groups deals by how close they are.
   await page.goto("/deals");
+  await expect(column(page, "Closest to paying").getByRole("link", { name: "Wedding website" })).toBeVisible();
+  await expect(column(page, "Still early").getByRole("link", { name: "Logo refresh" })).toBeVisible();
+  await page.getByRole("link", { name: "By stage" }).click();
   await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦251,500.50");
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
+  await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
+
+  // One tap in a lane moves a deal on. Undo puts it back.
+  await page.getByRole("button", { name: "Move Logo refresh to Contacted" }).click();
+  await expect(column(page, "Contacted").getByRole("link", { name: "Logo refresh" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
 
   // Nothing scrolls sideways on a small phone.
@@ -96,19 +115,24 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.setViewportSize(size);
 
   // 6. Lose a deal from the board: a reason is needed.
-  await openMove(page, "Logo refresh");
-  await page.getByLabel("Stage for Logo refresh").selectOption("lost");
-  await page.getByLabel("Why was it lost?").fill("No budget this year");
-  await page.getByRole("button", { name: "Move Logo refresh" }).click();
+  await moveTo(page, "Logo refresh", "Lost");
+  await page.getByRole("button", { name: "Mark as lost" }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Say briefly why the deal was lost.");
+  await page.getByRole("dialog").getByLabel("Why was it lost?").fill("No budget this year");
+  await page.getByRole("button", { name: "Mark as lost" }).click();
   await expect(column(page, "Lost").getByRole("link", { name: "Logo refresh" })).toBeVisible();
   await expect(column(page, "Lost")).toContainText("Lost: No budget this year");
 
-  // 7. Win the other one: Ada becomes a customer.
-  await openMove(page, "Wedding website");
-  await page.getByLabel("Stage for Wedding website").selectOption("won");
-  await page.getByRole("button", { name: "Move Wedding website" }).click();
+  // 7. Win the other one, by mistake at first: Ada becomes a customer.
+  await moveTo(page, "Wedding website", "Won");
+  await expect(page.getByRole("dialog")).toContainText("₦250,000 with Ada Lead");
+  await page.getByRole("button", { name: "Undo, it isn't won yet" }).click();
+  await expect(page.getByText("Back to Proposal sent. Ada is still marked as a customer.")).toBeVisible();
+  await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
+  await moveTo(page, "Wedding website", "Won");
+  await page.getByRole("dialog").getByRole("button", { name: "Great" }).click();
   await expect(column(page, "Won").getByRole("link", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦0.00");
+  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦0");
 
   await page.goto(adaUrl);
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();
@@ -116,7 +140,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(page.getByRole("link", { name: "Logo refresh" })).toBeVisible();
 
   // 8. List view, filtered by stage.
-  await page.goto("/deals?view=list&stage=won");
+  await page.goto("/deals?stage=won");
   await expect(page.getByText("1 deal", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Logo refresh" })).toHaveCount(0);
@@ -131,7 +155,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.getByLabel("Value in NGN (optional)").fill("300000");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
-  await expect(page.getByText("₦300,000.00")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Progress" })).toContainText("₦300,000");
 
   // 10. Another business cannot open the deal, even with the link.
   const otherContext = await browser.newContext();
@@ -145,8 +169,9 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await otherContext.close();
 
   // 11. Delete the lost deal.
-  await page.goto("/deals?view=list&stage=lost");
+  await page.goto("/deals?stage=lost");
   await page.getByRole("link", { name: "Logo refresh" }).click();
+  await openMoreOptions(page);
   await pressAndConfirm(page, "Delete deal");
   await expect(page).toHaveURL("/deals");
   await expect(page.getByText("The deal was deleted.")).toBeVisible();

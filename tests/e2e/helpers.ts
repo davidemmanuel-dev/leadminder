@@ -31,3 +31,13 @@ export async function pressAndConfirm(page: Page, name: string) {
 export function sidewaysScroll(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
+
+/** Taps one of a few choices shown as buttons, such as a client's status. */
+export async function choose(page: Page, group: string, choice: string) {
+  await page.getByRole("group", { name: group }).filter({ visible: true }).getByText(choice, { exact: true }).click();
+}
+
+/** Opens "More options" at the bottom of a page, where deleting lives. */
+export async function openMoreOptions(page: Page) {
+  await page.getByText("More options", { exact: true }).filter({ visible: true }).click();
+}

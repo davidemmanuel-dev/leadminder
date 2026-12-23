@@ -63,6 +63,7 @@
   --toast-link: oklch(0.8430 0.0996 160.6);
   --overlay: oklch(0.2 0.012 160 / 0.45);
   --lift: 0 4px 10px oklch(0.36 0.08 157 / 0.28); /* only under green buttons */
+  --float: 0 12px 28px oklch(0.36 0.05 160 / 0.16); /* only under an open drop-down */
 
   /* Clients' initials keep their colours in the dark. */
   --tint-clay: oklch(0.9450 0.0298 62.6);
@@ -123,5 +124,6 @@
   --on-toast: oklch(0.9535 0.0066 160.1);
   --toast-link: oklch(0.8147 0.1104 163.1);
   --overlay: oklch(0.09 0.01 160 / 0.6);
+  --float: none;
   --lift: 0 0 transparent;
 }

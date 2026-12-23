@@ -20,7 +20,7 @@ type TopBarProps = {
 export function TopBar({ business, current, search = true, children, progress }: TopBarProps) {
   return (
     <header className="look-header">
-      <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5">
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 lg:max-w-[1144px] pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5">
         <div className="flex min-h-11 items-center gap-1.5">
           <Link href="/today" className="look-title mr-auto flex min-h-11 items-center">
             LeadMinder
@@ -50,8 +50,8 @@ export function TopBar({ business, current, search = true, children, progress }:
             </Link>
           )}
         </div>
-        {children && <p className="num text-base not-last:min-h-0 min-h-[45px] sm:min-h-0 leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
-        {progress}
+        {children && <p className="num mx-auto w-full max-w-[592px] text-base not-last:min-h-0 min-h-[45px] sm:min-h-0 leading-[1.4] font-semibold text-header-sub [&_strong]:font-extrabold [&_strong]:text-on-header">{children}</p>}
+        {progress && <div className="mx-auto w-full max-w-[592px]">{progress}</div>}
       </div>
     </header>
   );

@@ -4,13 +4,9 @@ import { TopBar } from "@/components/look/top-bar";
 import { EmailFrame } from "@/components/summary/email-frame";
 import { BackLink } from "@/components/ui/back-link";
 import { ListSkeleton } from "@/components/ui/skeleton";
-import { listOpenFollowUps } from "@/lib/follow-ups/queries";
-import { todayIn } from "@/lib/format/date";
-import { siteOrigin } from "@/lib/site-origin";
-import { getSummarySetting } from "@/lib/summary/queries";
+import { tomorrowsEmail } from "@/lib/summary/tomorrow";
 import { requireWorkspace } from "@/lib/workspace/current";
-import { addDays, clockLabel, dueState } from "@/supabase/functions/_shared/due";
-import { summaryEmail } from "@/supabase/functions/_shared/summary-email";
+import { clockLabel } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Tomorrow's email" };
 
@@ -43,20 +39,7 @@ export default function SummaryEmailPage() {
 /** Tomorrow's email if nothing changes before then. */
 async function Email() {
   const { user, membership } = await requireWorkspace("/more/summary/email");
-  const { id, timezone } = membership.workspace;
-  const { sendAt } = await getSummarySetting(id, user.id);
-  const now = { today: addDays(todayIn(timezone), 1), time: sendAt };
-  const { due, dueTotal } = await listOpenFollowUps(id, now.today, user.id);
-  const { subject, html } = summaryEmail(
-    {
-      fullName: user.fullName,
-      ...now,
-      total: dueTotal,
-      late: due.filter((f) => dueState(f, now) === "late").length,
-      items: due.map((f) => ({ name: f.contact.full_name, title: f.title, due_on: f.due_on, due_time: f.due_time })),
-    },
-    `${await siteOrigin()}/today`,
-  );
+  const { subject, html, sendAt } = await tomorrowsEmail(membership.workspace, user);
   return (
     <>
       <TopBar current="/more" business={membership.workspace.name} />

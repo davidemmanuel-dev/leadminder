@@ -30,14 +30,14 @@
 @media (prefers-reduced-motion: reduce) { .pick::picker(select), .pick::picker-icon { transition: none; } }
 
 /* Add client, version A: one card of rows, each with its name inside. */
-.rows { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
-.rows > label { display: block; padding: 10px 16px 11px; }
-.rows > label + label { border-top: 1px solid var(--line); }
-.rows > label:first-child { border-radius: 19px 19px 0 0; }
-.rows > label:last-child { border-radius: 0 0 19px 19px; }
-.rows > label:focus-within { outline: 2px solid var(--green-900); outline-offset: -1px; }
-.rows span { display: block; font-size: 13px; font-weight: 800; color: var(--ink-2); }
-.rows :is(input, textarea) { display: block; width: 100%; min-height: 28px; background: none; font-size: 17px; font-weight: 700; outline: none; resize: none; field-sizing: content; }
+.sketch-rows { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.sketch-rows > label { display: block; padding: 10px 16px 11px; }
+.sketch-rows > label + label { border-top: 1px solid var(--line); }
+.sketch-rows > label:first-child { border-radius: 19px 19px 0 0; }
+.sketch-rows > label:last-child { border-radius: 0 0 19px 19px; }
+.sketch-rows > label:focus-within { outline: 2px solid var(--green-900); outline-offset: -1px; }
+.sketch-rows span { display: block; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.sketch-rows :is(input, textarea) { display: block; width: 100%; min-height: 28px; background: none; font-size: 17px; font-weight: 700; outline: none; resize: none; field-sizing: content; }
 .name-line { width: 100%; background: none; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: -0.3px; outline: none; min-height: 48px; border-radius: 12px; }
 .name-line:focus-visible { outline: 2px solid var(--green-900); }
 

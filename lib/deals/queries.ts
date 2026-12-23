@@ -144,10 +144,7 @@ export async function listContactOptions(workspaceId: string) {
     .order("full_name")
     .limit(CONTACT_OPTIONS_LIMIT);
   if (error) throw new Error("Could not load contacts");
-  return (data ?? []).map((c) => ({
-    id: c.id,
-    name: c.company_name ? `${c.full_name} (${c.company_name})` : c.full_name,
-  }));
+  return (data ?? []).map((c) => ({ id: c.id, name: c.full_name, company: c.company_name }));
 }
 
 /** The clients added last, newest first, to offer before the full list. */

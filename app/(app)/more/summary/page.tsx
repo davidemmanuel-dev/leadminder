@@ -4,7 +4,7 @@ import { TopBar } from "@/components/look/top-bar";
 import { SummaryForm } from "@/components/summary/summary-form";
 import { BackLink } from "@/components/ui/back-link";
 import { ListSkeleton } from "@/components/ui/skeleton";
-import { getSummarySetting } from "@/lib/summary/queries";
+import { tomorrowsEmail } from "@/lib/summary/tomorrow";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Morning summary" };
@@ -40,13 +40,13 @@ export default function SummaryPage() {
 
 async function Setting() {
   const { user, membership } = await requireWorkspace("/more/summary");
-  const setting = await getSummarySetting(membership.workspace.id, user.id);
+  const { subject, names, enabled, sendAt } = await tomorrowsEmail(membership.workspace, user);
   return (
     <>
       <TopBar current="/more" business={membership.workspace.name} />
       <main className={`${PAGE} animate-slide-in`}>
         {INTRO}
-        <SummaryForm key={membership.workspace.id} initial={setting} email={user.email} />
+        <SummaryForm key={membership.workspace.id} initial={{ enabled, sendAt }} email={user.email} preview={{ subject, names }} />
       </main>
     </>
   );

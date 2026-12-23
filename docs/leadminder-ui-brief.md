@@ -89,3 +89,22 @@ Speed and motion
 - When an icon swaps, add a short blur and fade.
 - Scrolling rows of chips fade at the edges with a mask.
 - Full-height screens use svh or dvh, never 100vh.
+
+## Added for the whole app (December 2026)
+
+Four more laws, used together with the ones above:
+
+- **Aesthetic-usability:** things that look cared for feel easier. This includes what only shows after a tap: drop-downs, calendars, folded parts and sheets.
+- **Uniform connectedness:** what belongs together shares one card or one line, like the rows of a saved contact.
+- **Simplest shape wins (Prägnanz):** one clear shape per job. People are round, deals are cards, the + is a rounded square.
+- **Choice overload:** about five usual choices at most, then "Other" or a search.
+
+Which part to use for a choice:
+
+- **Up to about five choices:** buttons you tap once (`ChoiceField`, `chip`), never a drop-down.
+- **More, all short:** the drop-down (`SelectField`, `select.field`). It is the browser's own, dressed, so keyboards and screen readers keep working. Older browsers show their normal menu.
+- **A choice that needs explaining, or a person:** a sheet of large rows (`SheetRow`, `ClientPicker`), with a search box when the list is long.
+- **A date:** the usual days as buttons, then the phone's own calendar (`DateField`).
+- **Rarely needed:** `Fold`, with an arrow that turns. Deleting lives under "More options".
+
+Moving a deal always offers Undo. Winning one is a special moment, with the shopkeeper. On computers from 1024px wide, the list stays on the left and the open client or deal is on the right.

@@ -5,6 +5,7 @@ import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { createContact } from "@/lib/contacts/actions";
 import { listTeammates } from "@/lib/contacts/queries";
+import { todayIn } from "@/lib/format/date";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Add client" };
@@ -34,7 +35,7 @@ async function NewContactForm() {
         action={createContact}
         teammates={teammates}
         defaults={{ lifecycle: "lead", ownerId: user.id }}
-        isNew
+        newOn={todayIn(membership.workspace.timezone)}
         submitLabel="Save client"
         cancelHref="/contacts"
       />

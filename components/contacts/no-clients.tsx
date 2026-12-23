@@ -4,7 +4,7 @@ import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 /** The first thing a new business sees, on Today and on Clients. */
 export function NoClients() {
   return (
-    <section data-no-clients className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 px-6 pt-[22px] text-center">
+    <section data-empty className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 px-6 pt-[22px] text-center">
       <ShopDrawing />
       <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">
         No clients yet. <br />

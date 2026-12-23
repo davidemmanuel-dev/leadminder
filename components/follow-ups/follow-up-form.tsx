@@ -2,12 +2,17 @@
 
 import { useActionState } from "react";
 import { useDraft } from "@/components/drafts";
+import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormButtons } from "@/components/ui/form-buttons";
+import { teammateOptions } from "@/components/ui/option";
 import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
+import { NEXT_CHOICES } from "@/lib/validation/follow-up";
+
+const QUICK_DAYS = NEXT_CHOICES.map(({ value, label }) => ({ days: Number(value), label }));
 
 type FollowUpFormProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -15,11 +20,13 @@ type FollowUpFormProps = {
   /** Fixed values sent along: the follow-up's id, or the client and deal it is for. */
   hidden: Record<string, string>;
   teammates: { id: string; name: string }[];
+  /** The business's date. */
+  today: string;
   submitLabel: string;
   cancelHref: string;
 };
 
-export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel, cancelHref }: FollowUpFormProps) {
+export function FollowUpForm({ action, defaults, hidden, teammates, today, submitLabel, cancelHref }: FollowUpFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const draft = useDraft("follow-up");
   const errors = state.fieldErrors ?? {};
@@ -32,8 +39,8 @@ export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel,
         <input key={name} type="hidden" name={name} value={v} />
       ))}
       <Field name="title" label="What's it about?" required maxLength={200} autoComplete="off" placeholder="e.g. Send the quote" defaultValue={value("title")} error={errors.title} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field name="dueOn" type="date" label="Date" required defaultValue={value("dueOn")} error={errors.dueOn} />
+      <div className="grid gap-5 sm:grid-cols-[3fr_2fr]">
+        <DateField name="dueOn" label="Date" required today={today} quick={QUICK_DAYS} defaultValue={value("dueOn")} error={errors.dueOn} />
         <Field name="dueTime" type="time" label="Time (optional)" defaultValue={value("dueTime")} error={errors.dueTime} />
       </div>
       <TextareaField name="notes" label="What to remember (optional)" rows={3} maxLength={2000} defaultValue={value("notes")} error={errors.notes} />
@@ -41,7 +48,7 @@ export function FollowUpForm({ action, defaults, hidden, teammates, submitLabel,
         <SelectField
           name="assigneeId"
           label="Who will do it?"
-          options={[{ value: "", label: "Anyone" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))]}
+          options={teammateOptions("Anyone", teammates)}
           defaultValue={value("assigneeId")}
           error={errors.assigneeId}
         />

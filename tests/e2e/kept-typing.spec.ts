@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { registerAndConfirm } from "./helpers";
+import { choose, registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
 // Needs the local Supabase stack (CI). See auth-flow.spec.ts for why CI must not skip it.
@@ -35,6 +35,8 @@ test("a new client typed while signed out is still there after signing in", asyn
   await page.getByLabel("Full name").fill("Ada Obi");
   await page.getByLabel("What do they need? (optional)").fill("Two cakes\nfor Saturday");
   await page.getByText("Next week", { exact: true }).click();
+  await choose(page, "Found you through", "Other");
+  await page.getByLabel("Where was that? (optional)").fill("Church");
   await page.getByText("More details (optional)").click();
   await page.getByLabel("Company (optional)").fill("Obi Ltd");
   await context.clearCookies();
@@ -46,6 +48,7 @@ test("a new client typed while signed out is still there after signing in", asyn
   await expect(seen(page, "Full name")).toHaveValue("Ada Obi");
   await expect(seen(page, "What do they need? (optional)")).toHaveValue("Two cakes\nfor Saturday");
   await expect(page.getByRole("radio", { name: "Next week" })).toBeChecked();
+  await expect(seen(page, "Where was that? (optional)")).toHaveValue("Church");
   await expect(seen(page, "Company (optional)")).toHaveValue("Obi Ltd"); // Opened, so nothing kept is hidden.
   await page.getByRole("button", { name: "Save client" }).click();
   await expect(page.getByText("Client added.")).toBeVisible();
@@ -90,7 +93,7 @@ test("deals, follow-ups, the done note and messages keep their typing", async ({
   await signIn(page, user);
   await expect(page).toHaveURL(`/deals/new?contact=${id}`);
   await expect(seen(page, "Deal title")).toHaveValue("Wedding cake");
-  await expect(seen(page, "Client")).toHaveValue(id!);
+  await expect(page.getByRole("button", { name: "Client Ada Obi" }).filter({ visible: true })).toBeVisible();
   await expect(seen(page, "Why was it lost?")).toHaveValue("No budget");
 
   // A follow-up comes back to the same client.

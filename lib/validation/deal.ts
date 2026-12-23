@@ -141,11 +141,11 @@ export const moveDealSchema = z
     }
   });
 
-export const DEAL_VIEWS = ["board", "list"] as const;
+export const DEAL_VIEWS = ["list", "board"] as const;
 export type DealView = (typeof DEAL_VIEWS)[number];
 
 export const dealFiltersSchema = z.object({
-  view: z.preprocess((v) => (v === "list" ? "list" : "board"), z.enum(DEAL_VIEWS)),
+  view: z.preprocess((v) => (v === "board" ? "board" : "list"), z.enum(DEAL_VIEWS)),
   stage: z.preprocess((v) => ((STAGES as readonly string[]).includes(v as string) ? v : undefined), z.enum(STAGES).optional()),
   page: z.preprocess((v) => {
     const n = Number(v);

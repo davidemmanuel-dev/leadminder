@@ -27,11 +27,11 @@ export function BottomMenu({ current }: { current: string }) {
 }
 
 /** The + in the corner: a rounded square, so it stands apart from the round people. */
-export function AddButton() {
+export function AddButton({ href = "/contacts/new", label = "Add a client" }: { href?: string; label?: string }) {
   return (
     <Link
-      href="/contacts/new"
-      aria-label="Add a client"
+      href={href}
+      aria-label={label}
       className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-plus text-on-header shadow-lift sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
     >
       <Icon name="plus" className="size-[26px]" />

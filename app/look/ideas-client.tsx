@@ -38,13 +38,13 @@ export function ClientA() {
     <form onSubmit={(event) => { event.preventDefault(); saved(name); }} className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1.5 pt-1">
         {name.trim() ? (
-          <span className="animate-fade"><PersonAvatar id="d" name={name} large /></span>
+          <span className="animate-fade"><PersonAvatar id="d" name={name} size="large" /></span>
         ) : (
           <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-soft text-ink-3"><Icon name="clients" className="size-7" /></span>
         )}
         <input aria-label="Client's name" placeholder="Client's name" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} className="name-line" />
       </div>
-      <div className="rows">
+      <div className="sketch-rows">
         <label>
           <span>Phone</span>
           <input type="tel" inputMode="tel" autoComplete="off" placeholder="080 1234 5678" value={phone} onChange={(event) => setPhone(groupPhone(event.target.value))} className="num" />

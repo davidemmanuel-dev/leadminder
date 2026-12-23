@@ -1,6 +1,5 @@
 import type { SelectHTMLAttributes } from "react";
-
-type Option = { value: string; label: string };
+import { optionLook, type Option } from "@/components/ui/option";
 
 type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   name: string;
@@ -55,9 +54,10 @@ export function SelectField({ name, label, options, error, hint, id, className, 
   );
 }
 
-function toOption({ value, label }: Option) {
+function toOption(option: Option) {
+  const { value, label } = option;
   return (
-    <option key={value} value={value}>
+    <option key={value} value={value} {...optionLook(option)}>
       {label}
     </option>
   );

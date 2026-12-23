@@ -10,18 +10,24 @@ const LABELS = {
   paid: { text: "Paid", dot: "bg-green-500" },
 };
 
-const TINTS = [
-  "bg-tint-clay text-on-tint-clay",
-  "bg-tint-green text-on-tint-green",
-  "bg-tint-plum text-on-tint-plum",
-  "bg-tint-gold text-on-tint-gold",
-];
+const TINTS = ["clay", "green", "plum", "gold"] as const;
+const TINT_CLASSES = {
+  clay: "bg-tint-clay text-on-tint-clay",
+  green: "bg-tint-green text-on-tint-green",
+  plum: "bg-tint-plum text-on-tint-plum",
+  gold: "bg-tint-gold text-on-tint-gold",
+};
+const SIZES = { small: "size-8 text-[12px]", normal: "size-[50px] text-[17px]", large: "size-16 text-[22px]" };
 
-/** Someone's initials. The colour comes from their id, so it never changes. */
-export function PersonAvatar({ id, name, large = false }: { id: string; name: string; large?: boolean }) {
-  const tint = TINTS[Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % TINTS.length];
+/** The colour of someone's initials. It comes from their id, so it never changes. */
+export function tintOf(id: string) {
+  return TINTS[Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % TINTS.length];
+}
+
+/** Someone's initials. */
+export function PersonAvatar({ id, name, size = "normal" }: { id: string; name: string; size?: keyof typeof SIZES }) {
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-black ${large ? "size-16 text-[22px]" : "size-[50px] text-[17px]"} ${tint}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-black ${SIZES[size]} ${TINT_CLASSES[tintOf(id)]}`}>
       {initials(name)}
     </span>
   );

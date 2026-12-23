@@ -94,7 +94,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await page.getByRole("button", { name: "No more reminders" }).click();
   await expect(page.getByText("Ada marked done.")).toBeVisible();
   await page.goto(adaUrl);
-  await expect(group("History")).toContainText("Chose someone else");
+  await expect(group("Notes and history")).toContainText("Chose someone else");
 
   // 7. Plan one by hand, overdue on purpose, then change it.
   await page.getByRole("link", { name: "Add follow-up" }).click();

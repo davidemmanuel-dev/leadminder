@@ -8,6 +8,7 @@ import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
 import { createDeal } from "@/lib/deals/actions";
 import { CONTACT_OPTIONS_LIMIT, listContactOptions, listRecentContactIds } from "@/lib/deals/queries";
+import { todayIn } from "@/lib/format/date";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Add deal" };
@@ -69,6 +70,7 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
         recentIds={recentIds}
         teammates={teammates}
         currency={membership.workspace.currency}
+        today={todayIn(membership.workspace.timezone)}
         defaults={{ contactId: preset, stage: "new", ownerId: user.id }}
         submitLabel="Save deal"
         cancelHref={backHref}

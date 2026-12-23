@@ -38,7 +38,7 @@ export function ToastHost() {
   function undo() {
     startTransition(async () => {
       const result = await toast?.undo?.();
-      set(result?.status === "error" ? { text: result.message ?? "Something went wrong. Please try again." } : { text: "Undone." });
+      set(result?.status === "error" ? { text: result.message ?? "Something went wrong. Please try again." } : { text: result?.message ?? "Undone." });
     });
   }
 

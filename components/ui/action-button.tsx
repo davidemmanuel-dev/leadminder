@@ -12,7 +12,8 @@ type ActionButtonProps = {
   pendingLabel: string;
   /** Asked before a destructive action. Name what will happen, to whom. */
   confirm?: { title: string; text: string; keepLabel?: string };
-  tone?: "neutral" | "danger";
+  /** "quiet" is a danger in plain red words, for rows where it would shout. */
+  tone?: "neutral" | "danger" | "quiet";
 };
 
 /** A one-button form for row actions (remove, cancel, leave), with inline errors. */
@@ -20,7 +21,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirm, 
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const [asking, setAsking] = useState(false);
   const hidden = Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />);
-  const style = `btn ${tone === "danger" ? "btn-danger" : "btn-plain"}`;
+  const style = `btn ${{ neutral: "btn-plain", danger: "btn-danger", quiet: "px-3 text-clay-900" }[tone]}`;
 
   return (
     <div className="flex flex-col items-start gap-1">
@@ -48,7 +49,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirm, 
             {hidden}
             <p className="text-[19px] font-extrabold wrap-anywhere">{confirm.title}</p>
             <p className="mb-2 text-[15px] text-ink-2">{confirm.text}</p>
-            <button type="submit" className={`btn ${tone === "danger" ? "btn-danger-main" : "btn-main"}`}>
+            <button type="submit" className={`btn ${tone !== "neutral" ? "btn-danger-main" : "btn-main"}`}>
               Yes, {children.charAt(0).toLowerCase() + children.slice(1)}
             </button>
             <button type="button" data-safe onClick={() => setAsking(false)} className="btn">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { initials } from "@/lib/format/name";
 import type { Membership } from "@/lib/workspace/active";
 import { switchWorkspace } from "@/lib/workspace/actions";
@@ -22,9 +23,12 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
           <span className="look-name block">{name}</span>
           <span className="small num block font-semibold text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
         </span>
-        <span className="text-sm font-bold text-green-900">Switch</span>
+        <span className="flex items-center gap-1 text-sm font-bold text-green-900">
+          Switch
+          <Icon name="down" className="fold-arrow size-4" />
+        </span>
       </summary>
-      <div className="px-4 pb-3">
+      <div className="fold-body px-4 pb-3">
         <ul>
           {memberships.map((m) => {
             const open = m.workspace.id === activeId;

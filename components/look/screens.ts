@@ -6,8 +6,14 @@ export function tabOf(pathname: string) {
   return TABS.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))?.href ?? "/today";
 }
 
-/** An import has its own button at the bottom, where the menu would be. */
-export const hidesMenu = (pathname: string) => pathname === "/contacts/import";
+/** Pages with their own button at the bottom, where the menu would be. */
+export const hidesMenu = (pathname: string) => ["/contacts/import", "/contacts/new", "/deals/new"].includes(pathname);
 
 /** The lists, which have the + in the corner. */
 export const isList = (pathname: string) => ["/today", "/contacts", "/deals"].includes(pathname);
+
+/** A client's or deal's own page. On a computer the list stays beside it. */
+export function openItem(pathname: string) {
+  const match = /^\/(contacts|deals)\/([0-9a-f-]{36})(?:\/|$)/.exec(pathname);
+  return match && { list: match[1] as "contacts" | "deals", id: match[2] };
+}

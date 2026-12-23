@@ -6,13 +6,19 @@ export const LIFECYCLES = ["lead", "customer", "inactive"] as const;
 export type Lifecycle = (typeof LIFECYCLES)[number];
 
 export const LIFECYCLE_LABELS: Record<Lifecycle, string> = {
-  lead: "Lead",
+  lead: "New lead",
   customer: "Customer",
   inactive: "Inactive",
 };
 
-/** Suggested sources; any short text is accepted. */
-export const SOURCE_SUGGESTIONS = ["Referral", "WhatsApp", "Instagram", "Facebook", "Website", "Walk-in", "Event", "Other"];
+export const LIFECYCLE_DOTS: Record<Lifecycle, string> = {
+  lead: "var(--gold-500)",
+  customer: "var(--green-500)",
+  inactive: "var(--ink-3)",
+};
+
+/** The usual ways people find a business; any short text is accepted. */
+export const SOURCE_SUGGESTIONS = ["Referral", "WhatsApp", "Instagram", "Facebook", "Walk-in", "Other"];
 
 /** Turns "" into undefined so optional fields can be left blank. */
 const blankToUndefined = (value: unknown) =>

@@ -73,7 +73,7 @@ async function TeamContent() {
       </p>
 
       <Section id="members" title={`Members (${members.length})`}>
-        <ul className="flex flex-col gap-6 pt-1">
+        <ul className="flex flex-col gap-5 pt-1">
           {members.map((member) => {
             const isMe = member.user_id === user.id;
             const name = member.full_name || member.email;
@@ -86,38 +86,38 @@ async function TeamContent() {
                     {isMe && <span className="text-ink-2"> (you)</span>}
                   </p>
                   <p className="look-body text-ink-2 wrap-anywhere">{member.email}</p>
-                <div className="flex flex-wrap items-start gap-x-3 gap-y-2 pt-2">
-                  {canChangeRoles(myRole) ? (
-                    <RoleForm userId={member.user_id} role={member.role} memberName={name} />
-                  ) : (
-                    <span className="label">
-                      {ROLE_LABELS[member.role]}
-                    </span>
-                  )}
-                  {isMe ? (
-                    <ActionButton
-                      action={removeMember}
-                      fields={{ userId: member.user_id }}
-                      pendingLabel="Leaving…"
-                      confirm={{ title: `Leave ${workspace.name}?`, text: "You'll lose access to its clients and deals until someone invites you again.", keepLabel: "Stay" }}
-                      tone="danger"
-                    >
-                      Leave
-                    </ActionButton>
-                  ) : (
-                    canRemove(myRole, member.role) && (
+                  <div className="flex flex-wrap items-start gap-x-3 gap-y-2 pt-2">
+                    {canChangeRoles(myRole) ? (
+                      <RoleForm userId={member.user_id} role={member.role} memberName={name} />
+                    ) : (
+                      <span className="label">
+                        {ROLE_LABELS[member.role]}
+                      </span>
+                    )}
+                    {isMe ? (
                       <ActionButton
                         action={removeMember}
                         fields={{ userId: member.user_id }}
-                        pendingLabel="Removing…"
-                        confirm={{ title: `Remove ${name}?`, text: `They'll lose access to ${workspace.name} straight away.` }}
-                        tone="danger"
+                        pendingLabel="Leaving…"
+                        confirm={{ title: `Leave ${workspace.name}?`, text: "You'll lose access to its clients and deals until someone invites you again.", keepLabel: "Stay" }}
+                        tone="quiet"
                       >
-                        Remove
+                        Leave
                       </ActionButton>
-                    )
-                  )}
-                </div>
+                    ) : (
+                      canRemove(myRole, member.role) && (
+                        <ActionButton
+                          action={removeMember}
+                          fields={{ userId: member.user_id }}
+                          pendingLabel="Removing…"
+                          confirm={{ title: `Remove ${name}?`, text: `They'll lose access to ${workspace.name} straight away.` }}
+                          tone="quiet"
+                        >
+                          Remove
+                        </ActionButton>
+                      )
+                    )}
+                  </div>
                 </div>
               </li>
             );
@@ -127,9 +127,7 @@ async function TeamContent() {
 
       {canInvite(myRole) && (
         <Section id="invite" title="Invite someone">
-          <p className="look-body mb-4 text-ink-2">
-              We&apos;ll create a private link for you to send them. It only works for the email address you enter.
-            </p>
+          <p className="look-body mb-4 text-ink-2">We&apos;ll create a private link for you to send them. It only works for the email address you enter.</p>
           <InviteForm roles={invitableRoles(myRole)} />
         </Section>
       )}

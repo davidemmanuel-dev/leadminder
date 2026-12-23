@@ -110,3 +110,11 @@ export async function isOnlyContact(workspaceId: string) {
   if (error) throw new Error("Could not load contacts");
   return data.length === 1;
 }
+
+/** The newest clients, for the list beside an open client. */
+export async function listNewestContacts(workspaceId: string, limit: number) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").select(COLUMNS).eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error("Could not load contacts");
+  return z.array(contactRow).parse(data ?? []);
+}

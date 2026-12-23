@@ -6,6 +6,13 @@ import type { Role } from "@/lib/validation/workspace";
  */
 export const ROLE_LABELS: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
 
+/** What each role may do, in plain words. */
+export const ROLE_HINTS: Record<Role, string> = {
+  owner: "Everything, and chooses what others can do",
+  admin: "Clients and deals, and invites or removes members",
+  member: "Clients and deals",
+};
+
 export function canInvite(role: Role) {
   return role === "owner" || role === "admin";
 }

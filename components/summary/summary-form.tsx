@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
+import { Icon } from "@/components/ui/icon";
 import { showToast } from "@/components/ui/toast";
 import type { FormState } from "@/lib/auth/form-state";
 import { saveSummarySetting, sendTestSummary } from "@/lib/summary/actions";
@@ -11,7 +12,7 @@ import { SEND_TIMES } from "@/supabase/functions/_shared/summary-email";
 type Setting = { enabled: boolean; sendAt: string };
 
 /** Saves as soon as something changes; there is no Save button to forget. */
-export function SummaryForm({ initial, email }: { initial: Setting; email: string }) {
+export function SummaryForm({ initial, email, preview }: { initial: Setting; email: string; preview: { subject: string; names: string[] } }) {
   const [saved, setSaved] = useState(initial);
   const [setting, setSetting] = useOptimistic(saved);
   const [result, setResult] = useState<FormState | null>(null);
@@ -57,7 +58,7 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
         {setting.enabled && (
           <label className={`${row} look-name`}>
             Send it at
-            <select value={setting.sendAt} onChange={(event) => save({ ...setting, sendAt: event.target.value })} className="field num w-auto font-bold">
+            <select value={setting.sendAt} onChange={(event) => save({ ...setting, sendAt: event.target.value })} className="field num w-auto">
               {SEND_TIMES.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
@@ -85,10 +86,22 @@ export function SummaryForm({ initial, email }: { initial: Setting; email: strin
         )}
       </div>
       {!setting.enabled && <p className="look-body pt-1 text-ink-2">You won&apos;t get a summary. Your Today list still works as usual.</p>}
-      <div className="flex flex-col gap-2.5 pt-5">
-        <Link href="/more/summary/email" className="pill pill-main pill-big">
-          See tomorrow&apos;s email
-        </Link>
+      <Link
+        href="/more/summary/email"
+        aria-label="See tomorrow's email"
+        className="press mt-5 flex items-start gap-3 rounded-[20px] border-[1.5px] border-line-2 bg-surface p-4 hover:border-line-strong"
+      >
+        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-green-100 text-green-900">
+          <Icon name="email" className="size-[22px]" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="small block font-bold text-ink-2">Tomorrow&apos;s email</span>
+          <span className="look-name num block">{preview.subject}</span>
+          {preview.names.length > 0 && <span className="look-body line-clamp-2 text-ink-2 wrap-anywhere">{preview.names.slice(0, 6).join(", ")}</span>}
+        </span>
+        <Icon name="forward" className="size-[18px] self-center text-ink-3" />
+      </Link>
+      <div className="flex flex-col gap-2.5 pt-3">
         <button type="button" onClick={sendTest} disabled={sending} className="pill pill-big">
           {sending ? "Sending…" : "Send me a test now"}
         </button>

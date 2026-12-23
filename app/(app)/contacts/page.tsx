@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
 import { SearchBox } from "@/components/contacts/search-box";
+import { NothingOpen } from "@/components/look/nothing-open";
 import { PersonSummary, ROW } from "@/components/look/person";
 import { TopBar } from "@/components/look/top-bar";
 import { Icon } from "@/components/ui/icon";
@@ -75,7 +76,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
     <>
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
       <TopBar current="/contacts" business={businessName} search={false} />
-      <main className={LIST}>
+      <main className={empty ? LIST : `${LIST} split-list`}>
         {empty ? (
           <>
             <h1 className="sr-only">Clients</h1>
@@ -137,6 +138,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             <div className="px-2 pt-2 sm:px-4">
               <Pager page={filters.page} pages={Math.ceil(total / CONTACTS_PAGE_SIZE)} href={(page) => contactsHref({ ...filters, page })} />
             </div>
+            <NothingOpen>Choose a client to see what they need and what to do next.</NothingOpen>
           </div>
         )}
       </main>

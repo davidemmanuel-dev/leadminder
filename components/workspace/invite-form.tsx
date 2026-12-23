@@ -3,14 +3,14 @@
 import { useActionState, useState } from "react";
 import { inviteMember } from "@/app/(app)/team/actions";
 import { useDraft } from "@/components/drafts";
+import { ChoiceField } from "@/components/ui/choice-field";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Icon } from "@/components/ui/icon";
-import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
 import type { Role } from "@/lib/validation/workspace";
-import { ROLE_LABELS } from "@/lib/workspace/roles";
+import { ROLE_HINTS, ROLE_LABELS } from "@/lib/workspace/roles";
 
 export function InviteForm({ roles }: { roles: Role[] }) {
   const [state, formAction, pending] = useActionState(inviteMember, initialFormState);
@@ -64,7 +64,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           </div>
         </div>
       )}
-      <form ref={draft} action={formAction} className="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-start" noValidate>
+      <form ref={draft} action={formAction} className="space-y-5" noValidate>
         <Field
           name="email"
           type="email"
@@ -74,18 +74,20 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           defaultValue={state.status === "error" ? state.values?.email : undefined}
           error={errors.email}
         />
-        <SelectField
-          name="role"
-          label="Role"
-          options={roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
-          defaultValue={state.values?.role ?? "member"}
-          error={errors.role}
-        />
-        <div className="sm:col-span-2">
-          <SubmitButton pending={pending} pendingLabel="Creating link…" variant={link ? "secondary" : "primary"}>
-            Create invitation link
-          </SubmitButton>
-        </div>
+        {roles.length > 1 ? (
+          <ChoiceField
+            name="role"
+            label="What can they do?"
+            options={roles.map((role) => ({ value: role, label: ROLE_LABELS[role], hint: `${ROLE_HINTS[role]}.` }))}
+            defaultValue={state.values?.role ?? "member"}
+            error={errors.role}
+          />
+        ) : (
+          <input type="hidden" name="role" value={roles[0]} />
+        )}
+        <SubmitButton pending={pending} pendingLabel="Creating link…" variant={link ? "secondary" : "primary"}>
+          Create invitation link
+        </SubmitButton>
       </form>
     </div>
   );

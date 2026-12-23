@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
-import { DoneForm } from "@/components/follow-ups/done-form";
 import { DoneToast } from "@/components/follow-ups/done-toast";
+import { NextFollowUp } from "@/components/follow-ups/next-follow-up";
 import { BUBBLE } from "@/components/look/bubble";
 import { PersonAvatar, PersonLabel } from "@/components/look/person";
 import { Facts, Section } from "@/components/look/section";
@@ -12,6 +12,7 @@ import { TopBar } from "@/components/look/top-bar";
 import { WhatsAppButton } from "@/components/messages/whatsapp-button";
 import { ActionButton } from "@/components/ui/action-button";
 import { BackLink } from "@/components/ui/back-link";
+import { Fold } from "@/components/ui/fold";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
@@ -20,7 +21,7 @@ import { deleteContact } from "@/lib/contacts/actions";
 import { callingCodeForCurrency, mailtoLink, telLink } from "@/lib/contacts/links";
 import { getContact, isOnlyContact, listTeammates } from "@/lib/contacts/queries";
 import { listContactDeals } from "@/lib/deals/queries";
-import { listContactFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
+import { listContactFollowUps } from "@/lib/follow-ups/queries";
 import { nowIn, todayIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
 import { formatPhone } from "@/lib/format/phone";
@@ -28,7 +29,7 @@ import { listContactActivity, listMessages } from "@/lib/messages/queries";
 import { STAGE_LABELS } from "@/lib/validation/deal";
 import { activityLabel } from "@/lib/validation/message";
 import { requireWorkspace } from "@/lib/workspace/current";
-import { dueLabel, dueState, shortDay, type Now } from "@/supabase/functions/_shared/due";
+import { dueState, shortDay } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Client" };
 
@@ -103,7 +104,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         {saved === "no-follow-up" && <FormAlert tone="error">Client added, but the follow-up wasn&apos;t saved. Please add it below.</FormAlert>}
 
         <div className="flex items-center gap-3.5 pt-2">
-          <PersonAvatar id={contact.id} name={contact.full_name} large />
+          <PersonAvatar id={contact.id} name={contact.full_name} size="large" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h1 className="look-title wrap-anywhere">{contact.full_name}</h1>
             <PersonLabel label={contact.lifecycle} note={contact.company_name} />
@@ -148,34 +149,18 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           )}
         </Section>
 
-        <Section id="notes" title="Your notes" action={{ href: `/contacts/${contact.id}/edit`, label: contact.notes ? "Change notes" : "Add notes" }}>
-          {contact.notes ? (
-            <p className={BUBBLE}>{contact.notes}</p>
-          ) : (
-            <p className="look-body text-ink-2">Write down what {first} needs, so you remember next time.</p>
-          )}
-        </Section>
-
-        <Section id="history" title="History">
+        <Section id="notes" title="Notes and history" action={{ href: `/contacts/${contact.id}/edit`, label: contact.notes ? "Change notes" : "Add notes" }}>
+          {contact.notes && <p className={`${BUBBLE} max-w-[92%]`}>{contact.notes}</p>}
           {history.length > 0 ? (
-            <ul className="flex flex-col gap-3.5">
+            <ul className="flex flex-col gap-2.5 pt-3">
               {history.map((item) => (
-                <li key={item.id} className="flex gap-3">
-                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-ink-2">
-                    <Icon name={item.icon} className="size-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="look-body whitespace-pre-wrap wrap-anywhere">{item.text}</p>
-                    <p className="small num text-ink-2 wrap-anywhere">
-                      {item.about && `${item.about} · `}
-                      {day(item.at)}
-                    </p>
-                  </div>
-                </li>
+                <Moment key={item.id} {...item} when={day(item.at)} />
               ))}
             </ul>
           ) : (
-            <p className="look-body text-ink-2">Nothing yet. Messages you send and follow-ups you finish will show here.</p>
+            <p className="look-body pt-2 text-ink-2">
+              {contact.notes ? "Messages you send and follow-ups you finish will show here." : `Write down what ${first} needs, so you remember next time. Messages and finished follow-ups show here too.`}
+            </p>
           )}
         </Section>
 
@@ -197,7 +182,8 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           <Facts facts={facts} />
         </Section>
 
-        <Section id="danger" title="Delete client">
+        <div className="pt-6">
+          <Fold label="More options">
           <p className="look-body mb-3 text-ink-2">
             Their follow-ups{deals.length > 0 && ", deals"} and history go too. To keep them, edit {first} and choose Inactive instead.
           </p>
@@ -213,30 +199,26 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           >
             Delete client
           </ActionButton>
-        </Section>
+        </Fold>
+        </div>
       </main>
     </>
   );
 }
 
-type NextFollowUpProps = { followUp: FollowUp; now: Now; contact: { id: string; full_name: string }; assignee?: string; main?: boolean };
+type MomentProps = { icon: "tick" | "whatsapp"; text: string; about: string | null; when: string };
 
-/** What is planned, tinted by how urgent it is. */
-function NextFollowUp({ followUp, now, contact, assignee, main = false }: NextFollowUpProps) {
-  const state = dueState(followUp, now);
-  const label = { late: "", today: "Today · ", upcoming: "Next · " }[state] + dueLabel(followUp, now);
+/** One thing that happened, like in a chat: what you sent is on the right, what you wrote down is on the left. */
+function Moment({ icon, text, about, when }: MomentProps) {
+  const sent = icon === "whatsapp";
   return (
-    <li className={`rounded-card px-4 py-3.5 ${state === "late" ? "bg-clay-50" : "bg-green-50"}`}>
-      <p className={`small num font-bold ${state === "late" ? "text-clay-900" : "text-green-900"}`}>{label}</p>
-      <p className="look-name mt-0.5">{followUp.title}</p>
-      {followUp.notes && <p className="look-body mt-0.5 whitespace-pre-wrap text-ink-2 wrap-anywhere">{followUp.notes}</p>}
-      {assignee && <p className="small mt-0.5 font-semibold text-ink-2">For {assignee}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <DoneForm followUpId={followUp.id} name={contact.full_name} from={`/contacts/${contact.id}`} today={now.today} look={main ? "sentence" : "pill"} />
-        <Link href={`/follow-ups/${followUp.id}/edit`} aria-label={`Change follow-up: ${followUp.title}`} className="pill">
-          Change
-        </Link>
-      </div>
+    <li className={`flex max-w-[86%] flex-col gap-0.5 px-3.5 py-2.5 ${sent ? "self-end rounded-[16px_4px_16px_16px] bg-green-50" : "self-start rounded-[4px_16px_16px_16px] bg-soft"}`}>
+      <p className="look-body whitespace-pre-wrap wrap-anywhere">{text}</p>
+      <p className="small num flex items-center gap-1.5 text-ink-2 wrap-anywhere">
+        <Icon name={icon} className="size-3.5" />
+        {about && `${about} · `}
+        {when}
+      </p>
     </li>
   );
 }

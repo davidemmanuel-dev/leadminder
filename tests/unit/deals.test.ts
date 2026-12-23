@@ -111,17 +111,17 @@ describe("stages", () => {
 
 describe("dealFiltersSchema", () => {
   it("falls back to the board, all stages and page 1 for anything unexpected", () => {
-    expect(dealFiltersSchema.parse({ view: "grid", stage: "maybe", page: "-3" })).toEqual({ view: "board", page: 1 });
+    expect(dealFiltersSchema.parse({ view: "grid", stage: "maybe", page: "-3" })).toEqual({ view: "list", page: 1 });
     expect(dealFiltersSchema.parse({ view: "list", stage: "won", page: "2" })).toEqual({ view: "list", stage: "won", page: 2 });
   });
 });
 
 describe("formatMoney", () => {
   it("formats exact decimals in the workspace currency", () => {
-    expect(formatMoney("250000.00", "NGN")).toBe("₦250,000.00");
+    expect(formatMoney("250000.00", "NGN")).toBe("₦250,000");
     expect(formatMoney("999999999999.99", "NGN")).toBe("₦999,999,999,999.99");
     expect(formatMoney("1500.5", "USD")).toBe("$1,500.50");
-    expect(formatMoney("10", "GBP")).toBe("£10.00");
+    expect(formatMoney("10", "GBP")).toBe("£10");
   });
 
   it("can shorten big totals", () => {

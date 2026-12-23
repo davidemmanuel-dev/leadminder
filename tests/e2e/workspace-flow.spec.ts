@@ -63,7 +63,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(teammatePage.getByText("You are a member")).toBeVisible();
   await expect(teammatePage.getByText(owner.email)).toBeVisible();
   await expect(teammatePage.getByRole("heading", { name: "Invite someone" })).toHaveCount(0);
-  await expect(teammatePage.getByRole("button", { name: "Save role" })).toHaveCount(0);
+  await expect(teammatePage.getByRole("button", { name: /^Role for/ })).toHaveCount(0);
 
   // 7. The only owner cannot leave; they promote the teammate to owner first.
   await ownerPage.goto("/team");
@@ -72,10 +72,10 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(alert(ownerPage, "at least one owner")).toBeVisible();
 
   const teammateRow = ownerPage.getByRole("listitem").filter({ hasText: teammate.email });
-  await teammateRow.getByLabel(`Role for ${teammate.name}`).selectOption("owner");
-  await teammateRow.getByRole("button", { name: "Save role" }).click();
+  await teammateRow.getByRole("button", { name: `Role for ${teammate.name}` }).click();
+  await ownerPage.getByRole("dialog").getByRole("button", { name: /^Owner/ }).click();
   // Wait for the save to finish before checking from the teammate's side.
-  await expect(teammateRow.getByRole("status").filter({ hasText: "Role updated." })).toBeVisible();
+  await expect(ownerPage.getByText("Role updated.")).toBeVisible();
 
   await teammatePage.reload();
   await expect(teammatePage.getByText("You are an owner")).toBeVisible();

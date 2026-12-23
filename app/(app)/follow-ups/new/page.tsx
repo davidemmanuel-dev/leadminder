@@ -54,6 +54,7 @@ async function NewFollowUp({ searchParams }: Pick<PageProps<"/follow-ups/new">, 
         defaults={{ title: about?.title, dueOn: addDays(todayIn(timezone), 1), assigneeId: user.id }}
         hidden={{ contactId: contact.id, ...(about && { dealId: about.id }) }}
         teammates={teammates}
+        today={todayIn(timezone)}
         submitLabel="Save follow-up"
         cancelHref={about ? `/deals/${about.id}` : `/contacts/${contact.id}`}
       />
