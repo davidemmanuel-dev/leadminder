@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
+import { SideBar } from "@/components/desk/side-bar";
 import { DraftOwner } from "@/components/drafts";
 import { TopBar } from "@/components/look/top-bar";
 import { OpenPage } from "@/components/ui/open-page";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/user";
-import { getMemberships } from "@/lib/workspace/current";
+import { getMemberships, requireWorkspace } from "@/lib/workspace/current";
 
 /** The green bar and grey rows for the moment before we know who this is. */
 const WAITING = (
@@ -43,8 +44,10 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
       </OpenPage>
     );
   }
+  const { memberships, membership } = await requireWorkspace();
   return (
     <DraftOwner id={user.id}>
+      <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
       <AppFrame>{children}</AppFrame>
     </DraftOwner>
   );

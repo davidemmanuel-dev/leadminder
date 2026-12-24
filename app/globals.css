@@ -39,6 +39,7 @@
   --color-on-header: var(--on-header);
   --color-header-sub: var(--header-sub);
   --color-header-current: var(--header-current);
+  --color-on-header-current: var(--on-header-current);
   --color-plus: var(--plus);
   --color-badge: var(--badge);
   --color-on-badge: var(--on-badge);
@@ -301,16 +302,156 @@
 :root:has([data-toast]) .fab { transform: translateY(-62px); animation: step-up 240ms ease-in-out; }
 /* On a computer: the list on the left, the open client or deal on the right. */
 @media (min-width: 1024px) {
-  :root { --split: max(24px, calc(50vw - 548px)); }
-  .split .look-header { position: sticky; top: 0; z-index: 10; }
-  .split-pane { position: fixed; top: 76px; bottom: 0; left: var(--split); width: 372px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  /* --split is measured from the side bar, so the list and the open page stay centred beside it. */
+  :root { --split: max(24px, calc((100vw - var(--rail)) / 2 - 548px)); }
+  .split-pane { position: fixed; top: 0; bottom: 0; left: calc(var(--rail) + var(--split)); width: 372px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   .split main { max-width: 640px; margin-left: calc(var(--split) + 396px); margin-right: 24px; }
-  /* Its rows have 24px of their own padding, so names line up with the logo. */
+  /* Its rows have 24px of their own padding, so names line up with the edge. */
   .split-list { max-width: 396px; margin-left: calc(var(--split) - 24px); }
-  .split-empty { position: fixed; inset: 76px var(--split) 0 calc(var(--split) + 384px); }
-  :root:has(.split-list:not([style*="display: none"], [style*="display: none"] *)) .fab { right: auto; left: calc(var(--split) + 296px); }
+  .split-empty { position: fixed; inset: 0 var(--split) 0 calc(var(--rail) + var(--split) + 384px); }
+  .fab { right: max(24px, calc((100vw - var(--rail)) / 2 - 380px)); }
+  :root:has(.split-list:not([style*="display: none"], [style*="display: none"] *)) .fab { right: auto; left: calc(var(--rail) + var(--split) + 296px); }
 }
 
 /* Empty lists have their own first button.
    Pages Next.js keeps in memory, hidden with display: none, don't count. */
 :root:has([data-empty]:not([style*="display: none"] *)) .fab { display: none; }
+
+/*
+ * Computers (1024px and wider): a black side bar, a title row and figures on top
+ * of each list. Phones and tablets never see these; they keep the top bar and
+ * the bottom menu.
+ */
+@property --glow-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.side-bar, .desk-only { display: none; }
+@media (min-width: 1024px) {
+  :root { --rail: 224px; }
+  body:has(.side-bar) { padding-left: var(--rail); }
+  .desk-only { display: block; }
+  .phone-only { display: none !important; }
+
+  .side-bar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; width: var(--rail); flex-direction: column; gap: 18px; padding: 20px 14px 16px; background: var(--header); color: var(--on-header); overflow-y: auto; }
+  .side-bar :focus-visible { outline-color: var(--on-header); }
+  .desk-brand { display: flex; min-height: 44px; align-items: center; padding-inline: 8px; font-size: 21px; font-weight: 900; letter-spacing: -0.3px; }
+  .desk-brand span { color: var(--header-sub); }
+  .desk-switcher { position: relative; }
+  .desk-switcher summary { display: flex; min-height: 44px; cursor: pointer; list-style: none; align-items: center; gap: 8px; border: 1px solid color-mix(in oklab, var(--on-header) 16%, transparent); border-radius: 12px; padding-inline: 12px; font-size: 14px; font-weight: 700; }
+  .desk-switcher summary::-webkit-details-marker { display: none; }
+  .desk-switcher-menu { position: absolute; inset: calc(100% + 6px) 0 auto; z-index: 1; display: flex; flex-direction: column; border-radius: 12px; background: var(--raised); color: var(--ink); padding: 6px; box-shadow: var(--float); border: 1px solid var(--line); transform-origin: top; }
+  .desk-switcher[open] .desk-switcher-menu { animation: menu-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .desk-switcher-menu :is(button, a) { display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: space-between; gap: 8px; border-radius: 8px; padding-inline: 10px; font-size: 14px; font-weight: 700; text-align: left; }
+  .desk-switcher-menu :is(button, a):hover { background: var(--soft); }
+  .desk-switcher-menu a { color: var(--ink-2); }
+  .desk-nav-link { display: flex; min-height: 44px; align-items: center; gap: 12px; border-radius: 12px; padding-inline: 12px; font-size: 15px; font-weight: 800; color: var(--header-sub); transition: background-color 160ms ease, color 160ms ease; }
+  .desk-nav-link:hover { color: var(--on-header); background: color-mix(in oklab, var(--on-header) 8%, transparent); }
+  .desk-nav-link[aria-current="page"] { background: var(--header-current); color: var(--on-header-current); }
+  .desk-you { margin-top: auto; display: flex; align-items: center; gap: 8px; border-top: 1px solid color-mix(in oklab, var(--on-header) 14%, transparent); padding-top: 14px; }
+  .desk-you-badge { display: flex; width: 34px; height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--badge); color: var(--on-badge); font-size: 13px; font-weight: 900; }
+  .desk-icon-button { display: flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid color-mix(in oklab, var(--on-header) 18%, transparent); color: var(--on-header); transition: background-color 160ms ease; }
+  .desk-icon-button:hover { background: color-mix(in oklab, var(--on-header) 10%, transparent); }
+
+  .desk-page { max-width: 1120px !important; margin-inline: auto; padding: 40px 8px 0 !important; }
+  .desk-page .page-top { padding-inline: 24px; }
+  /* Pieces made for the black bar, shown on the page instead. */
+  .on-page { --header-sub: var(--ink-2); --on-header: var(--ink); }
+  .desk-page .desk-list { margin-inline: 24px; }
+  .desk-page.desk-pad { padding-inline: 32px !important; }
+  .desk-page.desk-pad .page-top { padding-inline: 0; }
+  .desk-page .segments { width: fit-content; min-width: 280px; }
+  /* Rows show call and WhatsApp next to the name. */
+  .desk-row-actions { display: flex; align-items: center; gap: 6px; padding-right: 16px; }
+  .desk-row-actions a { display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-2); transition: background-color 160ms ease, color 160ms ease; }
+  .desk-row-actions a:hover { background: var(--soft); color: var(--ink); }
+  .desk-list { border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--surface); padding-block: 6px; }
+  .desk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .lanes { grid-auto-columns: 264px; padding: 4px max(32px, calc((100% - 1056px) / 2)) 24px; }
+  /* Denser, like a dashboard: smaller type, rows and controls than on a phone. */
+  .look-name { font-size: 15px; }
+  .look-body { font-size: 14px; }
+  .look-heading { font-size: 12px; }
+  .look-title { font-size: 20px; }
+  .small { font-size: 13px; }
+  .look-chip { min-height: 32px; padding-inline: 12px; font-size: 13px; }
+  .pill { min-height: 36px; padding-inline: 12px; font-size: 13px; }
+  .pill-wide { min-height: 40px; font-size: 14px; }
+  .pill-big { min-height: 44px; font-size: 15px; }
+  .segment { min-height: 34px; font-size: 13px; }
+  .field { min-height: 40px; font-size: 14px; }
+  [data-avatar="normal"] { width: 36px; height: 36px; font-size: 13px; }
+  [data-avatar="large"] { width: 52px; height: 52px; font-size: 18px; }
+  .desk-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 24px; }
+}
+/* Title row and figures on top of a list: on phones under the black bar, on computers under the side bar. */
+.desk-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 24px; }
+.desk-title { font-size: 30px; line-height: 1.15; font-weight: 900; letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.desk-description { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-bottom: 28px; }
+.stat-grid > * { animation: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.stat-grid > :nth-child(2) { animation-delay: 40ms; }
+.stat-grid > :nth-child(3) { animation-delay: 80ms; }
+.stat-grid > :nth-child(4) { animation-delay: 120ms; }
+.stat-card { position: relative; height: 100%; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--surface); padding: 16px; }
+.stat-card-main { isolation: isolate; border-color: transparent; background: var(--green-700); color: var(--on-green); }
+.stat-card-main::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--glow-angle), transparent 0 70%, var(--green-300) 85%, transparent 100%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: glow 6s linear infinite; }
+.stat-label { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.stat-card-main .stat-label { color: color-mix(in oklab, var(--on-green) 70%, transparent); }
+.stat-value { margin-top: 8px; font-size: 26px; line-height: 1.15; font-weight: 900; letter-spacing: -0.3px; overflow-wrap: anywhere; }
+.stat-icon { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 10px; background: var(--soft); color: var(--ink-2); }
+.stat-card-main .stat-icon { background: color-mix(in oklab, var(--on-green) 14%, transparent); color: var(--on-green); }
+.tilt { border-radius: var(--radius-card); transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tilt-glare { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; opacity: var(--glare, 0); background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in oklab, var(--on-green) 18%, transparent), transparent 60%); transition: opacity 200ms ease; }
+.reveal { animation: reveal 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.reveal-2 { animation-delay: 80ms; }
+.swap-in { animation: swap-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.page-top { padding-top: 16px; }
+.page-top .desk-header { padding-bottom: 16px; }
+.page-top .desk-title { font-size: 24px; }
+.stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 20px; }
+/* With an odd number of figures, the main one takes the whole first row. */
+.stat-grid > :first-child:nth-last-child(2n + 1) { grid-column: span 2; }
+.stat-card { padding: 12px 14px; }
+.stat-value { font-size: 20px; }
+.stat-label { font-size: 13px; }
+@media (min-width: 1024px) {
+  .page-top { padding-top: 0; }
+  .page-top .desk-header { padding-bottom: 24px; }
+  .page-top .desk-title { font-size: 26px; }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-bottom: 28px; }
+  .stat-grid > :first-child:nth-last-child(2n + 1) { grid-column: auto; }
+  .stat-card { padding: 14px 16px; }
+  .stat-value { font-size: 22px; }
+}
+/* The + stretches out the other things you can add (computers only: there is no pointing on a phone). */
+.quick-add-menu { display: none; }
+@media (min-width: 1024px) and (hover: hover) {
+  .quick-add-menu { position: absolute; right: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+  .quick-add-menu li { opacity: 0; transform: translateY(18px) scaleY(0.4) scaleX(0.8); transform-origin: bottom right; transition: opacity 180ms ease, transform 260ms cubic-bezier(0.3, 1.4, 0.5, 1); transition-delay: calc(var(--i) * 40ms); }
+  .quick-add-menu .pill { box-shadow: var(--float); }
+  .quick-add:is(:hover, :focus-within) .quick-add-menu { pointer-events: auto; }
+  .quick-add:is(:hover, :focus-within) .quick-add-menu li { opacity: 1; transform: none; }
+  .quick-add-plus { transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .quick-add:is(:hover, :focus-within) .quick-add-plus { transform: rotate(90deg); }
+}
+/* Everyone in the business, side by side; the face you point at lifts, its neighbours a little. */
+.face-row { display: flex; padding-top: 14px; }
+.face-row > span { margin-left: -10px; border-radius: 999px; box-shadow: 0 0 0 2px var(--page); transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+.face-row > span:first-child { margin-left: 0; }
+.face-row > span:hover { transform: translateY(-6px); }
+.face-row > span:has(+ span:hover), .face-row > span:hover + span { transform: translateY(-3px); }
+/* Three small cards on top of each other; pointing at them fans them out with a little overshoot. */
+.card-stack { position: relative; display: grid; width: 132px; height: 64px; margin-block: 4px; }
+.card-stack > span { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 12px; font-weight: 800; color: var(--ink-2); box-shadow: var(--float); transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.card-stack > span:nth-child(1) { transform: rotate(-6deg) translateX(-6px); }
+.card-stack > span:nth-child(2) { transform: rotate(4deg) translateX(5px); }
+.card-stack > span:nth-child(3) { color: var(--ink); }
+.card-stack:hover > span:nth-child(1) { transform: rotate(-14deg) translate(-78px, 6px); }
+.card-stack:hover > span:nth-child(2) { transform: rotate(14deg) translate(78px, 6px); }
+@keyframes glow { to { --glow-angle: 360deg; } }
+.text-swap { display: inline-flex; align-items: center; gap: inherit; animation: text-swap 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes text-swap { from { opacity: 0; filter: blur(3px); transform: scale(0.97); } }
+.shimmer-text { background: linear-gradient(100deg, currentColor 35%, color-mix(in oklab, currentColor 35%, transparent) 50%, currentColor 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: text-swap 200ms ease backwards, shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+@keyframes swap-in { from { opacity: 0; transform: scale(0.6) rotate(-30deg); filter: blur(4px); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } .stat-card-main::before { display: none; } .shimmer-text { background: none; -webkit-text-fill-color: currentColor; } }

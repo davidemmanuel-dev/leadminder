@@ -33,7 +33,7 @@ test("the first steps are ticked off as they happen, and go away after the first
   await page.goto("/today");
   await expect(steps).toContainText("2 of 4 done");
   await page.goto("/deals");
-  await expect(page.getByText("1 should have closed by now")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Overdue" })).toContainText("1");
 
   await page.getByRole("button", { name: /^Move to another stage/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^Won/ }).click();

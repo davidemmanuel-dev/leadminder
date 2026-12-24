@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { DARK_QUERY, THEME_KEY } from "@/components/theme-script";
+import { Icon } from "@/components/ui/icon";
 
 const CHANGED = "lm-theme-changed";
 const CHOICES = [
@@ -76,5 +77,23 @@ export function ThemePicker() {
         {CHOICES.find(({ value }) => value === theme)?.means}
       </p>
     </section>
+  );
+}
+
+const NEXT: Record<Theme, Theme> = { light: "dark", dark: "auto", auto: "light" };
+const SWITCH_ICON = { light: "sun", dark: "moon", auto: "phone" } as const;
+
+/** One button in the side bar: Light, then Dark, then Phone. The new icon arrives through a short blur. */
+export function ThemeSwitch() {
+  const theme = useSyncExternalStore(subscribe, chosen, (): Theme => "light");
+  const now = CHOICES.find(({ value }) => value === theme)!;
+  const next = CHOICES.find(({ value }) => value === NEXT[theme])!;
+  const label = `${now.label} look. Switch to ${next.label.toLowerCase()}`;
+  return (
+    <button type="button" onClick={() => choose(next.value)} title={label} aria-label={label} className="desk-icon-button">
+      <span key={theme} className="swap-in flex">
+        <Icon name={SWITCH_ICON[theme]} className="size-[18px]" />
+      </span>
+    </button>
   );
 }
