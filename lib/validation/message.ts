@@ -17,5 +17,17 @@ export function fillMessage(body: string, clientName: string) {
 
 /** The line in a client's history. */
 export function activityLabel(activity: { kind: string; detail: string | null }) {
-  return `WhatsApp: ${activity.detail ?? "your own message"}`;
+  switch (activity.kind) {
+    case "whatsapp":
+      return `WhatsApp: ${activity.detail ?? "your own message"}`;
+    case "deal_added":
+      return `New deal: ${activity.detail}`;
+    case "quote_added":
+      return `Quotation made: ${activity.detail}`;
+    default:
+      return activity.detail ?? "";
+  }
 }
+
+/** Lines the database writes by itself, shown in the middle like a chat's own notes. */
+export const SYSTEM_KINDS = ["client_added", "label_changed", "deal_added", "deal_stage", "deal_won", "deal_lost", "quote_added", "quote_status"];
