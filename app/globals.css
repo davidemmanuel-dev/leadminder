@@ -574,10 +574,11 @@
 }
 @media (min-width: 1200px) { .hero-card { right: max(32px, calc(50% - 588px)); } }
 
-/* Text size (Profile, Look): the page itself grows or shrinks; the menus and bars stay the same so they don't push the page around. */
-html[data-text-size="small"] main, html[data-text-size="small"] .sheet-panel, html[data-text-size="small"] .tour-card { zoom: 0.9; }
-html[data-text-size="large"] main, html[data-text-size="large"] .sheet-panel, html[data-text-size="large"] .tour-card { zoom: 1.12; }
-html[data-text-size="largest"] main, html[data-text-size="largest"] .sheet-panel, html[data-text-size="largest"] .tour-card { zoom: 1.25; }
+/* Text size (Profile, Look): what is inside the page grows or shrinks; the page itself keeps its place
+   (zooming the page box moved it over the list beside it), and the menus stay the same. */
+html[data-text-size="small"] :is(main, .sheet-panel, .tour-card) > * { zoom: 0.9; }
+html[data-text-size="large"] :is(main, .sheet-panel, .tour-card) > * { zoom: 1.12; }
+html[data-text-size="largest"] :is(main, .sheet-panel, .tour-card) > * { zoom: 1.25; }
 .text-size-sample { font-weight: 700; line-height: 1; }
 .segment[data-size="small"] .text-size-sample { font-size: 13px; }
 .segment[data-size="normal"] .text-size-sample { font-size: 16px; }

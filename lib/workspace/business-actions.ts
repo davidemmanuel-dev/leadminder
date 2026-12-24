@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/lib/auth/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { readFields, toFieldErrors } from "@/lib/validation/auth";
-import { businessSchema, LOGO_MAX_BYTES, LOGO_TYPES } from "@/lib/validation/workspace";
+import { businessSchema, LOGO_MAX_BYTES, LOGO_TYPES, looksLike } from "@/lib/validation/workspace";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 const FIELDS = ["name", "currency", "timezone", "phone", "email", "address"] as const;
@@ -42,6 +42,8 @@ export async function uploadLogo(_prev: FormState, formData: FormData): Promise<
   const ext = LOGO_TYPES[file.type as keyof typeof LOGO_TYPES];
   if (!ext) return { status: "error", message: "Use a PNG, JPG or WebP picture." };
   if (file.size > LOGO_MAX_BYTES) return { status: "error", message: "That picture is too big. Use one under 1 MB." };
+  // The type a browser reports can be faked; the first bytes of the file can't.
+  if (!looksLike(new Uint8Array(await file.slice(0, 12).arrayBuffer()), ext)) return { status: "error", message: "Use a PNG, JPG or WebP picture." };
 
   const workspaceId = await editableBusiness();
   if (!workspaceId) return NOT_ALLOWED;
@@ -75,3 +77,4 @@ export async function removeLogo(): Promise<FormState> {
   revalidatePath("/", "layout");
   return { status: "success", message: "Logo removed." };
 }
+

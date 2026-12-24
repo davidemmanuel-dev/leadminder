@@ -1,9 +1,25 @@
 import { headers } from "next/headers";
 
-/** The site's own address, for building links sent to people (emails, invitations). */
+/**
+ * The site's own address, for links sent to people (sign-up and password emails,
+ * invitations, the morning email). On Vercel it never comes from the request's
+ * Host header, which a visitor could fake to point an email link at another site.
+ * Set SITE_URL once the app has its own domain.
+ */
 export async function siteOrigin() {
+  const fixed = configuredOrigin(process.env);
+  if (fixed) return fixed;
+  // Running on your own computer: the address you opened.
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
+  const host = h.get("host") ?? "localhost:3000";
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  return local ? `http://${host}` : "http://localhost:3000";
+}
+
+/** SITE_URL, else the address Vercel gives this deployment. */
+export function configuredOrigin(env: Record<string, string | undefined>) {
+  if (env.SITE_URL) return new URL(env.SITE_URL).origin;
+  if (env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (env.VERCEL_URL) return `https://${env.VERCEL_BRANCH_URL ?? env.VERCEL_URL}`;
+  return null;
 }
