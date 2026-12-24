@@ -50,6 +50,7 @@ function choose(theme: Theme) {
 /** Keeps "Phone" in step when the phone itself switches between light and dark. */
 export function ThemeFollower() {
   useEffect(() => {
+    apply(); // The page shown after a crash starts without the choice.
     const query = window.matchMedia(DARK_QUERY);
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
