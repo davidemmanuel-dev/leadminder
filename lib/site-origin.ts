@@ -4,7 +4,7 @@ import { headers } from "next/headers";
  * The site's own address, for links sent to people (sign-up and password emails,
  * invitations, the morning email). On Vercel it never comes from the request's
  * Host header, which a visitor could fake to point an email link at another site.
- * Set SITE_URL once the app has its own domain.
+ * On Vercel the production address is the main domain (leadminder.com.ng); SITE_URL overrides it.
  */
 export async function siteOrigin() {
   const fixed = configuredOrigin(process.env);
