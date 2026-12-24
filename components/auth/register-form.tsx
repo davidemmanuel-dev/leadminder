@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { resendConfirmation, signUp } from "@/app/(auth)/actions";
 import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
@@ -39,9 +40,8 @@ export function RegisterForm() {
         defaultValue={state.values?.email}
         error={errors.email}
       />
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         label="Password"
         autoComplete="new-password"
         required
@@ -49,9 +49,8 @@ export function RegisterForm() {
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         error={errors.password}
       />
-      <Field
+      <PasswordField
         name="confirmPassword"
-        type="password"
         label="Confirm password"
         autoComplete="new-password"
         required

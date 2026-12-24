@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { alert } from "./helpers";
 
@@ -58,9 +59,36 @@ test.describe("route protection", () => {
 test.describe("public pages", () => {
   test("home page links to sign up and sign in", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Create your account" }).click();
+    await page.getByRole("link", { name: "Create your free account" }).first().click();
     await expect(page).toHaveURL("/register");
     await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    await page.goto("/");
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("the password can be shown and hidden again", async ({ page }) => {
+    await page.goto("/login");
+    const password = page.getByLabel("Password", { exact: true });
+    await password.fill("my-secret-1");
+    await expect(password).toHaveAttribute("type", "password");
+    const eye = page.getByRole("button", { name: "Show password" });
+    await eye.click();
+    await expect(password).toHaveAttribute("type", "text");
+    await expect(eye).toHaveAttribute("aria-pressed", "true");
+    await eye.click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
+
+  test("the front page and sign-in pages pass the accessibility check, and the app can be installed", async ({ page }) => {
+    for (const path of ["/", "/login", "/register", "/forgot-password"]) {
+      await page.goto(path);
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")}`)), path).toEqual([]);
+    }
+    const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+    expect(manifest).toMatchObject({ name: "LeadMinder", display: "standalone", start_url: "/today" });
+    for (const icon of manifest.icons) expect((await page.request.get(icon.src)).status(), icon.src).toBe(200);
   });
 
   test("register validates on the server and keeps typed values", async ({ page }) => {

@@ -16,6 +16,8 @@ import {
   CircleX,
   Clock,
   Download,
+  Eye,
+  EyeOff,
   Ellipsis,
   LogOut,
   Mail,
@@ -72,6 +74,8 @@ const ICONS = {
   pdf: FileDown,
   morning: Sunrise,
   close: X,
+  show: Eye,
+  hide: EyeOff,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

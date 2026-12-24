@@ -514,3 +514,23 @@
   .quote-page { max-width: none; padding: 0; }
   .quote-sheet { box-shadow: none; padding: 0; border-radius: 0; }
 }
+
+/* Front page (app/page.tsx). */
+.landing-kicker { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.landing-title { margin-top: 12px; font-size: 38px; line-height: 1.05; font-weight: 900; letter-spacing: -0.8px; text-wrap: balance; }
+.landing-heading { margin-top: 10px; max-width: 720px; font-size: 30px; line-height: 1.12; font-weight: 900; letter-spacing: -0.5px; text-wrap: balance; }
+.landing-lead { margin-top: 16px; max-width: 520px; font-size: 18px; line-height: 1.5; font-weight: 600; color: var(--ink-2); }
+.landing-band { background: var(--surface); border-block: 1px solid var(--line); }
+.landing-card { border: 1px solid var(--line); border-radius: 20px; background: var(--page); padding: 22px; }
+.landing-band .landing-card { background: var(--page); }
+.landing-step { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; background: var(--green-700); color: var(--on-green); font-size: 17px; font-weight: 900; }
+.landing-photo { width: 100%; height: auto; border-radius: 28px; object-fit: cover; background: var(--soft); }
+.landing-float { position: absolute; left: -12px; bottom: -28px; width: min(340px, 88%); border: 1px solid var(--line); border-radius: 20px; background: var(--raised); padding-bottom: 8px; box-shadow: var(--float); }
+.landing-header-cta { display: inline-flex; min-height: 40px; align-items: center; border-radius: 999px; background: var(--on-header); color: var(--header); padding-inline: 16px; font-size: 15px; font-weight: 800; }
+.landing-cta-light { display: inline-flex; min-height: 54px; align-items: center; border-radius: 999px; background: var(--on-header); color: var(--header); padding-inline: 26px; font-size: 17px; font-weight: 800; }
+@media (min-width: 768px) {
+  .landing-title { font-size: 56px; letter-spacing: -1.4px; }
+  .landing-heading { font-size: 40px; letter-spacing: -0.8px; }
+  .landing-float { left: -40px; bottom: -32px; }
+}
+.look-header .landing-lead { color: var(--header-sub); }
