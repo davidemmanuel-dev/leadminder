@@ -40,6 +40,7 @@ async function MoreContent() {
   const { id, name: businessName } = membership.workspace;
   const [teammates, messages, summary] = await Promise.all([listTeammates(id), listMessages(id), getSummarySetting(id, user.id)]);
   const links = [
+    { href: "/quotations", label: "Quotations", hint: "Every quotation you have made, and where it stands" },
     { href: "/more/business", label: "Business", hint: "Name, contact details, logo, currency and time zone" },
     { href: "/more/messages", label: "Ready-made messages", hint: `${messages.length} ${messages.length === 1 ? "message" : "messages"} for WhatsApp` },
     { href: "/more/summary", label: "Morning summary", hint: summary.enabled ? `Email at ${clockLabel(summary.sendAt)}` : "Off" },
