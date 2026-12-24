@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,9 +28,9 @@ export async function getBusiness(workspaceId: string): Promise<Business> {
 }
 
 /** A short-lived link to the logo in the private bucket, or null without one. */
-export async function logoUrl(path: string | null) {
+export const logoUrl = cache(async (path: string | null) => {
   if (!path) return null;
   const supabase = await createClient();
   const { data } = await supabase.storage.from("logos").createSignedUrl(path, 60 * 60 * 24);
   return data?.signedUrl ?? null;
-}
+});
