@@ -1,27 +1,105 @@
 @import "tailwindcss";
+@import "./motion.css";
+
+/*
+ * Theme. Dark mode follows a `dark` class on <html>, set before the page
+ * paints by the script in app/layout.tsx (System, Light or Dark, chosen with
+ * the theme switch). Components use the named colours below (bg-page,
+ * text-ink, border-line, bg-primary…) instead of raw greys, so every page
+ * switches theme without needing two sets of classes.
+ *
+ * Light: light pages, black sidebar, black buttons and main figure.
+ * Dark: dark pages, black sidebar, white buttons and main figure.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page: #f6f6f4;
+  --surface: #ffffff;
+  --sunken: #efefec;
+  --ink: #171717;
+  --ink-soft: #404040;
+  --muted: #6b6b6b;
+  --faint: #9a9a9a;
+  --line: #e5e5e3;
+  --line-strong: #d4d4d1;
+  --primary: #171717;
+  --primary-hover: #333333;
+  --primary-ink: #ffffff;
+  --hero: #171717;
+  --hero-ink: #ffffff;
+  --hero-muted: #a3a3a3;
+  --accent: #7c3aed;
+  --accent-soft: #ede9fe;
+  --danger: #dc2626;
+  --success: #047857;
+  --warn: #b45309;
+  --side-active: rgb(255 255 255 / 0.1);
+  --side-active-ink: #ffffff;
+  --side-active-icon: #c4b5fd;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #0d0d0d;
+  --surface: #171717;
+  --sunken: #121212;
+  --ink: #f5f5f5;
+  --ink-soft: #d4d4d4;
+  --muted: #a3a3a3;
+  --faint: #737373;
+  --line: #262626;
+  --line-strong: #3a3a3a;
+  --primary: #ffffff;
+  --primary-hover: #e5e5e5;
+  --primary-ink: #171717;
+  --hero: #ffffff;
+  --hero-ink: #171717;
+  --hero-muted: #6b6b6b;
+  --accent: #a78bfa;
+  --accent-soft: rgb(167 139 250 / 0.15);
+  --danger: #fca5a5;
+  --success: #6ee7b7;
+  --warn: #fcd34d;
+  --side-active: #ffffff;
+  --side-active-ink: #171717;
+  --side-active-icon: #7c3aed;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-hero: var(--hero);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-muted: var(--hero-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-side-active: var(--side-active);
+  --color-side-active-ink: var(--side-active-ink);
+  --color-side-active-icon: var(--side-active-icon);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -29,3 +107,4 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+

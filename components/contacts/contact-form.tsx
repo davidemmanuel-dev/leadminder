@@ -73,7 +73,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
       <TextareaField name="notes" label="Notes (optional)" rows={4} maxLength={5000} defaultValue={value("notes")} error={errors.notes} />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-slate-300 hover:text-white">
+        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-ink-soft hover:text-ink">
           Cancel
         </Link>
         <div className="sm:w-48">

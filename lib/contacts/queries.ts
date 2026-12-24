@@ -75,3 +75,17 @@ export async function listTeammates(workspaceId: string) {
   if (error) throw new Error("Could not load teammates");
   return (data ?? []).map((m) => ({ id: m.user_id, name: m.full_name || m.email }));
 }
+
+/** How many contacts the workspace has in each status, counted by the database. */
+export async function countContactsByLifecycle(workspaceId: string) {
+  const supabase = await createClient();
+  const count = async (lifecycle?: (typeof LIFECYCLES)[number]) => {
+    let query = supabase.from("contacts").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId);
+    if (lifecycle) query = query.eq("lifecycle", lifecycle);
+    const { count: n, error } = await query;
+    if (error) throw new Error("Could not count contacts");
+    return n ?? 0;
+  };
+  const [all, lead, customer, inactive] = await Promise.all([count(), count("lead"), count("customer"), count("inactive")]);
+  return { all, lead, customer, inactive };
+}

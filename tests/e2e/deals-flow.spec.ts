@@ -20,9 +20,9 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await expect(page).toHaveURL("/today");
 }
 
-/** A column of the pipeline board, found by its stage name. */
+/** A column of the pipeline board, found by its stage name (its label reads e.g. "Lost, 1 deal"). */
 function column(page: Page, stage: string) {
-  return page.getByRole("region", { name: new RegExp(`^${stage} \\(`) });
+  return page.getByRole("region", { name: new RegExp(`^${stage}, `) });
 }
 
 test("add deals, move them through the pipeline, win and lose; other businesses can't see them", async ({ browser }) => {
@@ -62,7 +62,8 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByText("Deal added.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByText("₦250,000.00")).toBeVisible();
+  // The amount appears twice: once for screen readers, once as animated digits.
+  await expect(page.getByText("₦250,000.00").first()).toBeVisible();
   const weddingUrl = page.url();
 
   // 3. Move it on from the deal page.
@@ -104,7 +105,8 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
 
   // 8. List view, filtered by stage.
   await page.goto("/deals?view=list&stage=won");
-  await expect(page.getByText("1 deal", { exact: true })).toBeVisible();
+  // The list's own count (the stat cards above also say "1 deal").
+  await expect(page.locator("p[aria-live=polite]")).toHaveText("1 deal");
   await expect(page.getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Logo refresh" })).toHaveCount(0);
 
@@ -118,7 +120,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.getByLabel("Value in NGN (optional)").fill("300000");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
-  await expect(page.getByText("₦300,000.00")).toBeVisible();
+  await expect(page.getByText("₦300,000.00").first()).toBeVisible();
 
   // 10. Another business cannot open the deal, even with the link.
   const otherContext = await browser.newContext();

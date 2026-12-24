@@ -14,7 +14,7 @@ export default function NewContactPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href="/contacts" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+        <Link href="/contacts" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
           <ArrowLeft aria-hidden="true" className="size-4" />
           Contacts
         </Link>

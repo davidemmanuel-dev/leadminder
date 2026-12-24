@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { inviteMember } from "@/app/(app)/team/actions";
 import { Field } from "@/components/ui/field";
+import { burstParticles } from "@/components/motion/burst";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -13,6 +14,7 @@ import { ROLE_LABELS } from "@/lib/workspace/roles";
 export function InviteForm({ roles }: { roles: Role[] }) {
   const [state, formAction, pending] = useActionState(inviteMember, initialFormState);
   const [copied, setCopied] = useState<string | null>(null);
+  const copyButton = useRef<HTMLButtonElement>(null);
   const errors = state.fieldErrors ?? {};
   const link = state.status === "success" ? state.values?.link : undefined;
 
@@ -20,6 +22,8 @@ export function InviteForm({ roles }: { roles: Role[] }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(text);
+      // Animation 18: a little burst of particles confirms the copy.
+      burstParticles(copyButton.current);
     } catch {
       setCopied(null);
     }
@@ -30,7 +34,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {link && (
         <div className="space-y-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4">
-          <p role="status" className="text-sm text-emerald-200">
+          <p role="status" className="text-sm text-success">
             {state.message}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -42,14 +46,17 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               readOnly
               value={link}
               onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200"
+              className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink"
             />
             <button
+              ref={copyButton}
               type="button"
               onClick={() => copy(link)}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-ink hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {copied === link ? "Copied" : "Copy link"}
+              <span key={copied === link ? "copied" : "copy"} className="lm-swap">
+                {copied === link ? "Copied" : "Copy link"}
+              </span>
             </button>
           </div>
         </div>

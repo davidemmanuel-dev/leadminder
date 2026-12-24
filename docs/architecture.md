@@ -105,6 +105,13 @@ Every business table has a `workspace_id`. Child tables reference parents with c
 - Reading: `lib/deals/queries.ts`. Writing: `lib/deals/actions.ts`, which take the workspace from `requireWorkspace()` and validate with `lib/validation/deal.ts`.
 - Adding a deal lists the workspace's first 1,000 contacts by name. For larger workspaces, use "Add deal" on the contact's page; a searchable picker can come later.
 
+## Design system
+
+- **Two themes.** Light: light pages, black sidebar, black buttons and main figure. Dark: dark pages, black sidebar, white buttons and main figure. The app follows the device's setting; the switch in the sidebar (System, Light, Dark) overrides it and is remembered in the browser (`lm-theme`). A tiny script in `app/layout.tsx` applies it before the page paints, so there is no flash.
+- **Named colours, not raw greys.** `app/globals.css` defines tokens such as `page`, `surface`, `sunken`, `ink`, `muted`, `line`, `primary`, `hero`, `accent`, `danger`, `success`, `warn`, each with a light and a dark value. Use them as Tailwind classes (`bg-surface`, `text-muted`…). The `dark:` variant follows the `dark` class on `<html>`.
+- **Shared components.** `components/ui/`: `ButtonLink`/`buttonClasses` (primary, secondary, ghost, danger), round `IconLink` buttons with a tooltip, `Badge` pills with a dot, `StatCard`, `Segmented` filters, `PageHeader`, `Initials`. `components/layout/`: sidebar menu, theme switch, quick-add button.
+- **Animations** (`app/motion.css`, `components/motion/`). The owner chose all 20 from a reference list: 3D tilt and edge glow on the main figure card, digits popping in on figures, label swaps and shimmering "Saving…" on buttons, confetti when a deal is won, a gooey quick-add button, an icon swap on the theme switch, a drawing tick on success toasts and the getting-started checklist, lifting avatar groups, a fanning card stack, a shake on fields with errors, search text dissolving when cleared, blurred cross-fade when a page loads, line-by-line title reveal, dropdown that grows from its button, toasts that leave faster than they arrive, particles when an invite link is copied, and arrows that grow on hover. Every animation is short, never blocks a click, and is switched off when the device asks for reduced motion.
+
 ## Future integrations (designed for, not built)
 
 - **Reminders:** a scheduled job finds due follow-ups and writes to an outbox table. Channels (email, push, WhatsApp) read the outbox.

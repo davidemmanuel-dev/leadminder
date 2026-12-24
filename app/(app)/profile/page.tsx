@@ -29,8 +29,8 @@ async function ProfileDetails() {
     <section className="space-y-4">
       <h2 className="text-lg font-semibold">Details</h2>
       <div>
-        <p className="text-sm font-medium text-slate-200">Email</p>
-        <p className="mt-1 text-slate-400">{user.email}</p>
+        <p className="text-sm font-medium text-ink">Email</p>
+        <p className="mt-1 text-muted">{user.email}</p>
       </div>
       <ProfileForm fullName={user.fullName} />
     </section>

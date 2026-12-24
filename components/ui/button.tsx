@@ -5,10 +5,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-violet-600 text-white hover:bg-violet-500",
-  secondary: "border border-slate-700 text-slate-200 hover:border-slate-600 hover:bg-slate-800/70",
-  ghost: "text-slate-300 hover:bg-slate-800/70 hover:text-white",
-  danger: "border border-red-500/40 text-red-200 hover:bg-red-500/10",
+  primary: "bg-primary text-primary-ink hover:bg-primary-hover",
+  secondary: "border border-line-strong text-ink hover:border-faint hover:bg-sunken",
+  ghost: "text-ink-soft hover:bg-sunken hover:text-ink",
+  danger: "border border-red-500/40 text-danger hover:bg-red-500/10",
 };
 
 const SIZES: Record<Size, string> = {
@@ -18,10 +18,11 @@ const SIZES: Record<Size, string> = {
 
 /**
  * The one button style for the whole app (also used for links that look like
- * buttons): violet filled for the main action, outlined for the rest.
+ * buttons): filled for the main action (black in light mode, white in dark),
+ * outlined for the rest.
  */
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", extra = "") {
-  return `inline-flex items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${extra}`;
+  return `inline-flex items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${extra}`;
 }
 
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: Variant; size?: Size };

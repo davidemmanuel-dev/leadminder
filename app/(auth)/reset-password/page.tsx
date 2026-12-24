@@ -32,7 +32,7 @@ async function ResetPasswordContent() {
           expired.
         </FormAlert>
         <p className="text-center text-sm">
-          <Link href="/forgot-password" className="font-medium text-violet-300 hover:text-violet-200">
+          <Link href="/forgot-password" className="font-medium text-accent hover:text-accent">
             Request a new reset link
           </Link>
         </p>

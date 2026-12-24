@@ -34,7 +34,7 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
   return (
     <>
       <div>
-        <Link href={`/deals/${deal.id}`} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+        <Link href={`/deals/${deal.id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
           <ArrowLeft aria-hidden="true" className="size-4" />
           {deal.title}
         </Link>

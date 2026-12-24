@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { ButtonLabel } from "@/components/ui/submit-button";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 
 type ActionButtonProps = {
@@ -34,10 +35,12 @@ export function ActionButton({ action, fields, children, pendingLabel, confirmMe
         disabled={pending}
         className={buttonClasses(tone === "danger" ? "danger" : "secondary", "sm")}
       >
-        {pending ? pendingLabel : children}
+        <ButtonLabel pending={pending} pendingLabel={pendingLabel}>
+          {children}
+        </ButtonLabel>
       </button>
       {state.status === "error" && state.message && (
-        <p role="alert" className="max-w-56 text-right text-xs text-red-300">
+        <p role="alert" className="max-w-56 text-right text-xs text-danger">
           {state.message}
         </p>
       )}

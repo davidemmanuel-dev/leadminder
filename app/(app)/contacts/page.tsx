@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import { Plus, Search } from "lucide-react";
+import { Plus, UserCheck, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLinks } from "@/components/contacts/contact-links";
 import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
-import { FormAlert } from "@/components/ui/form-alert";
+import { ArrowIcon } from "@/components/motion/arrow-icon";
+import { SearchBox } from "@/components/motion/search-box";
+import { Toast } from "@/components/motion/toast";
+import { IconLink } from "@/components/ui/icon-button";
+import { StatCard, StatGrid } from "@/components/ui/stat-card";
 import { Initials } from "@/components/ui/initials";
 import { PageHeader } from "@/components/ui/page-header";
 import { Segmented } from "@/components/ui/segmented";
-import { CONTACTS_PAGE_SIZE, listContacts } from "@/lib/contacts/queries";
+import { CONTACTS_PAGE_SIZE, countContactsByLifecycle, listContacts } from "@/lib/contacts/queries";
 import { contactFiltersSchema, type ContactFilters, type Lifecycle } from "@/lib/validation/contact";
 import { requireWorkspace } from "@/lib/workspace/current";
 
@@ -55,13 +59,25 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
   const { membership } = await requireWorkspace("/contacts");
   const raw = await searchParams;
   const filters = contactFiltersSchema.parse({ q: first(raw.q), status: first(raw.status), page: first(raw.page) });
-  const { contacts, total } = await listContacts(membership.workspace.id, filters);
+  const [{ contacts, total }, counts] = await Promise.all([
+    listContacts(membership.workspace.id, filters),
+    countContactsByLifecycle(membership.workspace.id),
+  ]);
   const pages = Math.max(1, Math.ceil(total / CONTACTS_PAGE_SIZE));
   const isFiltered = Boolean(filters.q || filters.status);
 
   return (
-    <div className="space-y-5">
-      {first(raw.deleted) && <FormAlert tone="success">The contact was deleted.</FormAlert>}
+    // Animation 12: the real content replaces the loading placeholders with a blurred cross-fade.
+    <div className="lm-reveal space-y-5">
+      {first(raw.deleted) && <Toast message="The contact was deleted." />}
+
+      {counts.all > 0 && (
+        <StatGrid>
+          <StatCard emphasis label="Leads" value={String(counts.lead)} hint="People you're still winning over" icon={<UserPlus className="size-4" />} />
+          <StatCard label="Customers" value={String(counts.customer)} hint="Have bought from you" icon={<UserCheck className="size-4" />} />
+          <StatCard label="All contacts" value={String(counts.all)} hint={`${counts.inactive} inactive`} icon={<Users className="size-4" />} />
+        </StatGrid>
+      )}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Segmented
@@ -75,21 +91,13 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
         />
         <form action="/contacts" method="get" role="search" className="flex gap-2 lg:w-96">
           {filters.status && <input type="hidden" name="status" value={filters.status} />}
-          <label htmlFor="contact-search" className="sr-only">
-            Search contacts
-          </label>
-          <div className="relative min-w-0 flex-1">
-            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-500" />
-            <input
-              id="contact-search"
-              name="q"
-              type="search"
-              defaultValue={filters.q}
-              maxLength={100}
-              placeholder="Name, phone, email or company"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pr-3 pl-9 text-white placeholder:text-slate-500 focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400"
-            />
-          </div>
+          <SearchBox
+            id="contact-search"
+            label="Search contacts"
+            defaultValue={filters.q}
+            placeholder="Name, phone, email or company"
+            clearHref={contactsHref({ status: filters.status })}
+          />
           <button type="submit" className={buttonClasses("secondary", "md", "py-2")}>
             Search
           </button>
@@ -100,50 +108,53 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
         <EmptyState filtered={isFiltered} />
       ) : (
         <>
-          <p className="text-sm text-slate-400" aria-live="polite">
+          <p className="text-sm text-muted" aria-live="polite">
             {total} {total === 1 ? "contact" : "contacts"}
             {isFiltered && " found"}
           </p>
-          <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/30">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {contacts.map((contact) => (
-              <li key={contact.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
+              <li key={contact.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-sunken sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <Initials name={contact.full_name} />
                   <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-white hover:text-violet-200 hover:underline">
+                    <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-ink hover:text-accent hover:underline">
                       {contact.full_name}
                     </Link>
                     <LifecycleBadge lifecycle={contact.lifecycle} />
                   </div>
-                  <p className="truncate text-sm text-slate-400">
+                  <p className="truncate text-sm text-muted">
                     {[contact.company_name, contact.phone, contact.email].filter(Boolean).join(" · ") || "No contact details yet"}
                   </p>
                   </div>
                 </div>
-                <ContactLinks
-                  name={contact.full_name}
-                  phone={contact.phone}
-                  email={contact.email}
-                  currency={membership.workspace.currency}
-                />
+                <div className="flex items-center gap-2">
+                  <ContactLinks
+                    name={contact.full_name}
+                    phone={contact.phone}
+                    email={contact.email}
+                    currency={membership.workspace.currency}
+                  />
+                  <IconLink href={`/contacts/${contact.id}`} label={`Open ${contact.full_name}`} icon={<ArrowIcon />} />
+                </div>
               </li>
             ))}
           </ul>
           {pages > 1 && (
             <nav aria-label="Pages" className="flex items-center justify-between text-sm">
               {filters.page > 1 ? (
-                <Link href={contactsHref({ ...filters, page: filters.page - 1 })} className="text-violet-300 hover:text-violet-200">
+                <Link href={contactsHref({ ...filters, page: filters.page - 1 })} className="text-accent hover:text-accent">
                   ← Previous
                 </Link>
               ) : (
                 <span />
               )}
-              <span className="text-slate-400">
+              <span className="text-muted">
                 Page {filters.page} of {pages}
               </span>
               {filters.page < pages ? (
-                <Link href={contactsHref({ ...filters, page: filters.page + 1 })} className="text-violet-300 hover:text-violet-200">
+                <Link href={contactsHref({ ...filters, page: filters.page + 1 })} className="text-accent hover:text-accent">
                   Next →
                 </Link>
               ) : (
@@ -159,19 +170,19 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
 
 function EmptyState({ filtered }: { filtered: boolean }) {
   return (
-    <section className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
+    <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
       {filtered ? (
         <>
           <h2 className="text-lg font-semibold">No contacts match</h2>
-          <p className="mt-2 text-slate-400">Try a different search or status.</p>
-          <Link href="/contacts" className="mt-4 inline-block font-medium text-violet-300 hover:text-violet-200">
+          <p className="mt-2 text-muted">Try a different search or status.</p>
+          <Link href="/contacts" className="mt-4 inline-block font-medium text-accent hover:text-accent">
             Clear filters
           </Link>
         </>
       ) : (
         <>
           <h2 className="text-lg font-semibold">No contacts yet</h2>
-          <p className="mx-auto mt-2 max-w-prose text-slate-400">
+          <p className="mx-auto mt-2 max-w-prose text-muted">
             Add the people you&apos;re talking to, so you never lose track of a lead.
           </p>
           <ButtonLink href="/contacts/new" className="mt-4">
@@ -187,9 +198,9 @@ function EmptyState({ filtered }: { filtered: boolean }) {
 function ListSkeleton() {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="h-11 rounded-lg bg-slate-900" />
+      <div className="h-11 rounded-lg bg-surface" />
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-16 rounded-lg bg-slate-900" />
+        <div key={i} className="h-16 rounded-lg bg-surface" />
       ))}
     </div>
   );

@@ -149,3 +149,16 @@ export async function listContactOptions(workspaceId: string) {
     name: c.company_name ? `${c.full_name} (${c.company_name})` : c.full_name,
   }));
 }
+
+/** How many open deals are past their expected close date, given today's date (YYYY-MM-DD) in the workspace's time zone. */
+export async function countOverdueDeals(workspaceId: string, today: string) {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("deals")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+    .in("stage", [...OPEN_STAGES])
+    .lt("expected_close_date", today);
+  if (error) throw new Error("Could not load deals");
+  return count ?? 0;
+}

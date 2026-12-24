@@ -11,14 +11,14 @@ type Option = { key: string; href: string; label: ReactNode; active: boolean };
 export function Segmented({ label, options }: { label: string; options: Option[] }) {
   return (
     <nav aria-label={label} className="max-w-full overflow-x-auto">
-      <div className="inline-flex gap-1 rounded-xl border border-slate-800 bg-slate-900/60 p-1">
+      <div className="inline-flex gap-1 rounded-xl border border-line bg-surface p-1">
         {options.map((o) => (
           <Link
             key={o.key}
             href={o.href}
             aria-current={o.active ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-violet-400 ${
-              o.active ? "bg-violet-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+              o.active ? "bg-primary text-primary-ink" : "text-ink-soft hover:bg-sunken hover:text-ink"
             }`}
           >
             {o.label}

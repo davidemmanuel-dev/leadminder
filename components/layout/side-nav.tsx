@@ -30,10 +30,10 @@ export function SideNav({ className = "" }: { className?: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-violet-400 ${
-                  active ? "bg-violet-500/15 text-violet-100" : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                  active ? "bg-side-active text-side-active-ink" : "text-neutral-400 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <Icon aria-hidden="true" className={`size-4 ${active ? "text-violet-300" : "text-slate-400"}`} />
+                <Icon aria-hidden="true" className={`size-4 ${active ? "text-side-active-icon" : "text-neutral-500"}`} />
                 {label}
               </Link>
             </li>

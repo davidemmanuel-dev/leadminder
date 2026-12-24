@@ -28,7 +28,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(ownerPage).toHaveURL("/today");
 
   // 2. They invite a teammate and get a link to send.
-  await ownerPage.getByRole("link", { name: "Team" }).click();
+  await ownerPage.getByRole("link", { name: "Team", exact: true }).click();
   await expect(ownerPage.getByText("You are an owner")).toBeVisible();
   await ownerPage.getByLabel("Email address").fill(teammate.email);
   await ownerPage.getByRole("button", { name: "Create invitation link" }).click();

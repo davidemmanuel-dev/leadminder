@@ -53,7 +53,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 - Deals: pages in `app/(app)/deals/` (board and list views; stages change with a drop-down and button, no drag-and-drop), reads in `lib/deals/queries.ts`, Server Actions in `lib/deals/actions.ts`, validation in `lib/validation/deal.ts`. Money is an exact decimal string end to end: totals come from the database functions `deal_stage_totals` and `deal_open_pipeline_total`, and `lib/format/money.ts` only formats (ADR 0004).
 - Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 
-UI style so far: dark `slate-950` background with `violet` accents.
+UI style: light and dark themes (see "Design system" in `docs/architecture.md`). Use the named colours from `app/globals.css` (`bg-page`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-primary`…), never raw greys, so both themes keep working. The sidebar is black in both themes. Shared pieces: `components/ui/` (buttons, badges, stat cards, segmented filters) and `components/motion/` (animations, all off under reduced motion).
 
 ## Project docs
 

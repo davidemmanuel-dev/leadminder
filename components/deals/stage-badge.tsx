@@ -17,11 +17,11 @@ export function StageBadge({ stage }: { stage: Stage }) {
 
 /** The colour of a stage's dot, for column headings on the board. */
 export const STAGE_DOT: Record<Stage, string> = {
-  new: "bg-slate-400",
-  contacted: "bg-sky-400",
-  qualified: "bg-indigo-400",
-  proposal_sent: "bg-violet-400",
-  negotiation: "bg-amber-400",
-  won: "bg-emerald-400",
-  lost: "bg-red-400",
+  new: "bg-neutral-400",
+  contacted: "bg-sky-500",
+  qualified: "bg-indigo-500",
+  proposal_sent: "bg-violet-500",
+  negotiation: "bg-amber-500",
+  won: "bg-emerald-500",
+  lost: "bg-red-500",
 };

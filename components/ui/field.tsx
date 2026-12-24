@@ -16,26 +16,28 @@ export function Field({ name, label, error, hint, id, className, ...input }: Fie
 
   return (
     <div>
-      <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-slate-200">
+      <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-ink">
         {label}
       </label>
       <input
+        // Animation 10: a field with an error shakes, each swing smaller than the last.
+        key={error ? `error:${error}` : "ok"}
         id={inputId}
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`w-full rounded-lg border bg-slate-900 px-4 py-3 text-white outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-violet-400 ${
-          error ? "border-red-400" : "border-slate-700 focus:border-violet-400"
-        } ${className ?? ""}`}
+        className={`w-full rounded-lg border bg-surface px-4 py-3 text-ink outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent ${
+          error ? "border-danger" : "border-line-strong focus:border-accent"
+        } ${error ? "lm-shake" : ""} ${className ?? ""}`}
         {...input}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-slate-400">
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-red-300">
+        <p id={errorId} className="mt-1.5 text-sm text-danger">
           {error}
         </p>
       )}

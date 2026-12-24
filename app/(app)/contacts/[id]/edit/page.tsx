@@ -31,7 +31,7 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${contact.id}`} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+        <Link href={`/contacts/${contact.id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
           <ArrowLeft aria-hidden="true" className="size-4" />
           {contact.full_name}
         </Link>
