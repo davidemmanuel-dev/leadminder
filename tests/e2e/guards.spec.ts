@@ -72,7 +72,7 @@ test.describe("public pages", () => {
     const password = page.getByLabel("Password", { exact: true });
     await password.fill("my-secret-1");
     await expect(password).toHaveAttribute("type", "password");
-    const eye = page.getByRole("button", { name: "Show password" });
+    const eye = page.getByRole("button", { name: "Show what you typed" });
     await eye.click();
     await expect(password).toHaveAttribute("type", "text");
     await expect(eye).toHaveAttribute("aria-pressed", "true");
@@ -83,6 +83,9 @@ test.describe("public pages", () => {
   test("the front page and sign-in pages pass the accessibility check, and the app can be installed", async ({ page }) => {
     for (const path of ["/", "/login", "/register", "/forgot-password"]) {
       await page.goto(path);
+      // Let the page finish fading in, or the colours are measured half-way.
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
       expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")}`)), path).toEqual([]);
     }

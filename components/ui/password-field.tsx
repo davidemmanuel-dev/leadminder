@@ -40,7 +40,7 @@ export function PasswordField({ name, label, error, hint, id, className, ...inpu
           type="button"
           aria-controls={inputId}
           aria-pressed={shown}
-          aria-label="Show password"
+          aria-label="Show what you typed"
           title={shown ? "Hide" : "Show"}
           onClick={() => setShown(!shown)}
           className="absolute inset-y-0 right-1 my-auto flex size-11 items-center justify-center rounded-full text-ink-2 hover:text-ink"
