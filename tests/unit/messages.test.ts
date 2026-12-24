@@ -34,4 +34,8 @@ it("needs a name and some words", () => {
 it("names the message in the history", () => {
   expect(activityLabel({ kind: "whatsapp", detail: "Quote ready" })).toBe("WhatsApp: Quote ready");
   expect(activityLabel({ kind: "whatsapp", detail: null })).toBe("WhatsApp: your own message");
+  expect(activityLabel({ kind: "deal_added", detail: "Wedding website" })).toBe("New deal: Wedding website");
+  expect(activityLabel({ kind: "deal_won", detail: "Wedding website: Contacted → Won" })).toBe("Wedding website: Contacted → Won");
+  expect(activityLabel({ kind: "quote_added", detail: "Q-0001 · Website" })).toBe("Quotation made: Q-0001 · Website");
+  expect(activityLabel({ kind: "label_changed", detail: "New lead → Customer" })).toBe("New lead → Customer");
 });

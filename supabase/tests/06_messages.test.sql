@@ -46,7 +46,7 @@ select throws_ok('select * from public.activities', '42501', null, 'Anonymous: c
 set local role authenticated;
 set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
 select results_eq('select title from public.message_templates', $$ values ('Alpha hello') $$, 'A member sees only their workspace''s messages');
-select results_eq('select detail from public.activities', $$ values ('Alpha hello') $$, 'A member sees only their workspace''s history');
+select results_eq($$ select detail from public.activities where kind = 'whatsapp' $$, $$ values ('Alpha hello') $$, 'A member sees only their workspace''s history');
 select results_eq(
   $$ insert into public.message_templates (workspace_id, title, body) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Quote', 'Ready') returning created_by $$,
   $$ values ('55555555-5555-5555-5555-555555555555'::uuid) $$, 'A member can add a message; its creator is recorded');

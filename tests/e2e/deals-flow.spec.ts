@@ -138,8 +138,10 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
 
   await page.goto(adaUrl);
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Logo refresh" })).toBeVisible();
+  // Ada's deals (her history now also links to them).
+  const adaDeals = page.getByRole("region", { name: "Deals", exact: true });
+  await expect(adaDeals.getByRole("link", { name: /^Wedding website/ })).toBeVisible();
+  await expect(adaDeals.getByRole("link", { name: /^Logo refresh/ })).toBeVisible();
 
   // 8. List view, filtered by stage.
   await page.goto("/deals?stage=won");

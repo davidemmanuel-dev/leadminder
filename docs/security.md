@@ -99,6 +99,13 @@ For every application table:
 - Accepted and rejected quotations are final: the database refuses changes to their items (`quotation_locked`).
 - Tests: `supabase/tests/09_quotations.test.sql` (31 checks).
 
+## Client history: how it is written (M7)
+
+- Migration `supabase/migrations/20261224140000_client_history.sql`; undo script (deletes the lines the database wrote): `supabase/rollbacks/20261224140000_client_history_down.sql`.
+- The database writes a line in `activities` itself when a client is added or changes label, when a deal is added, moves stage, or is won or lost, and when a quotation is made or changes status. These lines come only from triggers, in the business of the row that changed and in the name of the person who changed it.
+- People can still add only WhatsApp lines, and nobody can edit or delete a line. A line's link to a deal or quotation stays inside the same business and is cleared (the line stays) when that deal or quotation is deleted.
+- Tests: `supabase/tests/10_client_history.test.sql` (15 checks).
+
 ## Known open items
 
 | Item | Status |

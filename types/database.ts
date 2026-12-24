@@ -41,9 +41,11 @@ export type Database = {
           contact_id: string
           created_at: string
           created_by: string | null
+          deal_id: string | null
           detail: string | null
           id: string
           kind: string
+          quotation_id: string | null
           workspace_id: string
         }
         ComputedFields: never
@@ -51,18 +53,22 @@ export type Database = {
           contact_id: string
           created_at?: string
           created_by?: string | null
+          deal_id?: string | null
           detail?: string | null
           id?: string
           kind: string
+          quotation_id?: string | null
           workspace_id: string
         }
         Update: {
           contact_id?: string
           created_at?: string
           created_by?: string | null
+          deal_id?: string | null
           detail?: string | null
           id?: string
           kind?: string
+          quotation_id?: string | null
           workspace_id?: string
         }
         Relationships: [

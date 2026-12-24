@@ -76,4 +76,12 @@ test("make a quotation from a deal, with exact totals, send it, accept it and pr
   await page.getByRole("link", { name: "Back to the quotation" }).click();
   await page.getByRole("link", { name: "Wedding website" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("link", { name: /Q-0001 · Wedding website/ })).toBeVisible();
+
+  // 8. Ada's history was written by the database: the deal and the quotation.
+  await page.goto("/contacts");
+  await page.getByRole("link", { name: /^Ada Obi/ }).filter({ visible: true }).first().click();
+  const history = page.getByRole("region", { name: "Notes and history" });
+  await expect(history).toContainText("New deal: Wedding website");
+  await expect(history).toContainText("Q-0001 · Wedding website: Accepted");
+  await expect(history).toContainText("Added as New lead");
 });

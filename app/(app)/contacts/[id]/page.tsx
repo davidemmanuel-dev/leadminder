@@ -15,7 +15,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { BackLink } from "@/components/ui/back-link";
 import { Fold } from "@/components/ui/fold";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { deleteContact } from "@/lib/contacts/actions";
@@ -28,7 +28,7 @@ import { firstName } from "@/lib/format/name";
 import { formatPhone } from "@/lib/format/phone";
 import { listContactActivity, listMessages } from "@/lib/messages/queries";
 import { STAGE_LABELS } from "@/lib/validation/deal";
-import { activityLabel } from "@/lib/validation/message";
+import { activityLabel, SYSTEM_KINDS } from "@/lib/validation/message";
 import { QuotationList } from "@/components/quotations/quotation-parts";
 import { createQuotation } from "@/lib/quotations/actions";
 import { listQuotations } from "@/lib/quotations/queries";
@@ -87,7 +87,15 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
   const day = (timestamp: string) => shortDay(todayIn(timezone, new Date(timestamp)), now.today);
   const history = [
     ...followUps.done.map((f) => ({ id: f.id, at: f.completed_at ?? "", icon: "tick" as const, text: f.outcome ?? f.title, about: f.outcome ? f.title : "Followed up" })),
-    ...activity.map((a) => ({ id: a.id, at: a.created_at, icon: "whatsapp" as const, text: activityLabel(a), about: null })),
+    ...activity.map((a) => ({
+      id: a.id,
+      at: a.created_at,
+      icon: HISTORY_ICONS[a.kind] ?? ("whatsapp" as const),
+      text: activityLabel(a),
+      about: null,
+      system: SYSTEM_KINDS.includes(a.kind),
+      href: a.quotation_id ? `/quotations/${a.quotation_id}` : a.deal_id ? `/deals/${a.deal_id}` : undefined,
+    })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const soonest = followUps.open.at(0);
   const nowDue = soonest && dueState(soonest, now) !== "upcoming";
@@ -165,14 +173,29 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         <Section id="notes" title="Notes and history" action={{ href: `/contacts/${contact.id}/edit`, label: contact.notes ? "Change notes" : "Add notes" }}>
           {contact.notes && <p className={`${BUBBLE} max-w-[92%]`}>{contact.notes}</p>}
           {history.length > 0 ? (
-            <ul className="flex flex-col gap-2.5 pt-3">
-              {history.map((item) => (
-                <Moment key={item.id} {...item} when={day(item.at)} />
-              ))}
-            </ul>
+            <>
+              <ul className="flex flex-col gap-2.5 pt-3">
+                {history.slice(0, RECENT_HISTORY).map((item) => (
+                  <Moment key={item.id} {...item} when={day(item.at)} />
+                ))}
+              </ul>
+              {history.length > RECENT_HISTORY && (
+                <div className="pt-3">
+                  <Fold label={`Show ${history.length - RECENT_HISTORY} earlier`}>
+                    <ul className="flex flex-col gap-2.5">
+                      {history.slice(RECENT_HISTORY).map((item) => (
+                        <Moment key={item.id} {...item} when={day(item.at)} />
+                      ))}
+                    </ul>
+                  </Fold>
+                </div>
+              )}
+            </>
           ) : (
             <p className="look-body pt-2 text-ink-2">
-              {contact.notes ? "Messages you send and follow-ups you finish will show here." : `Write down what ${first} needs, so you remember next time. Messages and finished follow-ups show here too.`}
+              {contact.notes
+                ? "Messages, follow-ups, deals and quotations with them will show here."
+                : `Write down what ${first} needs, so you remember next time. Messages, follow-ups, deals and quotations show here too.`}
             </p>
           )}
         </Section>
@@ -232,10 +255,48 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
   );
 }
 
-type MomentProps = { icon: "tick" | "whatsapp"; text: string; about: string | null; when: string };
+type MomentProps = { icon: IconName; text: string; about: string | null; when: string; system?: boolean; href?: string };
 
-/** One thing that happened, like in a chat: what you sent is on the right, what you wrote down is on the left. */
-function Moment({ icon, text, about, when }: MomentProps) {
+/** Newest lines shown at once; older ones fold away. */
+const RECENT_HISTORY = 12;
+
+const HISTORY_ICONS: Record<string, IconName> = {
+  client_added: "clients",
+  label_changed: "clients",
+  deal_added: "deals",
+  deal_stage: "deals",
+  deal_won: "won",
+  deal_lost: "lost",
+  quote_added: "quote",
+  quote_status: "quote",
+};
+
+/**
+ * One thing that happened, like in a chat: what you sent is on the right, what
+ * you wrote down is on the left, and what the app noted by itself (a deal moved,
+ * a quotation sent) sits in the middle, linking to it.
+ */
+function Moment({ icon, text, about, when, system, href }: MomentProps) {
+  if (system) {
+    const inner = (
+      <>
+        <Icon name={icon} className="size-3.5 shrink-0" />
+        <span className="wrap-anywhere">{text}</span>
+        <span className="num shrink-0 text-ink-3">· {when}</span>
+      </>
+    );
+    return (
+      <li className="flex justify-center">
+        {href ? (
+          <Link href={href} className="small inline-flex max-w-[92%] items-center gap-1.5 rounded-full bg-soft px-3 py-1.5 font-semibold text-ink-2 hover:text-ink">
+            {inner}
+          </Link>
+        ) : (
+          <span className="small inline-flex max-w-[92%] items-center gap-1.5 rounded-full bg-soft px-3 py-1.5 font-semibold text-ink-2">{inner}</span>
+        )}
+      </li>
+    );
+  }
   const sent = icon === "whatsapp";
   return (
     <li className={`flex max-w-[86%] flex-col gap-0.5 px-3.5 py-2.5 ${sent ? "self-end rounded-[16px_4px_16px_16px] bg-green-50" : "self-start rounded-[4px_16px_16px_16px] bg-soft"}`}>

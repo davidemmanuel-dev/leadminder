@@ -21,11 +21,11 @@ export async function listContactActivity(workspaceId: string, contactId: string
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("activities")
-    .select("id, kind, detail, created_at")
+    .select("id, kind, detail, created_at, deal_id, quotation_id")
     .eq("workspace_id", workspaceId)
     .eq("contact_id", contactId)
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(60);
   if (error) throw new Error("Could not load history");
   return data;
 }
