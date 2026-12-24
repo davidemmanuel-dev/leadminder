@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -13,9 +14,10 @@ export type CurrentUser = {
 /**
  * Returns the signed-in user, verified from the session token, or null.
  * Uses getClaims(), which checks the token's signature. Never use getSession()
- * on the server to decide who someone is.
+ * on the server to decide who someone is. Asked once per request: the layout
+ * and the page share the answer.
  */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
@@ -27,7 +29,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const touredApp = metadata.toured_app === true;
 
   return { id: claims.sub, email: claims.email ?? "", fullName, touredApp };
-}
+});
 
 /** Returns the signed-in user, or sends the visitor to the login page. */
 export async function requireUser(nextPath?: string): Promise<CurrentUser> {
