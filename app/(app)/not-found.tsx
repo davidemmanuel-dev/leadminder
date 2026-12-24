@@ -23,7 +23,7 @@ export default function NotFound() {
   return (
     <>
       <TopBar current={tab} />
-      <main className="mx-auto max-w-[640px] px-4 pt-6 sm:px-6">{message}</main>
+      <main id="content" className="mx-auto max-w-[640px] px-4 pt-6 sm:px-6">{message}</main>
     </>
   );
 }

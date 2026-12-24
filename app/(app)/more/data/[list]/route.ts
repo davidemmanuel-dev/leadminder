@@ -1,18 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { csvFileName, toCsv } from "@/lib/export/csv";
-import { todayIn } from "@/lib/format/date";
+import { exportFileName, toCsv } from "@/lib/export/csv";
+import { makePdf } from "@/lib/export/pdf";
+import { pdfView, type Sheet } from "@/lib/export/pdf-views";
+import { formatDateOnly, todayIn } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-// The business's data as CSV files (product requirements: "Data rights").
+// The business's data as CSV files, or PDF with ?format=pdf (product requirements: "Data rights").
 // Owners and admins only; every read goes through Row Level Security, and the
 // business is the one the server resolved, never one sent by the browser.
 // Money and quantities are read as text so they stay exact (ADR 0004).
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-type Sheet = { header: string[]; rows: (string | number | null)[][] };
 
 const LIMIT = 50_000;
+const TITLES: Record<string, string> = { clients: "Clients", deals: "Deals", quotations: "Quotations", "follow-ups": "Follow-ups" };
+const NOUNS: Record<string, [string, string]> = { clients: ["client", "clients"], deals: ["deal", "deals"], quotations: ["quotation", "quotations"], "follow-ups": ["follow-up", "follow-ups"] };
 const LIFECYCLE: Record<string, string> = { lead: "New lead", customer: "Customer", inactive: "Inactive" };
 
 async function teammates(supabase: Supabase, workspaceId: string) {
@@ -104,26 +107,38 @@ const SHEETS: Record<string, (supabase: Supabase, workspaceId: string) => Promis
   },
 };
 
-export async function GET(_request: NextRequest, ctx: RouteContext<"/more/data/[list]">) {
+export async function GET(request: NextRequest, ctx: RouteContext<"/more/data/[list]">) {
   const { list } = await ctx.params;
   const sheet = SHEETS[list];
   if (!sheet) return new NextResponse("Not found", { status: 404 });
+  const asPdf = request.nextUrl.searchParams.get("format") === "pdf";
 
   const { membership } = await requireWorkspace("/more/data");
   if (membership.role === "member") return new NextResponse("Only owners and admins can download the business's data.", { status: 403 });
 
   const supabase = await createClient();
-  const { id, name, timezone } = membership.workspace;
+  const { id, name, timezone, logo_path } = membership.workspace;
+  const today = todayIn(timezone);
   try {
-    const { header, rows } = await sheet(supabase, id);
-    return new NextResponse(toCsv(header, rows), {
-      headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${csvFileName(name, list, todayIn(timezone))}"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
+    const rows = await sheet(supabase, id);
+    if (!asPdf) {
+      return new NextResponse(toCsv(rows.header, rows.rows), { headers: fileHeaders("text/csv; charset=utf-8", exportFileName(name, list, today, "csv")) });
+    }
+    const pdf = await makePdf({ business: name, title: TITLES[list], noun: NOUNS[list], date: formatDateOnly(today), logo: await logoBytes(supabase, logo_path), ...pdfView(list, rows, timezone) });
+    return new NextResponse(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: "application/pdf" }), { headers: fileHeaders("application/pdf", exportFileName(name, list, today, "pdf")) });
   } catch {
     return new NextResponse("We couldn't make the file. Please try again.", { status: 500 });
   }
+}
+
+function fileHeaders(type: string, fileName: string) {
+  return { "Content-Type": type, "Content-Disposition": `attachment; filename="${fileName}"`, "Cache-Control": "private, no-store" };
+}
+
+/** The business's logo for the top of the PDF. PDFs take PNG and JPEG; other kinds are left out. */
+async function logoBytes(supabase: Supabase, logoPath: string | null) {
+  const type = logoPath?.endsWith(".png") ? "png" : logoPath?.endsWith(".jpg") ? "jpg" : null;
+  if (!logoPath || !type) return null;
+  const { data } = await supabase.storage.from("logos").download(logoPath);
+  return data ? { bytes: new Uint8Array(await data.arrayBuffer()), type } as const : null;
 }

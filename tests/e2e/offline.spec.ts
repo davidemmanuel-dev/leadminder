@@ -6,7 +6,7 @@ test.skip(!process.env.MAILPIT_URL, "Needs the local Supabase stack");
 test("losing the connection never throws you out or loses your typing", async ({ page, context }) => {
   await registerAndConfirm(page, { name: "Tolu Designs", email: `offline-${Date.now()}@example.com`, password: "offline-password-123" });
   await page.getByLabel("Business name").fill("Tolu Designs");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
   await page.waitForLoadState("networkidle");

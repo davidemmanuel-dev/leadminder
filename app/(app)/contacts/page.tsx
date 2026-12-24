@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
@@ -46,7 +47,7 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
       fallback={
         <>
           <TopBar current="/contacts" search={false} />
-          <main className={LIST}>
+          <main id="content" className={LIST}>
             <h1 className="look-title flex min-h-11 items-center px-4 pt-3.5 sm:px-6">Clients</h1>
             <div className="px-4 pt-3.5 sm:px-6">
               <ListSkeleton label="Loading your clients" avatars />
@@ -80,7 +81,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
     <>
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
       <TopBar current="/contacts" business={businessName} search={false} />
-      <main className={empty ? LIST : `${LIST} desk-page`}>
+      <main id="content" className={empty ? LIST : `${LIST} desk-page`}>
         {empty ? (
           <>
             <h1 className="sr-only">Clients</h1>
@@ -91,6 +92,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             <div className="page-top px-4 sm:px-6">
               <DeskHeader
                 title="Clients"
+                tip={TIPS.clients}
                 description="Everyone you're talking to: leads, customers and past clients."
                 actions={
                   <>

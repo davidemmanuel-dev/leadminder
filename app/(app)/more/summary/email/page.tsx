@@ -24,7 +24,7 @@ export default function SummaryEmailPage() {
       fallback={
         <>
           <TopBar current="/more" />
-          <main className={PAGE}>
+          <main id="content" className={PAGE}>
             {TITLE}
             <ListSkeleton label="Loading the email" />
           </main>
@@ -43,7 +43,7 @@ async function Email() {
   return (
     <>
       <TopBar current="/more" business={membership.workspace.name} />
-      <main className={`${PAGE} animate-slide-in`}>
+      <main id="content" className={`${PAGE} animate-slide-in`}>
         {TITLE}
         <p className="look-body text-ink-2">This is what you&apos;ll get if nothing changes before then.</p>
         <div className="pt-5 pb-3">

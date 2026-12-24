@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import { Suspense } from "react";
 import { Page } from "@/components/look/page";
 import { Section } from "@/components/look/section";
-import { Icon } from "@/components/ui/icon";
+import { SettingsIcon } from "@/components/look/settings-list";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ConfirmDelete } from "@/components/workspace/confirm-delete";
 import { deleteBusiness } from "@/lib/workspace/data-actions";
@@ -10,9 +12,11 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Your data" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Your data" };
+const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Your data", tip: TIPS.data };
 
-const FILES = [
+const ICONS = { clients: "clients", deals: "deals", quotations: "quote", "follow-ups": "late" } as const satisfies Record<string, IconName>;
+
+const FILES: { list: keyof typeof ICONS; label: string; hint: string }[] = [
   { list: "clients", label: "Clients", hint: "Names, phone numbers, emails, labels and notes" },
   { list: "deals", label: "Deals", hint: "Every deal, its value, stage and client" },
   { list: "quotations", label: "Quotations", hint: "One line per item, with each quotation's totals" },
@@ -42,29 +46,37 @@ async function DataContent() {
     <Page {...PAGE} business={name}>
       <p className="look-body text-ink-2">
         {canDownload
-          ? `Download ${name}'s data as spreadsheet files. They open in Excel, Google Sheets or Numbers.`
+          ? `Download ${name}'s lists to keep a copy, print them or use them somewhere else.`
           : "Only owners and admins can download the business's data."}
       </p>
 
       {canDownload && (
         <Section id="download" title="Download">
-          <ul className="-mx-4 sm:-mx-6">
+          <ul className="settings-card">
             {FILES.map(({ list, label, hint }) => (
-              <li key={list}>
-                {/* A plain link: the browser saves the file. */}
-                <a href={`/more/data/${list}`} download className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-green-50 sm:rounded-card sm:px-6">
-                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-soft text-ink-2">
-                    <Icon name="import" className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
+              <li key={list} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <SettingsIcon name={ICONS[list]} />
+                  <span className="min-w-0">
                     <span className="look-name block">{label}</span>
                     <span className="look-body block text-ink-2">{hint}</span>
                   </span>
-                  <span className="small font-bold text-ink-2">CSV</span>
-                </a>
+                </div>
+                {/* Plain links: the browser saves the file. */}
+                <div className="flex gap-2 pl-[54px] sm:pl-0">
+                  <a href={`/more/data/${list}?format=pdf`} download className="pill" aria-label={`Download ${label.toLowerCase()} as PDF`}>
+                    <Icon name="pdf" className="size-4" />
+                    PDF
+                  </a>
+                  <a href={`/more/data/${list}`} download className="pill" aria-label={`Download ${label.toLowerCase()} as a spreadsheet (CSV)`}>
+                    <Icon name="import" className="size-4" />
+                    Spreadsheet
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
+          <p className="look-body px-1 pt-3 text-ink-2">PDF is best for reading and printing. Spreadsheet (CSV) opens in Excel, Google Sheets or Numbers, with every detail.</p>
         </Section>
       )}
 

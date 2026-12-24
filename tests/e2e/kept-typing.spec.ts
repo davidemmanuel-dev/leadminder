@@ -15,7 +15,7 @@ const KEPT = "You're signed in again. We kept what you typed.";
 async function setUp(page: Page, user: User) {
   await registerAndConfirm(page, user);
   await page.getByLabel("Business name").fill("Ngozi Cakes");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 }
 
@@ -151,7 +151,7 @@ test("kept typing is never shown to someone else, or after signing out on purpos
 
   // Typing, then choosing Sign out, forgets it. (Leaving the form does too.)
   await seen(page, "Full name").fill("Another Client");
-  await page.getByRole("link", { name: "More", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Profile", exact: true }).filter({ visible: true }).click();
   await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("You've been signed out.")).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain("Another Client");

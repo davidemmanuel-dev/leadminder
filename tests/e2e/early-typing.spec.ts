@@ -20,7 +20,7 @@ async function openSlowly(page: Page, path: string) {
 test("typing before the page has finished loading is kept", async ({ page }) => {
   await registerAndConfirm(page, { name: "Tolu Designs", email: `early-${Date.now()}@example.com`, password: "early-password-123" });
   await page.getByLabel("Business name").fill("Tolu Designs");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 
   let arrive = await openSlowly(page, "/contacts/new");

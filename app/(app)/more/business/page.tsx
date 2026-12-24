@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import { Suspense } from "react";
 import { Page } from "@/components/look/page";
 import { Facts, Section } from "@/components/look/section";
@@ -10,7 +11,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Business" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Business" };
+const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Business", tip: TIPS.business };
 
 export default function BusinessPage() {
   return (

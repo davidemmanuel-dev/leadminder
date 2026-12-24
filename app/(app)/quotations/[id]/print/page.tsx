@@ -18,7 +18,7 @@ export default function PrintPage({ params }: PageProps<"/quotations/[id]/print"
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-[760px] px-4 pt-6">
+        <main id="content" className="mx-auto max-w-[760px] px-4 pt-6">
           <ListSkeleton label="Loading the preview" />
         </main>
       }
@@ -37,7 +37,7 @@ async function Preview({ params }: Pick<PageProps<"/quotations/[id]/print">, "pa
   const money = (amount: string) => formatMoney(amount, quotation.currency);
 
   return (
-    <main className="quote-page mx-auto max-w-[760px] px-4 pt-3 pb-10 sm:px-6">
+    <main id="content" className="quote-page mx-auto max-w-[760px] px-4 pt-3 pb-10 sm:px-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3 pb-4">
         <BackLink href={`/quotations/${quotation.id}`}>Back to the quotation</BackLink>
         <div className="w-full sm:w-auto">

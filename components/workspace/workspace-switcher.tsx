@@ -17,7 +17,7 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
         <BusinessBadge name={name} className="size-[50px] text-[17px]" />
         <span className="min-w-0 flex-1">
-          <span className="sr-only">Workspace: </span>
+          <span className="sr-only">Business: </span>
           <span className="look-name block">{name}</span>
           <span className="small num block font-semibold text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
         </span>
@@ -44,7 +44,7 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
           })}
         </ul>
         <Link href="/onboarding" className="link inline-flex min-h-11 items-center text-[15px]">
-          Create a workspace
+          Add another business
         </Link>
       </div>
     </details>

@@ -20,11 +20,16 @@ export function toCsv(header: string[], rows: (string | number | null | undefine
 
 /** "tolu-studio-clients-2026-12-24.csv" */
 export function csvFileName(business: string, list: string, today: string) {
+  return exportFileName(business, list, today, "csv");
+}
+
+/** "tolu-studio-clients-2026-12-24.pdf" */
+export function exportFileName(business: string, list: string, today: string, extension: "csv" | "pdf") {
   const slug = business
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
-  return `${slug || "business"}-${list}-${today}.csv`;
+  return `${slug || "business"}-${list}-${today}.${extension}`;
 }

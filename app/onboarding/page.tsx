@@ -13,7 +13,7 @@ import { invitationTokenSchema, timeZoneOptions } from "@/lib/validation/workspa
 import { PENDING_INVITE_COOKIE } from "@/lib/workspace/active";
 import { getMemberships } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Set up your workspace" };
+export const metadata: Metadata = { title: "Set up your business" };
 
 export default function OnboardingPage() {
   return (
@@ -34,7 +34,7 @@ async function OnboardingContent() {
   return (
     <div className="space-y-6">
       <AuthHeading
-        title={isFirst ? "Set up your business" : "Create another workspace"}
+        title={isFirst ? "Set up your business" : "Add another business"}
         subtitle="Your clients, deals and follow-ups will live here. You can invite your team afterwards."
       />
       {pendingInvite.success && (

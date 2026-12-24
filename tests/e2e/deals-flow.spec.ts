@@ -16,13 +16,13 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await registerAndConfirm(page, user);
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill(business);
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 }
 
 /** Opens every stage of a deal, and taps one. */
 async function moveTo(page: Page, title: string, stage: string) {
-  await page.getByRole("button", { name: `Move to another stage: ${title}` }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^(Move|Move to another stage|Other stage): ${title}$`) }).filter({ visible: true }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: new RegExp(`^${stage}`) }).click();
 }
 

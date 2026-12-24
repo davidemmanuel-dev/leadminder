@@ -16,7 +16,7 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await registerAndConfirm(page, user);
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill(business);
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 }
 
@@ -136,7 +136,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await expect(page.getByText("Follow-up deleted.")).toBeVisible();
 
   // 10. The dark look is remembered, and no page scrolls sideways on a small phone.
-  await page.goto("/more");
+  await page.goto("/profile");
   // "Phone" follows the phone, even while the page is open, and is remembered.
   const html = page.locator("html");
   await page.getByRole("button", { name: "Phone" }).click();

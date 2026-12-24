@@ -14,7 +14,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
 
   const message = (
     <div role="alert" className="panel-warn flex animate-fade flex-col gap-2">
-      <h1 className="text-[17px] font-extrabold text-clay-900">We couldn&apos;t load {pathname === "/today" ? "your list" : pathname === "/contacts" ? "your clients" : pathname === "/deals" ? "your deals" : "this page"}</h1>
+      <h1 className="text-[17px] font-extrabold text-clay-900">We couldn&apos;t load {pathname === "/today" ? "your list" : pathname === "/contacts" ? "your clients" : pathname === "/deals" ? "your deals" : pathname === "/quotations" ? "your quotations" : "this page"}</h1>
       <p className="text-[15px]">Check that you have data or Wi-Fi, then try again. Nothing you saved is lost.</p>
       <button type="button" onClick={() => retry()} className="pill pill-main mt-1 min-h-11 self-start px-5">
         Try again
@@ -24,7 +24,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
   return (
     <>
       <TopBar current={tabOf(pathname)} />
-      <main className="mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6">{message}</main>
+      <main id="content" className="mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6">{message}</main>
     </>
   );
 }

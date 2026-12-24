@@ -61,13 +61,22 @@ export function ThemeFollower() {
 
 /** Light, dark, or whatever the phone uses, remembered on this device. */
 export function ThemePicker() {
-  const theme = useSyncExternalStore(subscribe, chosen, () => "light");
   return (
     <section aria-labelledby="appearance-heading" className="flex flex-col gap-2 pt-6">
       <h2 id="appearance-heading" className="look-heading text-ink-2">
         Light or dark
       </h2>
-      <div role="group" aria-labelledby="appearance-heading" className="segments">
+      <ThemeChoice labelledBy="appearance-heading" />
+    </section>
+  );
+}
+
+/** Light, Dark or Phone, with a line saying what the choice means. Name it with a heading's id. */
+export function ThemeChoice({ labelledBy }: { labelledBy: string }) {
+  const theme = useSyncExternalStore(subscribe, chosen, () => "light");
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="group" aria-labelledby={labelledBy} className="segments">
         {CHOICES.map(({ value, label }) => (
           <button key={value} type="button" aria-pressed={theme === value} onClick={() => choose(value)} className="segment">
             {label}
@@ -77,7 +86,7 @@ export function ThemePicker() {
       <p aria-live="polite" className="look-body text-ink-2">
         {CHOICES.find(({ value }) => value === theme)?.means}
       </p>
-    </section>
+    </div>
   );
 }
 

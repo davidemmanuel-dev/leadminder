@@ -5,6 +5,7 @@ import { LogoProvider } from "@/components/look/business-logo";
 import { logoUrl } from "@/lib/workspace/business";
 import { DraftOwner } from "@/components/drafts";
 import { TopBar } from "@/components/look/top-bar";
+import { Tour } from "@/components/tour/tour";
 import { OpenPage } from "@/components/ui/open-page";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/user";
@@ -14,7 +15,7 @@ import { getMemberships, requireWorkspace } from "@/lib/workspace/current";
 const WAITING = (
   <>
     <TopBar current="" />
-    <main className="mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6">
+    <main id="content" className="mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6">
       <ListSkeleton label="Loading" avatars />
     </main>
   </>
@@ -53,6 +54,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
       <LogoProvider url={logo}>
         <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
         <AppFrame>{children}</AppFrame>
+        <Tour userId={user.id} toured={user.touredApp} />
       </LogoProvider>
     </DraftOwner>
   );

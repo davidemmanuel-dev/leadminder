@@ -7,7 +7,7 @@ import { hidesMenu, isList, openItem, tabOf } from "@/components/look/screens";
 import { SidePane } from "@/components/look/side-pane";
 import { ToastHost } from "@/components/ui/toast";
 
-/** The menu around every signed-in page. Pages bring their own green bar and <main>. */
+/** The menu around every signed-in page. Pages bring their own green bar and <main id="content">. */
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const item = openItem(pathname);

@@ -14,6 +14,8 @@ export default defineConfig({
     baseURL,
     trace: "off",
     screenshot: "only-on-failure",
+    // The first-time tour would cover every new account's Today. tour.spec.ts turns it back on.
+    storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: "lm-tour-off", value: "1" }] }] },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

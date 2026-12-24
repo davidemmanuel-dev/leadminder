@@ -17,7 +17,7 @@ type SideBarProps = { name: string; memberships: Membership[]; activeId: string 
 export function SideBar({ name, memberships, activeId }: SideBarProps) {
   const business = memberships.find((m) => m.workspace.id === activeId)?.workspace.name ?? "";
   return (
-    <div className="side-bar">
+    <aside aria-label="Menu" className="side-bar">
       <Link href="/today" aria-label="LeadMinder" className="desk-brand">
         Lead<span>Minder</span>
       </Link>
@@ -56,6 +56,6 @@ export function SideBar({ name, memberships, activeId }: SideBarProps) {
           </button>
         </form>
       </div>
-    </div>
+    </aside>
   );
 }

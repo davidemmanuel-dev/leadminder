@@ -1,0 +1,14 @@
+/** The short explanations behind the ? next to page titles, in plain words. */
+export const TIPS = {
+  today: "Today is your selling to-do list. It shows the follow-ups you set for today, and the late ones first. Tap Done when you have called or messaged someone.",
+  clients: "Everyone you sell to lives here. A new lead is someone who might buy, a customer has bought, and inactive is for past clients. Tap a client to call, WhatsApp or email them.",
+  deals: "A deal is a job or sale you hope to win. Move it along as it gets closer, from New to Proposal sent and Negotiation, then Won or Lost. Open pipeline is the money in deals you haven't won or lost yet.",
+  quotations: "A quotation lists what you will sell and the price, before the client pays. Make one from a deal or a client, then print it or save it as a PDF to send.",
+  team: "Invite the people who sell with you. Owners and admins can change settings; members can work with clients and deals.",
+  business: "These details go on your quotations and emails, so clients know who they are from.",
+  messages: "Write the messages you send often, like a price list or a thank-you. Then send one on WhatsApp from any client in one tap.",
+  summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",
+  data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",
+} as const;
+
+export type TipName = keyof typeof TIPS;

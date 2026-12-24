@@ -1,13 +1,14 @@
+import { TitleTip } from "@/components/ui/title-tip";
 import type { ReactNode } from "react";
 import { CountIn } from "@/components/ui/count-in";
 import { TiltCard } from "@/components/desk/tilt-card";
 
 /** The top of a page on computers: title, one line under it, actions on the right. Phones keep their own top. */
-export function DeskHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+export function DeskHeader({ title, description, actions, tip }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; tip?: string }) {
   return (
     <div className="desk-header">
       <div className="min-w-0">
-        <h1 className="desk-title reveal">{title}</h1>
+        {tip ? <TitleTip title={title} tip={tip} className="desk-title reveal" /> : <h1 className="desk-title reveal">{title}</h1>}
         {description && <p className="desk-description reveal reveal-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

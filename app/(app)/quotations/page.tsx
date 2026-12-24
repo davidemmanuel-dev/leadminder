@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DeskHeader } from "@/components/desk/desk";
@@ -20,8 +21,8 @@ export default function QuotationsPage({ searchParams }: PageProps<"/quotations"
     <Suspense
       fallback={
         <>
-          <TopBar current="/more" />
-          <main className={`${PAGE} pt-3.5`}>
+          <TopBar current="/quotations" />
+          <main id="content" className={`${PAGE} pt-3.5`}>
             <h1 className="look-title flex min-h-11 items-center">Quotations</h1>
             <ListSkeleton label="Loading your quotations" />
           </main>
@@ -43,11 +44,12 @@ async function QuotationsContent({ searchParams }: Pick<PageProps<"/quotations">
 
   return (
     <>
-      <TopBar current="/more" business={businessName} />
-      <main className={`${PAGE} animate-fade`}>
+      <TopBar current="/quotations" business={businessName} />
+      <main id="content" className={`${PAGE} animate-fade`}>
         <div className="page-top">
           <DeskHeader
             title="Quotations"
+            tip={TIPS.quotations}
             description="Every quotation you've made, newest first. Start a new one from a deal or a client."
             actions={
               <Link href="/deals" className="pill hidden lg:inline-flex">

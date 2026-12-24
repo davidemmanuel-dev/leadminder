@@ -17,8 +17,8 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M8 | Dashboard | Started: figures on Today, Deals and Clients (PR #15) |
 | M9 | Business settings (name, contact details, address, logo, currency, time zone) | Done (applied to the development project on 2026-12-24) |
 | M10 | Quotations | Done (applied to the development project on 2026-12-24) |
-| M11 | CSV export, account deletion and business deletion | Built on `feature/data-rights`, waiting for owner OK (migration applied locally only) |
-| M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |
+| M11 | CSV export, account deletion and business deletion | Done (applied to the development project on 2026-12-24) |
+| M12 | Polish: accessibility, mobile, loading and error states, performance; Settings and Profile in sections, PDF downloads, Help page, page tips, first-time tour | Built on `feature/polish`, waiting for owner OK (no database change) |
 | M13 | Launch readiness: production project, backups, monitoring, legal, pricing | Not started |
 
 ## Actions that always need owner approval

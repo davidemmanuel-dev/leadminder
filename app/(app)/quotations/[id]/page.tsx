@@ -26,7 +26,7 @@ export default function QuotationPage({ params, searchParams }: PageProps<"/quot
   return (
     <Suspense
       fallback={
-        <Page current="/deals" title="Quotation">
+        <Page current="/quotations" title="Quotation">
           <ListSkeleton label="Loading this quotation" />
         </Page>
       }
@@ -58,7 +58,7 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
   );
 
   return (
-    <Page current="/deals" back={back} business={businessName} title={`${quotationNumber(quotation.number)} · ${quotation.title}`}>
+    <Page current="/quotations" back={back} business={businessName} title={`${quotationNumber(quotation.number)} · ${quotation.title}`}>
       {saved === "created" && <ArrivalToast params={["saved"]} text="Quotation started. Add what you're offering." />}
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill status={status} />
