@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 import { Section } from "@/components/look/section";
 import { Icon } from "@/components/ui/icon";
+import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { guessColumns, type CheckedRow, type ColumnMatch, type ImportField, type ImportRow } from "@/lib/contacts/import";
 import { checkImport, importClients, type ImportResult } from "@/lib/contacts/import-actions";
@@ -201,7 +202,10 @@ function ChooseSource({ onChoose, onList }: { onChoose: (file: File | undefined)
     () => false,
   );
 
+  const [asking, setAsking] = useState(false);
+
   async function pick() {
+    setAsking(false);
     setNote(null);
     try {
       const picked = await contactsApi()!.select(["name", "tel", "email"], { multiple: true });
@@ -220,7 +224,7 @@ function ChooseSource({ onChoose, onList }: { onChoose: (file: File | undefined)
       <ul className="settings-card">
         {phone && (
           <li>
-            <button type="button" onClick={pick} className="settings-row">
+            <button type="button" onClick={() => setAsking(true)} className="settings-row">
               <SourceIcon name="phone" />
               <span className="min-w-0 flex-1">
                 <span className="look-name block">From my phone&apos;s contacts</span>
@@ -285,6 +289,33 @@ function ChooseSource({ onChoose, onList }: { onChoose: (file: File | undefined)
         <p role="status" className="look-body font-semibold text-clay-900">
           {note}
         </p>
+      )}
+      {asking && (
+        <Sheet label="Before we open your contacts" middle onClose={() => setAsking(false)}>
+          <h2 className="look-title">Before we open your contacts</h2>
+          <ul className="look-body mt-3 flex list-disc flex-col gap-2 pl-5 text-ink-2">
+            <li>Your phone will show your contacts and ask for permission.</li>
+            <li>
+              Only the people <strong className="text-ink">you tick</strong> are shared with LeadMinder, with just their name, phone number and email.
+            </li>
+            <li>Nothing else on your phone is read, and you can say no.</li>
+          </ul>
+          <p className="look-body mt-3 text-ink-2">
+            Read more in our{" "}
+            <Link href="/privacy" target="_blank" className="link">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <div className="mt-5 flex flex-col gap-2">
+            <button type="button" onClick={pick} className="pill pill-main pill-big">
+              Choose contacts
+            </button>
+            <button type="button" onClick={() => setAsking(false)} className="pill pill-big">
+              Not now
+            </button>
+          </div>
+        </Sheet>
       )}
       <p className="look-body text-ink-2">
         Using a spreadsheet? Put the names in one column and phone numbers in another, with a heading on top.{" "}

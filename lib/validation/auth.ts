@@ -33,9 +33,16 @@ function passwordsMatch(data: { password: string; confirmPassword: string }) {
 
 const mismatch = { message: "The passwords don't match.", path: ["confirmPassword"] };
 
+/** The sign-up box: agreeing to the Terms and Privacy Policy, and being an adult. */
+const agree = z.literal("on", { error: "Tick the box to agree to the Terms and Privacy Policy. You must be 18 or older." });
+
 export const signUpSchema = z
-  .object({ fullName, email, password: newPassword, confirmPassword })
-  .refine(passwordsMatch, mismatch);
+  .object({ fullName, email, password: newPassword, confirmPassword, agree })
+  // Still compare the passwords when only the box is missing, so both messages show together.
+  .refine(passwordsMatch, {
+    ...mismatch,
+    when: ({ issues }) => issues.every((issue) => issue.path?.[0] === "agree"),
+  });
 
 export const signInSchema = z.object({
   email,

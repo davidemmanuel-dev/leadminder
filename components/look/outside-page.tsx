@@ -23,6 +23,19 @@ export function OutsidePage({ home = "/", action, wide = false, children }: Outs
         </div>
       </header>
       <main id="content" className={`mx-auto w-full animate-fade px-4 pt-8 pb-16 sm:px-6 sm:pt-12 ${width}`}>{children}</main>
+      <footer className={`mx-auto w-full px-4 pb-10 sm:px-6 ${width}`}>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
+          <Link href="/privacy" className="link">
+            Privacy
+          </Link>
+          <Link href="/terms" className="link">
+            Terms
+          </Link>
+          <Link href="/cookies" className="link">
+            Cookies
+          </Link>
+        </nav>
+      </footer>
     </>
   );
 }

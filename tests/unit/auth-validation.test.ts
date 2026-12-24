@@ -15,6 +15,7 @@ const valid = {
   email: "ada@example.com",
   password: "correct horse",
   confirmPassword: "correct horse",
+  agree: "on",
 };
 
 function errorsFor(result: ReturnType<typeof signUpSchema.safeParse>) {
@@ -23,6 +24,11 @@ function errorsFor(result: ReturnType<typeof signUpSchema.safeParse>) {
 }
 
 describe("signUpSchema", () => {
+  it("needs the box ticked: Terms, Privacy Policy and 18 or older", () => {
+    const { agree: _agree, ...unticked } = valid;
+    expect(errorsFor(signUpSchema.safeParse(unticked)).agree).toMatch(/Terms and Privacy Policy/);
+  });
+
   it("accepts valid input and normalises name and email", () => {
     const result = signUpSchema.safeParse({
       ...valid,
@@ -48,7 +54,7 @@ describe("signUpSchema", () => {
   it("requires every field", () => {
     const errors = errorsFor(signUpSchema.safeParse({}));
     expect(Object.keys(errors).sort()).toEqual(
-      ["confirmPassword", "email", "fullName", "password"].sort(),
+      ["agree", "confirmPassword", "email", "fullName", "password"].sort(),
     );
   });
 

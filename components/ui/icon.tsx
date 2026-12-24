@@ -6,6 +6,7 @@ import {
   Database,
   FileDown,
   Settings,
+  ShieldCheck,
   Sunrise,
   X,
   Check,
@@ -74,6 +75,7 @@ const ICONS = {
   pdf: FileDown,
   morning: Sunrise,
   close: X,
+  privacy: ShieldCheck,
   show: Eye,
   hide: EyeOff,
 } satisfies Record<string, LucideIcon>;
