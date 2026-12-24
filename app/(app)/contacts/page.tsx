@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLinks } from "@/components/contacts/contact-links";
 import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
+import { Initials } from "@/components/ui/initials";
+import { PageHeader } from "@/components/ui/page-header";
+import { Segmented } from "@/components/ui/segmented";
 import { CONTACTS_PAGE_SIZE, listContacts } from "@/lib/contacts/queries";
 import { contactFiltersSchema, type ContactFilters, type Lifecycle } from "@/lib/validation/contact";
 import { requireWorkspace } from "@/lib/workspace/current";
@@ -29,15 +34,16 @@ function contactsHref(filters: Partial<ContactFilters>) {
 export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold">Contacts</h1>
-        <Link
-          href="/contacts/new"
-          className="rounded-lg bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
-        >
-          Add contact
-        </Link>
-      </div>
+      <PageHeader
+        title="Contacts"
+        description="Everyone you're talking to: leads, customers and past clients."
+        actions={
+          <ButtonLink href="/contacts/new">
+            <Plus aria-hidden="true" className="size-4" />
+            Add contact
+          </ButtonLink>
+        }
+      />
       <Suspense fallback={<ListSkeleton />}>
         <ContactsContent searchParams={searchParams} />
       </Suspense>
@@ -57,45 +63,38 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
     <div className="space-y-5">
       {first(raw.deleted) && <FormAlert tone="success">The contact was deleted.</FormAlert>}
 
-      <form action="/contacts" method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
-        {filters.status && <input type="hidden" name="status" value={filters.status} />}
-        <label htmlFor="contact-search" className="sr-only">
-          Search contacts
-        </label>
-        <input
-          id="contact-search"
-          name="q"
-          type="search"
-          defaultValue={filters.q}
-          maxLength={100}
-          placeholder="Name, phone, email or company"
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white placeholder:text-slate-500 focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400"
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <Segmented
+          label="Filter by status"
+          options={TABS.map((tab) => ({
+            key: tab.label,
+            href: contactsHref({ q: filters.q, status: tab.status }),
+            label: tab.label,
+            active: filters.status === tab.status,
+          }))}
         />
-        <button
-          type="submit"
-          className="rounded-lg border border-slate-700 px-4 py-2.5 font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
-        >
-          Search
-        </button>
-      </form>
-
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        {TABS.map((tab) => {
-          const active = filters.status === tab.status;
-          return (
-            <Link
-              key={tab.label}
-              href={contactsHref({ q: filters.q, status: tab.status })}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                active ? "border-violet-400 bg-violet-500/20 text-violet-100" : "border-slate-700 text-slate-300 hover:bg-slate-900"
-              }`}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
+        <form action="/contacts" method="get" role="search" className="flex gap-2 lg:w-96">
+          {filters.status && <input type="hidden" name="status" value={filters.status} />}
+          <label htmlFor="contact-search" className="sr-only">
+            Search contacts
+          </label>
+          <div className="relative min-w-0 flex-1">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-500" />
+            <input
+              id="contact-search"
+              name="q"
+              type="search"
+              defaultValue={filters.q}
+              maxLength={100}
+              placeholder="Name, phone, email or company"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pr-3 pl-9 text-white placeholder:text-slate-500 focus:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400"
+            />
+          </div>
+          <button type="submit" className={buttonClasses("secondary", "md", "py-2")}>
+            Search
+          </button>
+        </form>
+      </div>
 
       {contacts.length === 0 ? (
         <EmptyState filtered={isFiltered} />
@@ -105,10 +104,12 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             {total} {total === 1 ? "contact" : "contacts"}
             {isFiltered && " found"}
           </p>
-          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+          <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/30">
             {contacts.map((contact) => (
-              <li key={contact.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
+              <li key={contact.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Initials name={contact.full_name} />
+                  <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/contacts/${contact.id}`} className="truncate font-medium text-white hover:text-violet-200 hover:underline">
                       {contact.full_name}
@@ -118,6 +119,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                   <p className="truncate text-sm text-slate-400">
                     {[contact.company_name, contact.phone, contact.email].filter(Boolean).join(" · ") || "No contact details yet"}
                   </p>
+                  </div>
                 </div>
                 <ContactLinks
                   name={contact.full_name}
@@ -172,12 +174,10 @@ function EmptyState({ filtered }: { filtered: boolean }) {
           <p className="mx-auto mt-2 max-w-prose text-slate-400">
             Add the people you&apos;re talking to, so you never lose track of a lead.
           </p>
-          <Link
-            href="/contacts/new"
-            className="mt-4 inline-block rounded-lg bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-500"
-          >
+          <ButtonLink href="/contacts/new" className="mt-4">
+            <Plus aria-hidden="true" className="size-4" />
             Add your first contact
-          </Link>
+          </ButtonLink>
         </>
       )}
     </section>

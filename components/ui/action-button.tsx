@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { buttonClasses } from "@/components/ui/button";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 
 type ActionButtonProps = {
@@ -17,11 +18,6 @@ type ActionButtonProps = {
 /** A one-button form for row actions (remove, cancel, leave), with inline errors. */
 export function ActionButton({ action, fields, children, pendingLabel, confirmMessage, tone = "neutral" }: ActionButtonProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
-  const styles =
-    tone === "danger"
-      ? "border-red-500/40 text-red-200 hover:bg-red-500/10"
-      : "border-slate-700 text-slate-200 hover:bg-slate-900";
-
   return (
     <form
       action={formAction}
@@ -36,7 +32,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirmMe
       <button
         type="submit"
         disabled={pending}
-        className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-violet-400 disabled:opacity-60 ${styles}`}
+        className={buttonClasses(tone === "danger" ? "danger" : "secondary", "sm")}
       >
         {pending ? pendingLabel : children}
       </button>

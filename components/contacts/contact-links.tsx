@@ -1,3 +1,6 @@
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { buttonClasses } from "@/components/ui/button";
+import { IconAnchor } from "@/components/ui/icon-button";
 import { callingCodeForCurrency, mailtoLink, telLink, whatsAppLink } from "@/lib/contacts/links";
 
 type ContactLinksProps = {
@@ -5,33 +8,34 @@ type ContactLinksProps = {
   phone: string | null;
   email: string | null;
   currency: string;
+  /** "sm": round icon buttons for list rows. "md": labelled buttons for the contact's page. */
   size?: "sm" | "md";
 };
 
 /** Call, WhatsApp and email buttons for a contact. Only shows what the contact's details allow. */
 export function ContactLinks({ name, phone, email, currency, size = "sm" }: ContactLinksProps) {
   const whatsApp = phone ? whatsAppLink(phone, callingCodeForCurrency(currency)) : null;
-  const pad = size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-2 text-sm";
-  const style = `rounded-lg border border-slate-700 font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-violet-400 ${pad}`;
-
   if (!phone && !email) return null;
+
+  const links = [
+    phone && { href: telLink(phone), label: `Call ${name}`, text: "Call", icon: Phone, external: false },
+    whatsApp && { href: whatsApp, label: `WhatsApp ${name}`, text: "WhatsApp", icon: MessageCircle, external: true },
+    email && { href: mailtoLink(email), label: `Email ${name}`, text: "Email", icon: Mail, external: false },
+  ].filter((l) => !!l);
+
   return (
     <div className="flex flex-wrap gap-2">
-      {phone && (
-        <a href={telLink(phone)} className={style} aria-label={`Call ${name}`}>
-          Call
-        </a>
-      )}
-      {whatsApp && (
-        <a href={whatsApp} target="_blank" rel="noopener noreferrer" className={style} aria-label={`WhatsApp ${name}`}>
-          WhatsApp
-        </a>
-      )}
-      {email && (
-        <a href={mailtoLink(email)} className={style} aria-label={`Email ${name}`}>
-          Email
-        </a>
-      )}
+      {links.map(({ href, label, text, icon: Icon, external }) => {
+        const target = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
+        return size === "sm" ? (
+          <IconAnchor key={text} href={href} label={label} icon={<Icon className="size-4" aria-hidden="true" />} {...target} />
+        ) : (
+          <a key={text} href={href} aria-label={label} className={buttonClasses("secondary", "sm")} {...target}>
+            <Icon className="size-4" aria-hidden="true" />
+            {text}
+          </a>
+        );
+      })}
     </div>
   );
 }

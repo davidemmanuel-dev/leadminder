@@ -1,19 +1,27 @@
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { STAGE_LABELS, type Stage } from "@/lib/validation/deal";
 
-const STYLES: Record<Stage, string> = {
-  new: "border-slate-600 bg-slate-800 text-slate-200",
-  contacted: "border-sky-500/40 bg-sky-500/10 text-sky-200",
-  qualified: "border-indigo-500/40 bg-indigo-500/10 text-indigo-200",
-  proposal_sent: "border-violet-500/40 bg-violet-500/10 text-violet-200",
-  negotiation: "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  won: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  lost: "border-red-500/40 bg-red-500/10 text-red-200",
+const TONES: Record<Stage, BadgeTone> = {
+  new: "slate",
+  contacted: "sky",
+  qualified: "indigo",
+  proposal_sent: "violet",
+  negotiation: "amber",
+  won: "emerald",
+  lost: "red",
 };
 
 export function StageBadge({ stage }: { stage: Stage }) {
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${STYLES[stage]}`}>
-      {STAGE_LABELS[stage]}
-    </span>
-  );
+  return <Badge tone={TONES[stage]}>{STAGE_LABELS[stage]}</Badge>;
 }
+
+/** The colour of a stage's dot, for column headings on the board. */
+export const STAGE_DOT: Record<Stage, string> = {
+  new: "bg-slate-400",
+  contacted: "bg-sky-400",
+  qualified: "bg-indigo-400",
+  proposal_sent: "bg-violet-400",
+  negotiation: "bg-amber-400",
+  won: "bg-emerald-400",
+  lost: "bg-red-400",
+};

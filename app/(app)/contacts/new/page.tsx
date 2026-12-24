@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
@@ -13,10 +14,11 @@ export default function NewContactPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href="/contacts" className="text-sm text-slate-400 hover:text-white">
-          ← Contacts
+        <Link href="/contacts" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Contacts
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Add contact</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Add contact</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewContactForm />

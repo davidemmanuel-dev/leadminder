@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -33,10 +34,11 @@ async function EditDeal({ params }: Pick<PageProps<"/deals/[id]/edit">, "params"
   return (
     <>
       <div>
-        <Link href={`/deals/${deal.id}`} className="text-sm text-slate-400 hover:text-white">
-          ← {deal.title}
+        <Link href={`/deals/${deal.id}`} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          {deal.title}
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Edit deal</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Edit deal</h1>
       </div>
       <DealForm
         action={updateDeal}

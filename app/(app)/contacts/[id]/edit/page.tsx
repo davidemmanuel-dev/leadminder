@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -30,10 +31,11 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${contact.id}`} className="text-sm text-slate-400 hover:text-white">
-          ← {contact.full_name}
+        <Link href={`/contacts/${contact.id}`} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          {contact.full_name}
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Edit contact</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Edit contact</h1>
       </div>
       <ContactForm
         action={updateContact}

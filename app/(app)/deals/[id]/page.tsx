@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -19,8 +20,9 @@ export const metadata: Metadata = { title: "Deal" };
 export default function DealPage({ params, searchParams }: PageProps<"/deals/[id]">) {
   return (
     <div className="max-w-2xl space-y-6">
-      <Link href="/deals" className="text-sm text-slate-400 hover:text-white">
-        ← Deals
+      <Link href="/deals" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Deals
       </Link>
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <DealDetails params={params} searchParams={searchParams} />

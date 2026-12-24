@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +7,8 @@ import { ContactLinks } from "@/components/contacts/contact-links";
 import { StageBadge } from "@/components/deals/stage-badge";
 import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
 import { ActionButton } from "@/components/ui/action-button";
+import { ButtonLink } from "@/components/ui/button";
+import { Initials } from "@/components/ui/initials";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { deleteContact } from "@/lib/contacts/actions";
@@ -19,8 +22,9 @@ export const metadata: Metadata = { title: "Contact" };
 export default function ContactPage({ params, searchParams }: PageProps<"/contacts/[id]">) {
   return (
     <div className="max-w-2xl space-y-6">
-      <Link href="/contacts" className="text-sm text-slate-400 hover:text-white">
-        ← Contacts
+      <Link href="/contacts" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Contacts
       </Link>
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <ContactDetails params={params} searchParams={searchParams} />
@@ -51,19 +55,20 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
       {saved === "updated" && <FormAlert tone="success">Changes saved.</FormAlert>}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="break-words text-3xl font-semibold">{contact.full_name}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-            <LifecycleBadge lifecycle={contact.lifecycle} />
-            {contact.company_name && <span>{contact.company_name}</span>}
+        <div className="flex min-w-0 items-center gap-4">
+          <Initials name={contact.full_name} size="lg" />
+          <div className="min-w-0">
+            <h1 className="break-words text-3xl font-semibold tracking-tight">{contact.full_name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+              <LifecycleBadge lifecycle={contact.lifecycle} />
+              {contact.company_name && <span>{contact.company_name}</span>}
+            </div>
           </div>
         </div>
-        <Link
-          href={`/contacts/${contact.id}/edit`}
-          className="rounded-lg border border-slate-700 px-4 py-2 font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
-        >
+        <ButtonLink href={`/contacts/${contact.id}/edit`} variant="secondary">
+          <Pencil aria-hidden="true" className="size-4" />
           Edit
-        </Link>
+        </ButtonLink>
       </div>
 
       <ContactLinks
@@ -74,7 +79,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         size="md"
       />
 
-      <dl className="grid gap-4 rounded-xl border border-slate-800 p-5 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-xl border border-slate-800 bg-slate-900/40 p-5 sm:grid-cols-2">
         <Detail label="Phone" value={contact.phone} />
         <Detail label="Email" value={contact.email} />
         <Detail label="Source" value={contact.source} />
@@ -91,19 +96,17 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           <h2 id="deals-heading" className="text-xl font-semibold">
             Deals
           </h2>
-          <Link
-            href={`/deals/new?contact=${contact.id}`}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-violet-400"
-          >
+          <ButtonLink href={`/deals/new?contact=${contact.id}`} variant="secondary" size="sm">
+            <Plus aria-hidden="true" className="size-4" />
             Add deal
-          </Link>
+          </ButtonLink>
         </div>
         {deals.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">
             No deals with {contact.full_name} yet.
           </p>
         ) : (
-          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+          <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/30">
             {deals.map((deal) => (
               <li key={deal.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -112,7 +115,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
                   </Link>
                   <StageBadge stage={deal.stage} />
                 </div>
-                <span className="text-slate-200">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
+                <span className="tabular text-slate-200">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
               </li>
             ))}
           </ul>

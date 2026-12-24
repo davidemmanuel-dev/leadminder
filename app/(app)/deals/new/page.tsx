@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
@@ -14,10 +15,11 @@ export default function NewDealPage({ searchParams }: PageProps<"/deals/new">) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href="/deals" className="text-sm text-slate-400 hover:text-white">
-          ← Deals
+        <Link href="/deals" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Deals
         </Link>
-        <h1 className="mt-2 text-3xl font-semibold">Add deal</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Add deal</h1>
       </div>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <NewDealForm searchParams={searchParams} />
