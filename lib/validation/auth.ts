@@ -38,10 +38,13 @@ const agree = z.literal("on", { error: "Tick the box to agree to the Terms and P
 
 export const signUpSchema = z
   .object({ fullName, email, password: newPassword, confirmPassword, agree })
-  // Still compare the passwords when only the box is missing, so both messages show together.
+  // Compare the passwords whenever both were typed, even if other fields (or the box) need fixing, so every message shows at once.
   .refine(passwordsMatch, {
     ...mismatch,
-    when: ({ issues }) => issues.every((issue) => issue.path?.[0] === "agree"),
+    when: ({ value }) => {
+      const typed = value as { password?: unknown; confirmPassword?: unknown };
+      return typeof typed.password === "string" && typeof typed.confirmPassword === "string";
+    },
   });
 
 export const signInSchema = z.object({
