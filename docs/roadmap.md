@@ -16,7 +16,7 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M7 | Contact profile and activity history | History built in Step 3; the rest not started |
 | M8 | Dashboard | Started: figures on Today, Deals and Clients (PR #15) |
 | M9 | Business settings (name, contact details, address, logo, currency, time zone) | Built on `feature/business-settings`, waiting for owner OK (migration applied locally only) |
-| M10 | Quotations | Not started |
+| M10 | Quotations | Built on `feature/quotations`, waiting for owner OK (migration applied locally only) |
 | M11 | CSV export and account deletion | Not started |
 | M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |
 | M13 | Launch readiness: production project, backups, monitoring, legal, pricing | Not started |

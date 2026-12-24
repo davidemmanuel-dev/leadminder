@@ -15,6 +15,8 @@ import {
   Moon,
   Phone,
   Plus,
+  Printer,
+  FileText,
   Search,
   Smartphone,
   Star,
@@ -52,6 +54,8 @@ const ICONS = {
   late: Clock,
   won: Trophy,
   lost: CircleX,
+  print: Printer,
+  quote: FileText,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

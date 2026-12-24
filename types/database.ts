@@ -416,6 +416,148 @@ export type Database = {
         }
         Relationships: []
       }
+      quotation_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          line_total: number
+          position: number
+          quantity: number
+          quotation_id: string
+          unit_price: number
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          line_total?: number
+          position?: number
+          quantity?: number
+          quotation_id: string
+          unit_price: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          line_total?: number
+          position?: number
+          quantity?: number
+          quotation_id?: string
+          unit_price?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_items_workspace_id_quotation_id_fkey"
+            columns: ["workspace_id", "quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      quotations: {
+        Row: {
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          deal_id: string | null
+          discount_amount: number
+          discount_type: string | null
+          discount_value: number
+          id: string
+          issue_date: string
+          notes: string | null
+          number: number
+          sent_at: string | null
+          status: string
+          subtotal: number
+          tax_amount: number
+          tax_name: string
+          tax_rate: number
+          title: string
+          total: number
+          updated_at: string
+          valid_until: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deal_id?: string | null
+          discount_amount?: number
+          discount_type?: string | null
+          discount_value?: number
+          id?: string
+          issue_date?: string
+          notes?: string | null
+          number?: number
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_name?: string
+          tax_rate?: number
+          title: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          workspace_id: string
+        }
+        Update: {
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deal_id?: string | null
+          discount_amount?: number
+          discount_type?: string | null
+          discount_value?: number
+          id?: string
+          issue_date?: string
+          notes?: string | null
+          number?: number
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_name?: string
+          tax_rate?: number
+          title?: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotations_workspace_id_contact_id_fkey"
+            columns: ["workspace_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["workspace_id", "id"]
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_deal_id_fkey"
+            columns: ["workspace_id", "deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
       workspace_invitations: {
         Row: {
           accepted_at: string | null

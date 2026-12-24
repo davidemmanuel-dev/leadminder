@@ -91,6 +91,14 @@ For every application table:
 - The app shows logos only through short-lived signed links, never a public address. Server Actions take the business from `requireWorkspace()` and check the role before saving.
 - Tests: `supabase/tests/08_business_settings.test.sql` (24 checks).
 
+## Quotations: how they are implemented (M10)
+
+- Migration `supabase/migrations/20261224120000_quotations.sql`; undo script (deletes all quotations): `supabase/rollbacks/20261224120000_quotations_down.sql`.
+- `quotations` and `quotation_items`: RLS on, members of the business read, add, change and delete. Composite keys stop a quotation pointing at another business's client or deal, and an item at another business's quotation.
+- Numbers (Q-0001…), the currency and every total are set by the database. People can't write those columns, and the per-business counter lives in the `private` schema, which the API does not expose.
+- Accepted and rejected quotations are final: the database refuses changes to their items (`quotation_locked`).
+- Tests: `supabase/tests/09_quotations.test.sql` (31 checks).
+
 ## Known open items
 
 | Item | Status |

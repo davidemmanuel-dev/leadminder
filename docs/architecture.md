@@ -68,7 +68,7 @@ proxy.ts
 
 ## Data model
 
-Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3), `contacts` (Milestone 4) and `deals` (Milestone 5). The rest is planned. See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
+Built so far: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` (Milestone 3), `contacts` (Milestone 4), `deals` (Milestone 5), `follow_ups` and `activities`, and `quotations` and `quotation_items` (Milestone 10). See ADR 0002, ADR 0003 and ADR 0005. Tables: `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`, `contacts`, `deals`, `follow_ups`, `activities`, `quotations` and `quotation_items`.
 
 ```
 auth.users 1─1 profiles

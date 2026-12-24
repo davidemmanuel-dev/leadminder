@@ -457,3 +457,30 @@
 @keyframes swap-in { from { opacity: 0; transform: scale(0.6) rotate(-30deg); filter: blur(4px); } }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } .stat-card-main::before { display: none; } .shimmer-text { background: none; -webkit-text-fill-color: currentColor; } }
+
+/* The quotation preview: a sheet of paper, black on white in every theme, and only the sheet when printed. */
+.quote-sheet { border-radius: 4px; background: #fff; color: #111; padding: 40px 36px; box-shadow: var(--float), 0 0 0 1px var(--line); font-size: 14px; line-height: 1.5; }
+.quote-sheet .num { font-variant-numeric: tabular-nums; }
+.quote-business { font-size: 18px; font-weight: 900; }
+.quote-title { font-size: 26px; font-weight: 900; letter-spacing: -0.3px; }
+.quote-strong { font-weight: 800; }
+.quote-muted { color: #555; }
+.quote-label { font-size: 12px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: #555; }
+.quote-initials { display: flex; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: 12px; background: #111; color: #fff; font-size: 22px; font-weight: 900; }
+.quote-table { width: 100%; margin-top: 24px; border-collapse: collapse; }
+.quote-table th { border-bottom: 2px solid #111; padding: 8px 6px; text-align: left; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; }
+.quote-table td { border-bottom: 1px solid #ddd; padding: 10px 6px; vertical-align: top; }
+.quote-table :is(th, td).num { text-align: right; white-space: nowrap; }
+.quote-totals { margin-left: auto; margin-top: 16px; max-width: 320px; }
+.quote-totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 6px; }
+.quote-totals dt { color: #555; }
+.quote-totals .quote-total { margin-top: 6px; border-top: 2px solid #111; padding-top: 10px; font-size: 18px; font-weight: 900; }
+.quote-totals .quote-total dt { color: #111; }
+@media (max-width: 639px) { .quote-sheet { padding: 24px 18px; font-size: 13px; } .quote-table td, .quote-table th { padding-inline: 3px; } }
+@media print {
+  @page { margin: 14mm; }
+  body { padding-left: 0 !important; background: #fff !important; }
+  .side-bar, .look-header, nav, .fab, .no-print, [data-toast], [role="status"] { display: none !important; }
+  .quote-page { max-width: none; padding: 0; }
+  .quote-sheet { box-shadow: none; padding: 0; border-radius: 0; }
+}

@@ -29,6 +29,9 @@ import { formatPhone } from "@/lib/format/phone";
 import { listContactActivity, listMessages } from "@/lib/messages/queries";
 import { STAGE_LABELS } from "@/lib/validation/deal";
 import { activityLabel } from "@/lib/validation/message";
+import { QuotationList } from "@/components/quotations/quotation-parts";
+import { createQuotation } from "@/lib/quotations/actions";
+import { listQuotations } from "@/lib/quotations/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { dueState, shortDay } from "@/supabase/functions/_shared/due";
 
@@ -39,6 +42,7 @@ const SAVED: Record<string, string> = {
   updated: "Changes saved.",
   "follow-up": "Follow-up saved.",
   "follow-up-deleted": "Follow-up deleted.",
+  "quote-deleted": "The quotation was deleted.",
 };
 
 const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
@@ -78,6 +82,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
     listMessages(workspaceId),
     saved === "created" && isOnlyContact(workspaceId),
   ]);
+  const quotations = await listQuotations(workspaceId, { contactId: contact.id });
   const first = firstName(contact.full_name);
   const day = (timestamp: string) => shortDay(todayIn(timezone, new Date(timestamp)), now.today);
   const history = [
@@ -184,6 +189,19 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
               ))}
             </ul>
           )}
+        </Section>
+
+        <Section id="quotations" title="Quotations">
+          {quotations.length === 0 ? (
+            <p className="look-body pb-3 text-ink-2">No quotations for {contact.full_name} yet.</p>
+          ) : (
+            <QuotationList quotations={quotations} today={now.today} />
+          )}
+          <div className="pt-2">
+            <ActionButton action={createQuotation} fields={{ contactId: contact.id }} pendingLabel="Starting…">
+              New quotation
+            </ActionButton>
+          </div>
         </Section>
 
         <Section id="details" title="Details">
