@@ -44,6 +44,10 @@ test("an owner changes the business details and logo", async ({ page }) => {
   // Only pictures are taken, and the logo then shows instead of the initials.
   await page.locator('input[name="logo"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(page.getByText("Use a PNG, JPG or WebP picture.")).toBeVisible();
+  // A web page dressed up as a picture is refused too.
+  await page.locator('input[name="logo"]').setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("<html><script>alert(1)</script></html>") });
+  await page.getByRole("button", { name: "Save logo" }).click();
+  await expect(page.getByText("Use a PNG, JPG or WebP picture.")).toBeVisible();
   await page.locator('input[name="logo"]').setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("button", { name: "Save logo" }).click();
   await expect(page.getByText("Logo saved.")).toBeVisible();

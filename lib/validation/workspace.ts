@@ -88,3 +88,12 @@ export const businessSchema = workspaceSchema.extend({
 
 export const LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
 export const LOGO_MAX_BYTES = 1024 * 1024;
+
+/** True if the file starts the way a real PNG, JPEG or WebP picture does. */
+export function looksLike(head: Uint8Array, ext: string) {
+  const starts = (...bytes: number[]) => bytes.every((b, i) => head[i] === b);
+  if (ext === "png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (ext === "jpg") return starts(0xff, 0xd8, 0xff);
+  if (ext === "webp") return starts(0x52, 0x49, 0x46, 0x46) && head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50;
+  return false;
+}
