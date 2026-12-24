@@ -16,6 +16,7 @@ const WAITING = (
   <>
     <TopBar current="" />
     <main id="content" className="mx-auto max-w-[640px] px-4 pt-3.5 sm:px-6">
+      <h1 className="sr-only">Loading</h1>
       <ListSkeleton label="Loading" avatars />
     </main>
   </>

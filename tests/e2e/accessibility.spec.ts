@@ -37,6 +37,9 @@ test("every main page passes the accessibility check", async ({ page }) => {
       for (const path of [...PAGES, client]) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
+        // The page itself, not the moment it is still loading.
+        await expect(page.locator("main h1").first()).toBeAttached();
+        await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
         expect(await problems(page), `${path} (${theme}, ${size.width}px wide)`).toEqual([]);
       }
     }
