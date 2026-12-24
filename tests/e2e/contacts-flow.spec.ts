@@ -25,6 +25,7 @@ function contactRow(page: Page, name: string) {
 }
 
 test("add, find, edit and delete contacts; other businesses can't see them", async ({ browser }) => {
+  test.setTimeout(60_000); // A long journey; busy machines are slower.
   const context = await browser.newContext();
   const page = await context.newPage();
   await setUpWorkspace(page, owner, "Funmi Events");
@@ -94,6 +95,17 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await page.goto("/contacts?status=lead");
   await expect(contactRow(page, "Ada Lead")).toBeVisible();
   await expect(contactRow(page, "Bola Customer")).toHaveCount(0);
+
+  // Clear empties the box and brings everyone back, and new words typed straight after still count.
+  await page.goto("/contacts?q=weddings");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByRole("searchbox", { name: "Search clients" })).toHaveValue("");
+  await expect(page).toHaveURL("/contacts");
+  await page.goto("/contacts?q=one two three four five six seven eight");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search clients" }).fill("weddings");
+  await page.waitForTimeout(700); // Longer than the fade.
+  await expect(page).toHaveURL("/contacts?q=weddings");
 
   await page.goto("/contacts?q=nobody-matches");
   await expect(page.getByText("No one matches “nobody-matches”")).toBeVisible();

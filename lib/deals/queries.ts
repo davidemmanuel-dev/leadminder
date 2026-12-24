@@ -133,6 +133,19 @@ export async function getOpenPipelineTotal(workspaceId: string) {
 }
 
 /** Contacts to choose from when adding a deal, by name (most workspaces have far fewer than the limit). */
+/** How many open deals are past the day they should have closed. */
+export async function countLateDeals(workspaceId: string, today: string) {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("deals")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+    .in("stage", [...OPEN_STAGES])
+    .lt("expected_close_date", today);
+  if (error) throw new Error("Could not load deals");
+  return count ?? 0;
+}
+
 export const CONTACT_OPTIONS_LIMIT = 1000;
 
 export async function listContactOptions(workspaceId: string) {

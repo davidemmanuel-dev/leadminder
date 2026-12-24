@@ -52,6 +52,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 - Contacts: pages in `app/(app)/contacts/`, reads in `lib/contacts/queries.ts`, Server Actions in `lib/contacts/actions.ts`, call/WhatsApp/email links in `lib/contacts/links.ts`. Leads are contacts with `lifecycle = 'lead'` (ADR 0003).
 - Deals: pages in `app/(app)/deals/` (list grouped by how close deals are, and `?view=board` lanes; stages change with one tap or in a sheet, with Undo, no drag-and-drop: `components/deals/move-deal.tsx`), reads in `lib/deals/queries.ts`, Server Actions in `lib/deals/actions.ts`, validation in `lib/validation/deal.ts`. Money is an exact decimal string end to end: totals come from the database functions `deal_stage_totals` and `deal_open_pipeline_total`, and `lib/format/money.ts` only formats (ADR 0004).
 - Follow-ups: `app/(app)/today/` lists Late, Today and Coming up; add and change in `app/(app)/follow-ups/`; reads and Server Actions in `lib/follow-ups/`; date rules and labels in `supabase/functions/_shared/due.ts` (ADR 0006). Finishing one always goes through the `complete_follow_up` database function.
+- Getting started: `components/follow-ups/getting-started.tsx`, first steps under the list on Today, worked out from real data; it goes away after the first won deal.
 - WhatsApp messages and client history: `components/messages/`, `lib/messages/`, page `app/(app)/more/messages/`.
 - Import from a spreadsheet: `app/(app)/contacts/import/`; rules in `lib/contacts/import.ts`, file reading (in the browser) in `lib/contacts/read-file.ts`, Server Actions in `lib/contacts/import-actions.ts`.
 - Morning summary email: `app/(app)/more/summary/`, `lib/summary/`, Edge Function `supabase/functions/morning-summary/` (ADR 0007). `supabase/functions/_shared/` is used by the app and the function, so it may not import app code.
@@ -77,7 +78,7 @@ Read these before planning work; they hold decisions that must not be lost betwe
 
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
-- **Stop before any UI or design work.** Before writing code for it, tell the owner in plain words which screens are involved, what each one needs to do, and who uses it. Then wait: the owner will come back with a design direction from their senior UI/UX designer. Build nothing for those screens until they do.
+- **David approves design.** David, the owner, is also the designer and sets the design direction; the look follows `docs/leadminder-ui-brief.md` and the current look in `main`. Within that direction, UI and design code can be written. Show David screenshots (phone and computer, light and dark) and wait for his OK before anything is merged.
 - Never print or commit `.env.local` or credential values.
 - Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.
 

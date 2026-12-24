@@ -27,7 +27,7 @@ export function ClientRow({ open, onToggle, leaving = false, onLeft, children, .
     >
       {leaving && (
         <span aria-hidden="true" className="absolute top-2.5 left-4 z-10 flex size-[50px] animate-tick items-center justify-center rounded-full bg-green-500 text-on-green sm:left-6">
-          <Icon name="tick" className="size-6" weight={3} />
+          <Icon name="tick" className="draw size-6" weight={3} />
         </span>
       )}
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={open ? panel : undefined} className={ROW}>
