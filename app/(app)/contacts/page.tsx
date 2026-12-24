@@ -98,7 +98,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                   <>
                     <Link href="/contacts/import" className="pill">
                       <Icon name="import" className="size-4" />
-                      Import
+                      Add many
                     </Link>
                     <Link href="/contacts/new" className="pill pill-main hidden lg:inline-flex">
                       <Icon name="plus" className="size-4" />

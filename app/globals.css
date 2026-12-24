@@ -216,6 +216,8 @@
   .tour-shield[data-dim] { background: rgb(0 0 0 / 0.55); }
   .tour-spot { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.55), 0 0 0 3px var(--on-header); pointer-events: none; transition: top 240ms ease, left 240ms ease, width 240ms ease, height 240ms ease; }
   .tour-card { position: fixed; top: 50%; left: 50%; width: min(360px, calc(100vw - 24px)); transform: translate(-50%, -50%); border-radius: 20px; background: var(--raised); color: var(--ink); padding: 18px 18px 16px; box-shadow: var(--float); border: 1px solid var(--line); animation: tour-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .tour-progress { height: 4px; margin-top: 14px; overflow: hidden; border-radius: 999px; background: var(--line); }
+  .tour-progress span { display: block; height: 100%; border-radius: inherit; background: var(--green-700); transition: width 240ms ease; }
   .tour-dots { display: flex; gap: 6px; padding-top: 14px; }
   .tour-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--line); transition: width 200ms ease; }
   .tour-dots span[data-on] { width: 18px; background: var(--green-700); }
@@ -331,6 +333,7 @@
 :root:has([data-toast]) .fab { transform: translateY(-62px); animation: step-up 240ms ease-in-out; }
 /* Slides off the bottom while you scroll down. The keyboard can still reach it. */
 .fab[data-away][data-away]:not(:has(:focus-visible)) { transform: translateY(170px); animation: none; }
+html[data-touring] .fab[data-away][data-away] { transform: none; }
 /* On a computer: the list on the left, the open client or deal on the right. */
 @media (min-width: 1024px) {
   /* --split is measured from the side bar, so the list and the open page stay centred beside it. */

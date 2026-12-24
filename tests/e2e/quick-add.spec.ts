@@ -23,7 +23,7 @@ test("on a computer, the choices above the + can be reached with the mouse and c
   // Point at the +, then move up slowly to the top choice, as a hand does.
   const plus = (await page.getByRole("region", { name: "Add" }).getByRole("link", { name: "Add a client" }).boundingBox())!;
   await page.mouse.move(plus.x + plus.width / 2, plus.y + plus.height / 2);
-  const target = page.getByRole("link", { name: "Import clients" });
+  const target = page.getByRole("link", { name: "Add many clients" });
   // Wait until the choices have finished sliding out.
   await expect(target.locator("xpath=..")).toHaveCSS("opacity", "1");
   const box = (await target.boundingBox())!;

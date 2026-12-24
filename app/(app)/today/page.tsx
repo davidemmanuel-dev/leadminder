@@ -147,12 +147,12 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         {empty ? (
           <NoClients />
         ) : (
-          <>
+          <div data-tour="today-list">
             {dueTotal === 0 && <DayCleared done={doneToday} name={everyone ? null : name} />}
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
             )}
-          </>
+          </div>
         )}
         </div>
         {!empty && deals.won.count === 0 && (

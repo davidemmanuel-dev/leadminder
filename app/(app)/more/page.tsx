@@ -75,7 +75,7 @@ async function SettingsContent() {
             label="Ready-made messages"
             hint={`${messages.length} ${messages.length === 1 ? "message" : "messages"} to send on WhatsApp in one tap`}
           />
-          <SettingsRow href="/contacts/import" icon="import" label="Import clients" hint="Bring in clients from a spreadsheet" />
+          <SettingsRow href="/contacts/import" icon="import" label="Add many clients" hint="From your phone, a pasted list or a spreadsheet" />
         </SettingsGroup>
 
         <SettingsGroup id="data" title="Your data">

@@ -10,8 +10,8 @@ export const ANSWERS: { group: string; items: { q: string; a: string; link?: { h
       },
       {
         q: "Can I bring in the clients I already have?",
-        a: "Yes. If you keep clients in a spreadsheet (Excel, Google Sheets or a CSV file), import it from Settings. You choose which column is the name, phone and email, and check everything before it is added.",
-        link: { href: "/contacts/import", label: "Import clients" },
+        a: "Yes, three ways: pick them from your phone's contacts (Android), paste a list of names and numbers from WhatsApp or your notes, or choose a spreadsheet. You see everyone before anything is added.",
+        link: { href: "/contacts/import", label: "Add many clients" },
       },
       {
         q: "What is the difference between a lead and a client?",

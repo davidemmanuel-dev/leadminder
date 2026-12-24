@@ -82,13 +82,16 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   const upload = (name: string, text: string) => page.getByLabel("Spreadsheet file").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 
   // 1. A file that isn't a spreadsheet.
-  await page.getByRole("link", { name: "Or import a spreadsheet" }).click();
+  await page.getByRole("link", { name: "Or add many clients at once" }).click();
   await upload("photo.pdf", "x");
   await expect(page.getByRole("heading", { name: "We couldn't open that file" })).toBeVisible();
   await page.getByRole("button", { name: "Choose another file" }).click();
 
-  // 2. Columns are matched, and a needed one can't be left out.
+  // 2. Obvious columns are matched without asking; they can still be changed, and a needed one can't be left out.
   await upload("clients.csv", "Client name,Mobile,Email\nAda Obi,8031234567,ada@example.com\nBayo,080312,\nAda O.,+234 803 123 4567,\nChidi,,\nDayo,0805 444 5566,dayo@example.com\n");
+  await expect(page.getByRole("heading", { name: "Check before adding" })).toBeVisible();
+  await expect(page.getByText("Using Name: Client name, Phone (WhatsApp): Mobile, Email: Email.")).toBeVisible();
+  await page.getByRole("button", { name: "Change columns" }).click();
   await expect(page.getByText("We found 5 rows in clients.csv")).toBeVisible();
   await expect(page.getByText("Matched for you")).toHaveCount(3);
   await expect(page.getByText("First row: Ada Obi")).toBeVisible();
@@ -120,11 +123,25 @@ test("import a spreadsheet, with problems and duplicates explained", async ({ pa
   await expect(page.getByRole("link", { name: /Ada Obi/ })).toContainText("080 3123 4567");
 
   // 5. A real Excel file with the same two phone numbers adds nobody twice.
-  await page.getByRole("link", { name: "Import", exact: true }).click();
+  await page.getByRole("link", { name: "Add many", exact: true }).click();
   await page.getByLabel("Spreadsheet file").setInputFiles("tests/fixtures/clients.xlsx");
-  await page.getByRole("button", { name: "Continue" }).click();
+  const columns = page.getByRole("button", { name: "Continue" });
+  if (await columns.isVisible({ timeout: 3000 }).catch(() => false)) await columns.click();
   await expect(page.getByText("Might already be in your clients as Ada Obi (same phone number)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Nothing to import" })).toBeDisabled();
+});
+
+test("paste a list of names and numbers, with no spreadsheet", async ({ page }) => {
+  await setUpWorkspace(page, user("paste"), "Tunde Phones");
+  await page.goto("/contacts/import");
+  await page.getByRole("button", { name: /^Paste a list/ }).click();
+  await page.getByLabel("One client per line: name, then phone number").fill("Ada Obi - 0803 123 4567\n+234 805 444 5566, Bayo Okafor\nChidi");
+  await page.getByRole("button", { name: "Check this list" }).click();
+  await expect(page.getByRole("heading", { name: "Check before adding" })).toBeVisible();
+  await expect(page.getByText("2 ready")).toBeVisible();
+  await expect(page.getByText("1 with problems")).toBeVisible();
+  await page.getByRole("button", { name: "Import 2 clients" }).click();
+  await expect(page.getByRole("heading", { name: "2 clients added" })).toBeVisible();
 });
 
 test("turn on the morning summary and see tomorrow's email", async ({ page }) => {

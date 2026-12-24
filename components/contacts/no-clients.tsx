@@ -22,7 +22,7 @@ export function NoClients() {
         Add a client
       </Link>
       <Link href="/contacts/import" className="link flex min-h-11 items-center px-3 text-[15px]">
-        Or import a spreadsheet
+        Or add many clients at once
       </Link>
     </section>
   );
