@@ -85,6 +85,16 @@
 /* One icon taking another's place comes into focus. */
 @keyframes tick { from { opacity: 0; transform: scale(0.4); filter: blur(4px); } }
 @keyframes flash { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+/* Headline amounts: each character rises in a moment after the last (CountIn). */
+@keyframes rise { from { opacity: 0; transform: translateY(0.35em); } }
+/* A field with a mistake: three swings, each smaller than the last. */
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 90% { transform: translateX(1px); } }
+/* Cleared search words drift up and fade, one after another. */
+@keyframes drift { to { opacity: 0; transform: translateY(-6px); } }
+/* The Done tick draws itself. */
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+/* Dots scattering from a button (burst). */
+@keyframes scatter { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
 @keyframes confetti { from { opacity: 1; transform: none; } 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--turn)); } }
 @keyframes soft-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
@@ -265,8 +275,20 @@
   }
 }
 
+/* Small, calm feedback. Each runs once and stays under 300ms in total. */
+.count-in > span { display: inline-block; animation: rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i) * 10ms); }
+.field[aria-invalid="true"] { animation: shake 280ms ease-out; }
+.drift { display: inline-block; white-space: pre; animation: drift 160ms ease-in forwards; animation-delay: calc(var(--i) * 30ms); }
+.draw path { stroke-dasharray: 24; animation: draw 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms backwards; }
+.burst-dot { position: fixed; z-index: 60; width: 6px; height: 6px; border-radius: 999px; background: var(--green-500); pointer-events: none; animation: scatter 520ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+/* Arrows lean the way they point when their link or button is hovered or focused. */
+[data-icon="forward"], [data-icon="back"] { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:is(a, button):is(:hover, :focus-visible) [data-icon="forward"] { transform: translateX(3px); }
+:is(a, button):is(:hover, :focus-visible) [data-icon="back"] { transform: translateX(-3px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
+  .burst-dot { display: none; }
   @supports (appearance: base-select) {
     select.field::picker-icon { transition: none !important; }
     select.field::picker(select) { transition: none !important; }
