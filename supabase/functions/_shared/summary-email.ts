@@ -15,9 +15,11 @@ export type Summary = {
   items: SummaryItem[];
 };
 
-// Email programs can't use the app's tokens, so these are the light ones from app/globals.css.
-const C = { ink: "#1A202E", ink2: "#535B6A", ink3: "#686F7D", soft: "#F4F6F8", accent: "#1B794D", accent700: "#115F3B", warn: "#B3450F" };
-const FONT = "Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+// Email programs can't use the app's tokens, so these are the light ones as plain codes.
+const C = { page: "#FFFEF9", ink: "#1D2420", ink2: "#59615B", ink3: "#686F69", soft: "#F2EFE7", line: "#E6E4DD", bar: "#1D2966", onBar: "#FFFEF9", main: "#2D489F", today: "#263A82", late: "#8E3A0C", strip: "#DCE3F8" };
+/** The same soft colours as the round initials in the app. */
+const TINTS = [["#FCE9D9", "#8E3A0C"], ["#DDF0E6", "#0F5A40"], ["#F1E4F8", "#5E2F87"], ["#FFF1CC", "#6E4D00"]];
+const FONT = "Nunito,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SMALL = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const NUM = "font-variant-numeric:tabular-nums slashed-zero";
 
@@ -27,6 +29,12 @@ const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
 /** One line, so a name can never add lines of its own. */
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** The first letters of the first and last name. */
+function initials(name: string) {
+  const words = name.split(" ").filter(Boolean);
+  return [words[0], words.length > 1 ? words[words.length - 1] : undefined].map((word) => (word ? [...word][0].toUpperCase() : "")).join("");
+}
 
 export function summaryEmail(summary: Summary, todayUrl: string) {
   const now = { today: summary.today, time: summary.time };
@@ -40,8 +48,8 @@ export function summaryEmail(summary: Summary, todayUrl: string) {
       : `Here's who to contact today, ${longDay(summary.today)}.${late > 0 ? " The late ones are first." : ""}`;
 
   const groups = [
-    { label: "Late", count: late, colour: C.warn, items: summary.items.filter((i) => dueState(i, now) === "late") },
-    { label: "Today", count: total - late, colour: C.accent700, items: summary.items.filter((i) => dueState(i, now) === "today") },
+    { label: "Late", count: late, colour: C.late, items: summary.items.filter((i) => dueState(i, now) === "late") },
+    { label: "Today", count: total - late, colour: C.today, items: summary.items.filter((i) => dueState(i, now) === "today") },
   ].filter((group) => group.items.length > 0);
   const more = total - summary.items.length;
   const moreText = more > 0 ? `And ${more} more in LeadMinder.` : "";
@@ -57,27 +65,34 @@ export function summaryEmail(summary: Summary, todayUrl: string) {
     .filter(Boolean)
     .join("\n\n");
 
-  const item = (i: SummaryItem, colour: string) => `
-<tr><td style="padding:0 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${C.soft};border-radius:12px;padding:10px 14px">
-<div style="font:700 16px/1.4 ${FONT};color:${C.ink};word-break:break-word">${escapeHtml(oneLine(i.name))}</div>
-<div style="font:400 14px/1.45 ${FONT};color:${C.ink2};word-break:break-word"><strong style="color:${colour};${NUM}">${escapeHtml(dueLabel(i, now))}</strong> · ${escapeHtml(oneLine(i.title))}</div>
-</td></tr></table></td></tr>`;
+  const item = (i: SummaryItem, colour: string) => {
+    const name = oneLine(i.name);
+    const [tint, letters] = TINTS[[...name].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) % TINTS.length];
+    return `
+<tr><td style="padding:10px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="46" valign="top"><div aria-hidden="true" style="width:46px;height:46px;border-radius:23px;background:${tint};color:${letters};font:800 16px/46px ${FONT};text-align:center">${escapeHtml(initials(name))}</div></td>
+<td valign="top" style="padding:0 0 0 12px"><div style="font:800 17px/1.35 ${FONT};color:${C.ink};word-break:break-word">${escapeHtml(name)}</div>
+<div style="font:500 15px/1.45 ${FONT};color:${C.ink2};word-break:break-word">${escapeHtml(oneLine(i.title))}</div>
+<div style="font:800 13px/1.6 ${FONT};color:${colour};${NUM}">${escapeHtml(dueLabel(i, now))}</div></td>
+</tr></table></td></tr>`;
+  };
 
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;background:${C.soft}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.soft}"><tr><td align="center" style="padding:14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:16px"><tr><td style="padding:22px 20px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="padding:0 0 16px;font:800 15px/26px ${FONT};color:${C.ink}"><span style="display:inline-block;width:26px;height:26px;border-radius:8px;background:${C.accent};color:#FFFFFF;text-align:center;font-size:13px;margin-right:8px">L</span>LeadMinder</td></tr>
-<tr><td style="padding:0 0 8px"><h1 style="margin:0;font:800 20px/1.25 ${FONT};color:${C.ink}">${escapeHtml(greeting)}</h1></td></tr>
-<tr><td style="padding:0 0 14px;font:400 16px/1.5 ${FONT};color:${C.ink2}">${escapeHtml(intro)}</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.page};border-radius:20px;overflow:hidden">
+<tr><td style="background:${C.bar};border-radius:20px 20px 0 0;padding:20px 20px 18px">
+<div style="font:800 15px/1.4 ${FONT};color:${C.onBar}">LeadMinder</div>
+<h1 style="margin:10px 0 4px;font:800 24px/1.2 ${FONT};color:${C.onBar}">${escapeHtml(greeting)}</h1>
+<div style="font:500 16px/1.5 ${FONT};color:${C.strip}">${escapeHtml(intro)}</div></td></tr>
+<tr><td style="padding:12px 20px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${groups
-  .map((g) => `<tr><td style="padding:6px 0 8px"><h2 style="margin:0;font:800 13px/1.4 ${SMALL};color:${g.colour};${NUM}">${g.label} (${g.count})</h2></td></tr>${g.items.map((i) => item(i, g.colour)).join("")}`)
+  .map((g) => `<tr><td style="padding:10px 0 0"><h2 style="margin:0;font:800 13px/1.4 ${FONT};letter-spacing:.4px;color:${g.colour};${NUM}">${g.label.toUpperCase()} (${g.count})</h2></td></tr>${g.items.map((i) => item(i, g.colour)).join("")}`)
   .join("")}
-${moreText ? `<tr><td style="padding:0 0 8px;font:400 14px/1.45 ${FONT};color:${C.ink2}">${moreText}</td></tr>` : ""}
-<tr><td style="padding:10px 0 16px"><a href="${escapeHtml(todayUrl)}" target="_top" style="display:block;background:${C.accent};border-radius:25px;padding:14px 20px;font:700 16px/22px ${FONT};color:#FFFFFF;text-align:center;text-decoration:none">Open Today in LeadMinder</a></td></tr>
-<tr><td style="font:400 13px/1.5 ${SMALL};color:${C.ink3}">${FOOTER}</td></tr>
+${moreText ? `<tr><td style="padding:4px 0 8px;font:500 15px/1.45 ${FONT};color:${C.ink2}">${moreText}</td></tr>` : ""}
+<tr><td style="padding:14px 0 18px"><a href="${escapeHtml(todayUrl)}" target="_top" style="display:block;background:${C.main};border-radius:27px;padding:16px 20px;font:800 17px/22px ${FONT};color:${C.onBar};text-align:center;text-decoration:none">Open Today in LeadMinder</a></td></tr>
+<tr><td style="border-top:1px solid ${C.line};padding:14px 0 0;font:400 13px/1.5 ${SMALL};color:${C.ink3}">${FOOTER}</td></tr>
 </table></td></tr></table></td></tr></table></body></html>`;
 
   return { subject, html, text };

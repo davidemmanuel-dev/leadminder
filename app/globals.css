@@ -274,6 +274,8 @@
 
 .fab { transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 :root:has([data-toast]) .fab { transform: translateY(-62px); animation: step-up 240ms ease-in-out; }
+/* Slides off the bottom while you scroll down. The keyboard can still reach it. */
+.fab[data-away][data-away]:not(:focus-visible) { transform: translateY(170px); animation: none; }
 /* On a computer: the list on the left, the open client or deal on the right. */
 @media (min-width: 1024px) {
   :root { --split: max(24px, calc(50vw - 548px)); }
@@ -281,6 +283,9 @@
   .split-pane { position: fixed; top: 76px; bottom: 0; left: var(--split); width: 372px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   .split main { max-width: 640px; margin-left: calc(var(--split) + 396px); margin-right: 24px; }
   /* Its rows have 24px of their own padding, so names line up with the logo. */
+  /* The lanes start under the logo too, and run to the edge of the window. */
+  .lanes { padding-inline: var(--split) 24px; }
+  .lanes-top { max-width: 420px; margin-left: calc(var(--split) - 24px); }
   .split-list { max-width: 396px; margin-left: calc(var(--split) - 24px); }
   .split-empty { position: fixed; inset: 76px var(--split) 0 calc(var(--split) + 384px); }
   :root:has(.split-list:not([style*="display: none"], [style*="display: none"] *)) .fab { right: auto; left: calc(var(--split) + 296px); }

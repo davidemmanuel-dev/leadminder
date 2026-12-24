@@ -42,6 +42,7 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
   await expect(page.getByRole("link", { name: "Add your first deal" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Add a deal", exact: true }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Clients", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
   await plus.click();
 
   // 2. The name is required, checked on the server.
@@ -96,6 +97,9 @@ test("add, find, edit and delete contacts; other businesses can't see them", asy
 
   await page.goto("/contacts?q=nobody-matches");
   await expect(page.getByText("No one matches “nobody-matches”")).toBeVisible();
+  await page.getByRole("link", { name: "Add nobody-matches" }).click();
+  await expect(page.getByLabel("Full name")).toHaveValue("nobody-matches");
+  await page.goBack();
 
   // 6. Edit: Ada becomes a customer.
   await page.goto(adaUrl);

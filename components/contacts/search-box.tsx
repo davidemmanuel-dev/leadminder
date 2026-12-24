@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
 
 /** Searches as you type; Enter also works, and so does having no JavaScript. */
 export function SearchBox({ q, status }: { q?: string; status?: string }) {
   const router = useRouter();
+  const box = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [pending, startTransition] = useTransition();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -21,11 +22,18 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
     }, 300);
   }
 
+  // Words typed while the page was still loading, before anything here was listening.
+  const catchUp = useEffectEvent(() => {
+    if (box.current && box.current.value !== (q ?? "")) search(box.current.value);
+  });
+  useEffect(() => catchUp(), []);
+
   return (
     <form action="/contacts" method="get" role="search" className="relative" aria-busy={pending}>
       {status && <input type="hidden" name="status" value={status} />}
       <Icon name="search" className="pointer-events-none absolute top-[15px] left-4 size-[18px] text-ink-3" />
       <input
+        ref={box}
         name="q"
         type="search"
         aria-label="Search clients"

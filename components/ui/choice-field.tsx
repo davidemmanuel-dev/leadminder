@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Dot, type Option } from "@/components/ui/option";
 
 type ChoiceFieldProps = {
@@ -16,9 +16,20 @@ type ChoiceFieldProps = {
 /** A few choices as buttons you tap once. */
 export function ChoiceField({ name, label, options, defaultValue, error, onChoose }: ChoiceFieldProps) {
   const [chosen, setChosen] = useState(defaultValue);
+  const group = useRef<HTMLFieldSetElement>(null);
+  function choose(value: string) {
+    setChosen(value);
+    onChoose?.(value);
+  }
+  // A choice tapped while the page was still loading, before anything here was listening.
+  const catchUp = useEffectEvent(() => {
+    const tapped = group.current?.querySelector<HTMLInputElement>("input:checked")?.value;
+    if (tapped !== undefined && tapped !== chosen) choose(tapped);
+  });
+  useEffect(() => catchUp(), []);
   const hint = options.find((option) => option.value === chosen)?.hint;
   return (
-    <fieldset>
+    <fieldset ref={group}>
       <legend className="field-label">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(({ value, label, dot }) => (
@@ -28,10 +39,7 @@ export function ChoiceField({ name, label, options, defaultValue, error, onChoos
               name={name}
               value={value}
               defaultChecked={value === defaultValue}
-              onChange={() => {
-                setChosen(value);
-                onChoose?.(value);
-              }}
+              onChange={() => choose(value)}
               className="sr-only"
             />
             {dot && <Dot colour={dot} />}

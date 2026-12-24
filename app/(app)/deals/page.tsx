@@ -82,7 +82,7 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
         </main>
       ) : (
         <main className={`animate-fade ${board ? "" : "split-list"}`}>
-          <div className={PAGE}>
+          <div className={board ? `${PAGE} lanes-top` : PAGE}>
             <h1 className="sr-only">Deals</h1>
             <section aria-label="Open deals" className="pb-3.5">
               <p className="look-headline num">{openValue}</p>

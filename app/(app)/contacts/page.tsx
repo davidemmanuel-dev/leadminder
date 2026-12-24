@@ -116,8 +116,13 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             {contacts.length === 0 ? (
               <div className="flex flex-col items-start gap-1 px-4 pt-4 sm:px-6">
                 <p className="look-body text-ink-2 wrap-anywhere">
-                  {filters.q ? `No one matches “${filters.q}”. Check the spelling, or tap + to add them.` : "Nobody has this label yet."}
+                  {filters.q ? `No one matches “${filters.q}”. Check the spelling, or add them now.` : "Nobody has this label yet."}
                 </p>
+                {filters.q && /\p{L}/u.test(filters.q) && (
+                  <Link href={`/contacts/new?name=${encodeURIComponent(filters.q)}`} className="pill pill-main pill-big mt-3 max-w-full wrap-anywhere">
+                    Add {filters.q}
+                  </Link>
+                )}
                 <Link href="/contacts" className="link flex min-h-11 items-center text-[15px]">
                   Show all clients
                 </Link>

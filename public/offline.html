@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D2966">
+<title>You're offline · LeadMinder</title>
+<style>
+  :root { --bar: oklch(0.32 0.105 269); --page: oklch(0.9942 0.0069 88.6); --ink: oklch(0.2541 0.0092 159.4); --ink-2: oklch(0.4813 0.0118 154.8); --main: oklch(0.45 0.145 267); --on-main: oklch(0.9942 0.0069 88.6); color-scheme: light; }
+  :root[data-theme="dark"] { --bar: oklch(0.255 0.055 270); --page: oklch(0.18 0.014 272); --ink: oklch(0.9535 0.0066 160.1); --ink-2: oklch(0.773 0.0139 159.8); --main: oklch(0.75 0.105 267); --on-main: oklch(0.2 0.04 270); color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100svh; background: var(--page); color: var(--ink); font: 500 17px/1.5 Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--bar); color: #fffef9; padding: max(22px, env(safe-area-inset-top)) 20px 22px; font-size: 22px; font-weight: 800; }
+  main { max-width: 400px; margin: 0 auto; padding: 64px 20px; text-align: center; }
+  svg { color: var(--main); }
+  h1 { margin: 20px 0 8px; font-size: 26px; line-height: 1.2; font-weight: 800; }
+  p { color: var(--ink-2); }
+  button { width: 100%; min-height: 54px; margin-top: 28px; border: 0; border-radius: 27px; background: var(--main); color: var(--on-main); font: inherit; font-weight: 800; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+</style>
+<script>try{var t=localStorage.getItem("lm-theme");if(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch{}</script>
+</head>
+<body>
+<header>LeadMinder</header>
+<main>
+  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 15.5a5 5 0 0 1 7 0M5 12a10 10 0 0 1 5-2.7M19 12a10 10 0 0 0-3.2-2.2M2 8.5a15 15 0 0 1 4-2.6M22 8.5A15 15 0 0 0 11 5M12 19.5h.01"/></svg>
+  <h1>You're offline</h1>
+  <p>Your clients are safe. This page opens again by itself when your connection is back.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>

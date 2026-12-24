@@ -10,16 +10,16 @@ import { showToast } from "@/components/ui/toast";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { moveDeal } from "@/lib/deals/actions";
 import { STAGE_HINTS, STAGE_OPTIONS } from "@/lib/deals/stages";
-import { firstName } from "@/lib/format/name";
 import { STAGE_LABELS, type Stage } from "@/lib/validation/deal";
 
 export type MovableDeal = { id: string; title: string; stage: Stage; lostReason: string | null; client: string; amount: string | null };
 
-async function send(id: string, stage: Stage, reason: string | null): Promise<FormState> {
+async function send(id: string, stage: Stage, reason: string | null, clientWas?: string): Promise<FormState> {
   const data = new FormData();
   data.set("dealId", id);
   data.set("stage", stage);
   if (reason) data.set("lostReason", reason);
+  if (clientWas) data.set("clientWas", clientWas);
   try {
     return await moveDeal(initialFormState, data);
   } catch (error) {
@@ -32,12 +32,8 @@ async function send(id: string, stage: Stage, reason: string | null): Promise<Fo
 async function move(deal: MovableDeal, stage: Stage, reason: string | null, close?: () => void) {
   const result = await send(deal.id, stage, reason);
   if (result.status === "error") return result.message ?? "Something went wrong. Please try again.";
-  const undo = async (): Promise<FormState> => {
-    const back = await send(deal.id, deal.stage, deal.lostReason);
-    if (back.status === "error" || stage !== "won") return back;
-    // Winning also makes the client a customer, and that stays.
-    return { ...back, message: `Back to ${STAGE_LABELS[deal.stage]}. ${firstName(deal.client)} is still marked as a customer.` };
-  };
+  // Winning also makes the client a customer, so undoing puts that back too.
+  const undo = () => send(deal.id, deal.stage, deal.lostReason, result.values?.clientWas);
   close?.();
   if (stage === "won") showWin({ title: deal.title, amount: deal.amount, client: deal.client, undo });
   else showToast(result.message ?? `Moved to ${STAGE_LABELS[stage]}.`, undo);

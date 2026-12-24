@@ -73,6 +73,10 @@ function controls(form: HTMLFormElement) {
 
 const isChoice = (control: Control): control is HTMLInputElement => control instanceof HTMLInputElement && (control.type === "radio" || control.type === "checkbox");
 
+/** Whether someone has already changed it since the page arrived. */
+const changed = (control: Control) =>
+  isChoice(control) ? control.checked !== control.defaultChecked : !(control instanceof HTMLSelectElement) && control.value !== control.defaultValue;
+
 function valuesOf(form: HTMLFormElement) {
   const values: Record<string, string> = {};
   for (const control of controls(form)) {
@@ -121,6 +125,8 @@ export function useDraft(form: string, saved?: unknown) {
         remember();
       });
       showToast("You're signed in again. We kept what you typed.");
+    } else if (controls(element).some(changed)) {
+      remember(); // Typed while the page was still loading.
     }
     element.addEventListener("input", remember);
     return () => element.removeEventListener("input", remember);

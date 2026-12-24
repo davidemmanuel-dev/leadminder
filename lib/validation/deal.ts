@@ -134,6 +134,8 @@ export const moveDealSchema = z
     dealId: z.uuid(),
     stage: z.enum(STAGES, { error: "Choose a stage." }),
     lostReason: optionalText(500, "Reason"),
+    /** Undoing a win: what the client was before it made them a customer. */
+    clientWas: z.preprocess((v) => v || undefined, z.enum(["lead", "inactive"]).optional()),
   })
   .superRefine((move, ctx) => {
     if (move.stage === "lost" && !move.lostReason) {
