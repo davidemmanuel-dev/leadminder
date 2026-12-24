@@ -22,6 +22,21 @@ function subscribe(listener: () => void) {
 
 export const showWin = (win: Win) => set(win);
 
+const COLOURS = ["bg-green-700", "bg-gold-500", "bg-clay-500", "bg-green-300"];
+/** Bits of paper thrown up from the drawing, once. Hidden when the phone asks for less motion. */
+function Confetti() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute top-24 left-1/2">
+      {Array.from({ length: 24 }, (_, i) => {
+        const angle = Math.PI * (1 + (i + 0.5) / 24);
+        const reach = 90 + ((i * 37) % 60);
+        const path = { "--x": `${Math.round(Math.cos(angle) * reach)}px`, "--y": `${Math.round(Math.sin(angle) * reach)}px`, "--turn": `${((i * 97) % 540) - 270}deg` };
+        return <span key={i} className={`confetti ${COLOURS[i % COLOURS.length]}`} style={path as React.CSSProperties} />;
+      })}
+    </div>
+  );
+}
+
 /** The moment a deal is won. Lives once in the signed-in frame. */
 export function WonHost() {
   const win = useSyncExternalStore(subscribe, () => current, () => null);
@@ -38,7 +53,8 @@ export function WonHost() {
 
   return (
     <Sheet label="You won it!" onClose={() => set(null)}>
-      <div className="flex flex-col items-center text-center">
+      <div className="relative flex flex-col items-center text-center">
+        <Confetti />
         <ShopDrawing moment="won" />
         <h2 className="look-headline mt-2">You won it!</h2>
         <p className="look-body num mt-1 max-w-[320px] text-ink-2 wrap-anywhere">

@@ -20,6 +20,7 @@ import {
   listDeals,
   type Deal,
   type StageTotal,
+  countLateDeals,
 } from "@/lib/deals/queries";
 import { DEAL_GROUPS, STAGE_DOTS } from "@/lib/deals/stages";
 import { todayIn } from "@/lib/format/date";
@@ -65,9 +66,9 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
   const workspaceId = membership.workspace.id;
   const raw = await searchParams;
   const filters = dealFiltersSchema.parse({ view: first(raw.view), stage: first(raw.stage), page: first(raw.page) });
-  const [totals, open] = await Promise.all([getStageTotals(workspaceId), getOpenPipelineTotal(workspaceId)]);
-  const board = filters.view === "board";
   const today = todayIn(membership.workspace.timezone);
+  const [totals, open, late] = await Promise.all([getStageTotals(workspaceId), getOpenPipelineTotal(workspaceId), countLateDeals(workspaceId, today)]);
+  const board = filters.view === "board";
   const totalDeals = STAGES.reduce((sum, stage) => sum + totals[stage].count, 0);
   const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
   const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency);
@@ -92,6 +93,7 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
               <p className="look-body num text-ink-2">
                 could come in from {openCount} open {openCount === 1 ? "deal" : "deals"}
               </p>
+              {late > 0 && <p className="small num font-bold text-clay-900">{late} should have closed by now</p>}
             </section>
             <nav aria-label="View" className="segments">
               {(["list", "board"] as const).map((view) => (
