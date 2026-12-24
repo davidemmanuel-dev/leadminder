@@ -1,39 +1,39 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { themeScript } from "@/lib/ui/theme";
+import type { Metadata, Viewport } from "next";
+import { nunito } from "@/components/look/font";
+import { OfflineNotice } from "@/components/offline-notice";
+import { ThemeFollower } from "@/components/theme";
+import { themeScript } from "@/components/theme-script";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const DESCRIPTION = "LeadMinder reminds you who to follow up with, and when. Keep every client, message and deal in one simple place.";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// The green bar at the top of every page.
+export const viewport: Viewport = { themeColor: "#0F5A40" };
 
 export const metadata: Metadata = {
+  openGraph: { siteName: "LeadMinder", type: "website", title: "LeadMinder", description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "LeadMinder",
     template: "%s · LeadMinder",
   },
-  description:
-    "Never miss a lead. A simple CRM to manage clients, track opportunities and stay on top of follow-ups.",
+  description: DESCRIPTION,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      // The theme script below adds the `dark` class before React loads.
+      className={`${nunito.variable} h-full antialiased`}
+      // The script below may set data-theme before React starts.
       suppressHydrationWarning
     >
-      <head>
+      <body suppressHydrationWarning className="flex min-h-svh flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+        <ThemeFollower />
+        <OfflineNotice />
+        {children}
+      </body>
     </html>
   );
 }

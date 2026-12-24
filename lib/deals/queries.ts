@@ -122,7 +122,7 @@ export async function getStageTotals(workspaceId: string): Promise<Record<Stage,
   return totals;
 }
 
-/** Open pipeline: the open stages' totals, one amount per currency (from the database's sums). */
+/** Open deals: the open stages' totals, one amount per currency (from the database's sums). */
 export async function getOpenPipelineTotal(workspaceId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("deal_open_pipeline_total", { target_workspace_id: workspaceId });
@@ -133,6 +133,19 @@ export async function getOpenPipelineTotal(workspaceId: string) {
 }
 
 /** Contacts to choose from when adding a deal, by name (most workspaces have far fewer than the limit). */
+/** How many open deals are past the day they should have closed. */
+export async function countLateDeals(workspaceId: string, today: string) {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("deals")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+    .in("stage", [...OPEN_STAGES])
+    .lt("expected_close_date", today);
+  if (error) throw new Error("Could not load deals");
+  return count ?? 0;
+}
+
 export const CONTACT_OPTIONS_LIMIT = 1000;
 
 export async function listContactOptions(workspaceId: string) {
@@ -144,21 +157,13 @@ export async function listContactOptions(workspaceId: string) {
     .order("full_name")
     .limit(CONTACT_OPTIONS_LIMIT);
   if (error) throw new Error("Could not load contacts");
-  return (data ?? []).map((c) => ({
-    id: c.id,
-    name: c.company_name ? `${c.full_name} (${c.company_name})` : c.full_name,
-  }));
+  return (data ?? []).map((c) => ({ id: c.id, name: c.full_name, company: c.company_name }));
 }
 
-/** How many open deals are past their expected close date, given today's date (YYYY-MM-DD) in the workspace's time zone. */
-export async function countOverdueDeals(workspaceId: string, today: string) {
+/** The clients added last, newest first, to offer before the full list. */
+export async function listRecentContactIds(workspaceId: string) {
   const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("deals")
-    .select("id", { count: "exact", head: true })
-    .eq("workspace_id", workspaceId)
-    .in("stage", [...OPEN_STAGES])
-    .lt("expected_close_date", today);
-  if (error) throw new Error("Could not load deals");
-  return count ?? 0;
+  const { data, error } = await supabase.from("contacts").select("id").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(5);
+  if (error) throw new Error("Could not load contacts");
+  return data.map((c) => c.id);
 }

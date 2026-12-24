@@ -2,37 +2,48 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { ProfileForm } from "@/components/auth/profile-form";
+import { Page } from "@/components/look/page";
+import { PersonAvatar } from "@/components/look/person";
+import { Section } from "@/components/look/section";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
-import { requireUser } from "@/lib/auth/user";
+import { requireWorkspace } from "@/lib/workspace/current";
 import { changePassword } from "./actions";
 
 export const metadata: Metadata = { title: "Profile" };
 
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Your profile" };
+
 export default function ProfilePage() {
   return (
-    <div className="max-w-md space-y-10">
-      <h1 className="text-3xl font-semibold">Your profile</h1>
-      <Suspense fallback={<FormSkeleton fields={1} />}>
-        <ProfileDetails />
-      </Suspense>
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Change password</h2>
-        <NewPasswordForm action={changePassword} submitLabel="Change password" />
-      </section>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <div className="pt-4">
+            <FormSkeleton fields={3} />
+          </div>
+        </Page>
+      }
+    >
+      <Profile />
+    </Suspense>
   );
 }
 
-async function ProfileDetails() {
-  const user = await requireUser("/profile");
+async function Profile() {
+  const { user, membership } = await requireWorkspace("/profile");
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Details</h2>
-      <div>
-        <p className="text-sm font-medium text-ink">Email</p>
-        <p className="mt-1 text-muted">{user.email}</p>
+    <Page {...PAGE} business={membership.workspace.name}>
+      <div className="flex items-center gap-3.5 pt-1 pb-6">
+        <PersonAvatar id={user.id} name={user.fullName || user.email} size="large" />
+        <div className="min-w-0">
+          <p className="look-title wrap-anywhere">{user.fullName || "No name yet"}</p>
+          <p className="look-body text-ink-2 wrap-anywhere">{user.email}</p>
+        </div>
       </div>
       <ProfileForm fullName={user.fullName} />
-    </section>
+      <Section id="password" title="Change password">
+        <NewPasswordForm action={changePassword} submitLabel="Change password" askCurrent />
+      </Section>
+    </Page>
   );
 }

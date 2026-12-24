@@ -264,7 +264,7 @@
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.
@@ -283,18 +283,8 @@
       //   "sender_name": "Admin"
       // },
 
-      // LeadMinder email templates. Links go to /auth/confirm with a token hash (server-side flow).
-      // The hosted project must use the same link format: see docs/setup.md.
-      "template": {
-        "confirmation": {
-          "subject": "Confirm your LeadMinder account",
-          "content_path": "./supabase/templates/confirmation.html"
-        },
-        "recovery": {
-          "subject": "Reset your LeadMinder password",
-          "content_path": "./supabase/templates/recovery.html"
-        }
-      },
+      // No custom templates: the hosted project can only use Supabase's default emails until it has
+      // custom SMTP, so local and CI tests use the same ones. See docs/setup.md.
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -469,6 +459,14 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  "functions": {
+    "morning-summary": {
+      // The function checks who is calling by itself: a secret from the database's
+      // timer, or a signed-in user's token.
+      "verify_jwt": false
+    }
   },
 
   "analytics": {

@@ -1,160 +1,232 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ContactLinks } from "@/components/contacts/contact-links";
-import { StageBadge } from "@/components/deals/stage-badge";
-import { LifecycleBadge } from "@/components/contacts/lifecycle-badge";
+import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { DoneToast } from "@/components/follow-ups/done-toast";
+import { NextFollowUp } from "@/components/follow-ups/next-follow-up";
+import { BUBBLE } from "@/components/look/bubble";
+import { PersonAvatar, PersonLabel } from "@/components/look/person";
+import { Facts, Section } from "@/components/look/section";
+import { TopBar } from "@/components/look/top-bar";
+import { WhatsAppButton } from "@/components/messages/whatsapp-button";
 import { ActionButton } from "@/components/ui/action-button";
-import { ButtonLink } from "@/components/ui/button";
-import { Initials } from "@/components/ui/initials";
-import { Toast } from "@/components/motion/toast";
-import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { BackLink } from "@/components/ui/back-link";
+import { Fold } from "@/components/ui/fold";
+import { FormAlert } from "@/components/ui/form-alert";
+import { Icon } from "@/components/ui/icon";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
 import { deleteContact } from "@/lib/contacts/actions";
-import { getContact, listTeammates } from "@/lib/contacts/queries";
+import { callingCodeForCurrency, mailtoLink, telLink } from "@/lib/contacts/links";
+import { getContact, isOnlyContact, listTeammates } from "@/lib/contacts/queries";
 import { listContactDeals } from "@/lib/deals/queries";
-import { formatMoney } from "@/lib/format/money";
+import { listContactFollowUps } from "@/lib/follow-ups/queries";
+import { nowIn, todayIn } from "@/lib/format/date";
+import { firstName } from "@/lib/format/name";
+import { formatPhone } from "@/lib/format/phone";
+import { listContactActivity, listMessages } from "@/lib/messages/queries";
+import { STAGE_LABELS } from "@/lib/validation/deal";
+import { activityLabel } from "@/lib/validation/message";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { dueState, shortDay } from "@/supabase/functions/_shared/due";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = { title: "Client" };
+
+const SAVED: Record<string, string> = {
+  created: "Client added.",
+  updated: "Changes saved.",
+  "follow-up": "Follow-up saved.",
+  "follow-up-deleted": "Follow-up deleted.",
+};
+
+const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
 
 export default function ContactPage({ params, searchParams }: PageProps<"/contacts/[id]">) {
   return (
-    <div className="max-w-2xl space-y-6">
-      <Link href="/contacts" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Contacts
-      </Link>
-      <Suspense fallback={<FormSkeleton fields={4} />}>
-        <ContactDetails params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/contacts" />
+          <main className={PAGE}>
+            <BackLink href="/contacts">Clients</BackLink>
+            <ListSkeleton label="Loading this client" avatars />
+          </main>
+        </>
+      }
+    >
+      <ContactDetails params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contacts/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { membership } = await requireWorkspace(`/contacts/${id}`);
-  const contact = await getContact(membership.workspace.id, id);
+  const { id: workspaceId, name: businessName, currency, timezone } = membership.workspace;
+  const contact = await getContact(workspaceId, id);
   if (!contact) notFound();
 
-  const { saved } = await searchParams;
-  const [teammates, deals] = await Promise.all([
-    listTeammates(membership.workspace.id),
-    listContactDeals(membership.workspace.id, contact.id),
+  const { saved, done, next } = await searchParams;
+  const now = nowIn(timezone);
+  const [teammates, deals, followUps, activity, messages, isFirst] = await Promise.all([
+    listTeammates(workspaceId),
+    listContactDeals(workspaceId, contact.id),
+    listContactFollowUps(workspaceId, contact.id),
+    listContactActivity(workspaceId, contact.id),
+    listMessages(workspaceId),
+    saved === "created" && isOnlyContact(workspaceId),
   ]);
-  const owner = teammates.find((t) => t.id === contact.owner_id);
-  const added = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: membership.workspace.timezone }).format(
-    new Date(contact.created_at),
-  );
+  const first = firstName(contact.full_name);
+  const day = (timestamp: string) => shortDay(todayIn(timezone, new Date(timestamp)), now.today);
+  const history = [
+    ...followUps.done.map((f) => ({ id: f.id, at: f.completed_at ?? "", icon: "tick" as const, text: f.outcome ?? f.title, about: f.outcome ? f.title : "Followed up" })),
+    ...activity.map((a) => ({ id: a.id, at: a.created_at, icon: "whatsapp" as const, text: activityLabel(a), about: null })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const soonest = followUps.open.at(0);
+  const nowDue = soonest && dueState(soonest, now) !== "upcoming";
+  const facts = [
+    { label: "Phone", value: contact.phone && formatPhone(contact.phone) },
+    { label: "Email", value: contact.email },
+    { label: "Found you through", value: contact.source },
+    { label: "Looked after by", value: teammates.length > 1 ? teammates.find((t) => t.id === contact.owner_id)?.name : null },
+    { label: "Added", value: day(contact.created_at) },
+  ];
 
   return (
-    <div className="lm-reveal space-y-6">
-      {saved === "created" && <Toast message="Contact added." />}
-      {saved === "updated" && <Toast message="Changes saved." />}
+    <>
+      {typeof saved === "string" && SAVED[saved] && <ArrivalToast params={["saved"]} text={SAVED[saved]} />}
+      <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <Initials name={contact.full_name} size="lg" />
-          <div className="min-w-0">
-            <h1 className="break-words text-3xl font-semibold tracking-tight">{contact.full_name}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-              <LifecycleBadge lifecycle={contact.lifecycle} />
-              {contact.company_name && <span>{contact.company_name}</span>}
-            </div>
+      <TopBar current="/contacts" business={businessName} />
+      <main className={`${PAGE} animate-slide-in`}>
+        <BackLink href="/contacts">Clients</BackLink>
+        {isFirst && (
+          <div className="mb-4 flex animate-fade flex-col items-center gap-1 pb-2 text-center">
+            <ShopDrawing moment="first" />
+            <p className="look-name text-balance text-green-900">{firstName(contact.full_name)} is your first client!</p>
+            <p className="look-body max-w-[320px] text-ink-2">{followUps.open.length > 0 ? "LeadMinder will remind you when it's time to reach them." : "Add a follow-up and LeadMinder will remind you."}</p>
           </div>
-        </div>
-        <ButtonLink href={`/contacts/${contact.id}/edit`} variant="secondary">
-          <Pencil aria-hidden="true" className="size-4" />
-          Edit
-        </ButtonLink>
-      </div>
-
-      <ContactLinks
-        name={contact.full_name}
-        phone={contact.phone}
-        email={contact.email}
-        currency={membership.workspace.currency}
-        size="md"
-      />
-
-      <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-2">
-        <Detail label="Phone" value={contact.phone} />
-        <Detail label="Email" value={contact.email} />
-        <Detail label="Source" value={contact.source} />
-        <Detail label="Owner" value={owner?.name ?? null} />
-        <Detail label="Added" value={added} />
-        <div className="sm:col-span-2">
-          <dt className="text-sm text-muted">Notes</dt>
-          <dd className="mt-1 whitespace-pre-wrap break-words text-ink">{contact.notes || "—"}</dd>
-        </div>
-      </dl>
-
-      <section aria-labelledby="deals-heading" className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="deals-heading" className="text-xl font-semibold">
-            Deals
-          </h2>
-          <ButtonLink href={`/deals/new?contact=${contact.id}`} variant="secondary" size="sm">
-            <Plus aria-hidden="true" className="size-4" />
-            Add deal
-          </ButtonLink>
-        </div>
-        {deals.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line-strong p-4 text-sm text-muted">
-            No deals with {contact.full_name} yet.
-          </p>
-        ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-            {deals.map((deal) => (
-              <li key={deal.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <Link href={`/deals/${deal.id}`} className="break-words font-medium text-ink hover:text-accent hover:underline">
-                    {deal.title}
-                  </Link>
-                  <StageBadge stage={deal.stage} />
-                </div>
-                <span className="tabular text-ink">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
-              </li>
-            ))}
-          </ul>
         )}
-      </section>
+        {saved === "no-follow-up" && <FormAlert tone="error">Client added, but the follow-up wasn&apos;t saved. Please add it below.</FormAlert>}
 
-      <section aria-labelledby="danger-heading" className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 id="danger-heading" className="font-semibold">
-            Delete contact
-          </h2>
-          <p className="text-sm text-muted">
-            This can&apos;t be undone{deals.length > 0 && <> and also deletes their {deals.length === 1 ? "deal" : `${deals.length} deals`}</>}. Mark
-            them inactive instead to keep their history.
-          </p>
+        <div className="flex items-center gap-3.5 pt-2">
+          <PersonAvatar id={contact.id} name={contact.full_name} size="large" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h1 className="look-title wrap-anywhere">{contact.full_name}</h1>
+            <PersonLabel label={contact.lifecycle} note={contact.company_name} />
+          </div>
+          <Link href={`/contacts/${contact.id}/edit`} className="pill">
+            Edit
+          </Link>
         </div>
-        <ActionButton
-          action={deleteContact}
-          fields={{ contactId: contact.id }}
-          pendingLabel="Deleting…"
-          confirmMessage={
-            deals.length > 0
-              ? `Delete ${contact.full_name} and their ${deals.length === 1 ? "deal" : `${deals.length} deals`}? This can't be undone.`
-              : `Delete ${contact.full_name}? This can't be undone.`
-          }
-          tone="danger"
-        >
-          Delete contact
-        </ActionButton>
-      </section>
-    </div>
+
+        <div className="flex flex-wrap gap-2 pt-4">
+          <WhatsAppButton contact={contact} messages={messages} callingCode={callingCodeForCurrency(currency)} wide />
+          {contact.phone && (
+            <a href={telLink(contact.phone)} aria-label={`Call ${contact.full_name}`} className="pill pill-wide">
+              <Icon name="call" className="size-4" />
+              Call
+            </a>
+          )}
+          {contact.email && (
+            <a href={mailtoLink(contact.email)} aria-label={`Email ${contact.full_name}`} className="pill pill-wide">
+              <Icon name="email" className="size-4" />
+              Email
+            </a>
+          )}
+        </div>
+
+        <Section id="follow-ups" title="Next follow-up" action={{ href: `/follow-ups/new?contact=${contact.id}`, label: "Add follow-up" }}>
+          {soonest ? (
+            <ul className="flex flex-col gap-2">
+              {followUps.open.map((f) => (
+                <NextFollowUp
+                  key={f.id}
+                  followUp={f}
+                  now={now}
+                  contact={contact}
+                  assignee={teammates.length > 1 ? (teammates.find((t) => t.id === f.assignee_id)?.name ?? "anyone") : undefined}
+                  main={nowDue && f === soonest}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="look-body text-ink-2">Nothing planned with {contact.full_name}.</p>
+          )}
+        </Section>
+
+        <Section id="notes" title="Notes and history" action={{ href: `/contacts/${contact.id}/edit`, label: contact.notes ? "Change notes" : "Add notes" }}>
+          {contact.notes && <p className={`${BUBBLE} max-w-[92%]`}>{contact.notes}</p>}
+          {history.length > 0 ? (
+            <ul className="flex flex-col gap-2.5 pt-3">
+              {history.map((item) => (
+                <Moment key={item.id} {...item} when={day(item.at)} />
+              ))}
+            </ul>
+          ) : (
+            <p className="look-body pt-2 text-ink-2">
+              {contact.notes ? "Messages you send and follow-ups you finish will show here." : `Write down what ${first} needs, so you remember next time. Messages and finished follow-ups show here too.`}
+            </p>
+          )}
+        </Section>
+
+        <Section id="deals" title="Deals" action={{ href: `/deals/new?contact=${contact.id}`, label: "Add deal" }}>
+          {deals.length === 0 ? (
+            <p className="look-body text-ink-2">No deals with {contact.full_name} yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {deals.map((deal) => (
+                <li key={deal.id} className={DEAL_BOX}>
+                  <DealLink deal={deal}>{STAGE_LABELS[deal.stage]}</DealLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section id="details" title="Details">
+          <Facts facts={facts} />
+        </Section>
+
+        <div className="pt-6">
+          <Fold label="More options">
+          <p className="look-body mb-3 text-ink-2">
+            Their follow-ups{deals.length > 0 && ", deals"} and history go too. To keep them, edit {first} and choose Inactive instead.
+          </p>
+          <ActionButton
+            action={deleteContact}
+            fields={{ contactId: contact.id }}
+            pendingLabel="Deleting…"
+            confirm={{
+              title: `Delete ${contact.full_name}?`,
+              text: `${deals.length > 0 ? `This also deletes ${deals.length === 1 ? "their deal" : `their ${deals.length} deals`}. ` : ""}It goes for everyone in your team, and you can't get it back.`,
+            }}
+            tone="danger"
+          >
+            Delete client
+          </ActionButton>
+        </Fold>
+        </div>
+      </main>
+    </>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string | null }) {
+type MomentProps = { icon: "tick" | "whatsapp"; text: string; about: string | null; when: string };
+
+/** One thing that happened, like in a chat: what you sent is on the right, what you wrote down is on the left. */
+function Moment({ icon, text, about, when }: MomentProps) {
+  const sent = icon === "whatsapp";
   return (
-    <div className="min-w-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-ink">{value || "—"}</dd>
-    </div>
+    <li className={`flex max-w-[86%] flex-col gap-0.5 px-3.5 py-2.5 ${sent ? "self-end rounded-[16px_4px_16px_16px] bg-green-50" : "self-start rounded-[4px_16px_16px_16px] bg-soft"}`}>
+      <p className="look-body whitespace-pre-wrap wrap-anywhere">{text}</p>
+      <p className="small num flex items-center gap-1.5 text-ink-2 wrap-anywhere">
+        <Icon name={icon} className="size-3.5" />
+        {about && `${about} · `}
+        {when}
+      </p>
+    </li>
   );
 }

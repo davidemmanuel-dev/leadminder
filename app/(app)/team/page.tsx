@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AvatarGroup } from "@/components/motion/avatar-group";
 import { z } from "zod";
+import { Page } from "@/components/look/page";
+import { PersonAvatar } from "@/components/look/person";
+import { Section } from "@/components/look/section";
 import { ActionButton } from "@/components/ui/action-button";
-import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { InviteForm } from "@/components/workspace/invite-form";
 import { RoleForm } from "@/components/workspace/role-form";
 import { createClient } from "@/lib/supabase/server";
@@ -35,14 +37,19 @@ const invitationRow = z.object({
   expires_at: z.string(),
 });
 
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Team" };
+
 export default function TeamPage() {
   return (
-    <div className="max-w-3xl space-y-10">
-      <h1 className="lm-line text-3xl font-semibold tracking-tight">Team</h1>
-      <Suspense fallback={<FormSkeleton fields={3} />}>
-        <TeamContent />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <Page {...PAGE}>
+          <ListSkeleton label="Loading your team" avatars />
+        </Page>
+      }
+    >
+      <TeamContent />
+    </Suspense>
   );
 }
 
@@ -52,106 +59,92 @@ async function TeamContent() {
   const supabase = await createClient();
 
   const membersResult = await supabase.rpc("workspace_member_list", { target_workspace_id: workspace.id });
+  if (membersResult.error) throw new Error("Could not load the team");
   const members = z.array(memberRow).parse(membersResult.data ?? []);
 
   const invitations = canInvite(myRole) ? await loadOpenInvitations(workspace.id) : [];
   const formatDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: workspace.timezone });
 
   return (
-    <>
-      <div className="lm-line-2 -mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-muted">
-          People in <span className="text-ink">{workspace.name}</span>. You are {article(myRole)}{" "}
-          {ROLE_LABELS[myRole].toLowerCase()}.
-        </p>
-        <AvatarGroup names={members.map((m) => m.full_name || m.email)} />
-      </div>
+    <Page {...PAGE} business={workspace.name}>
+      <p className="look-body text-ink-2">
+        People in <span className="font-extrabold text-ink">{workspace.name}</span>. You are {article(myRole)}{" "}
+        {ROLE_LABELS[myRole].toLowerCase()}.
+      </p>
 
-      <section aria-labelledby="members-heading" className="space-y-4">
-        <h2 id="members-heading" className="text-lg font-semibold">
-          Members ({members.length})
-        </h2>
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+      <Section id="members" title={`Members (${members.length})`}>
+        <ul className="flex flex-col gap-5 pt-1">
           {members.map((member) => {
             const isMe = member.user_id === user.id;
             const name = member.full_name || member.email;
             return (
-              <li key={member.user_id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">
+              <li key={member.user_id} className="flex gap-3">
+                <PersonAvatar id={member.user_id} name={name} />
+                <div className="min-w-0 flex-1">
+                  <p className="look-name">
                     {name}
-                    {isMe && <span className="text-muted"> (you)</span>}
+                    {isMe && <span className="text-ink-2"> (you)</span>}
                   </p>
-                  <p className="truncate text-sm text-muted">{member.email}</p>
-                </div>
-                <div className="flex flex-wrap items-start gap-3 sm:justify-end">
-                  {canChangeRoles(myRole) ? (
-                    <RoleForm userId={member.user_id} role={member.role} memberName={name} />
-                  ) : (
-                    <span className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink-soft">
-                      {ROLE_LABELS[member.role]}
-                    </span>
-                  )}
-                  {isMe ? (
-                    <ActionButton
-                      action={removeMember}
-                      fields={{ userId: member.user_id }}
-                      pendingLabel="Leaving…"
-                      confirmMessage={`Leave ${workspace.name}? You'll lose access to its data until someone invites you again.`}
-                      tone="danger"
-                    >
-                      Leave
-                    </ActionButton>
-                  ) : (
-                    canRemove(myRole, member.role) && (
+                  <p className="look-body text-ink-2 wrap-anywhere">{member.email}</p>
+                  <div className="flex flex-wrap items-start gap-x-3 gap-y-2 pt-2">
+                    {canChangeRoles(myRole) ? (
+                      <RoleForm userId={member.user_id} role={member.role} memberName={name} />
+                    ) : (
+                      <span className="label">
+                        {ROLE_LABELS[member.role]}
+                      </span>
+                    )}
+                    {isMe ? (
                       <ActionButton
                         action={removeMember}
                         fields={{ userId: member.user_id }}
-                        pendingLabel="Removing…"
-                        confirmMessage={`Remove ${name} from ${workspace.name}? They'll lose access immediately.`}
-                        tone="danger"
+                        pendingLabel="Leaving…"
+                        confirm={{ title: `Leave ${workspace.name}?`, text: "You'll lose access to its clients and deals until someone invites you again.", keepLabel: "Stay" }}
+                        tone="quiet"
                       >
-                        Remove
+                        Leave
                       </ActionButton>
-                    )
-                  )}
+                    ) : (
+                      canRemove(myRole, member.role) && (
+                        <ActionButton
+                          action={removeMember}
+                          fields={{ userId: member.user_id }}
+                          pendingLabel="Removing…"
+                          confirm={{ title: `Remove ${name}?`, text: `They'll lose access to ${workspace.name} straight away.` }}
+                          tone="quiet"
+                        >
+                          Remove
+                        </ActionButton>
+                      )
+                    )}
+                  </div>
                 </div>
               </li>
             );
           })}
         </ul>
-      </section>
+      </Section>
 
       {canInvite(myRole) && (
-        <section aria-labelledby="invite-heading" className="space-y-4">
-          <div>
-            <h2 id="invite-heading" className="text-lg font-semibold">
-              Invite someone
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              We&apos;ll create a private link for you to send them. It only works for the email address you enter.
-            </p>
-          </div>
+        <Section id="invite" title="Invite someone">
+          <p className="look-body mb-4 text-ink-2">We&apos;ll create a private link for you to send them. It only works for the email address you enter.</p>
           <InviteForm roles={invitableRoles(myRole)} />
-        </section>
+        </Section>
       )}
 
       {canInvite(myRole) && invitations.length > 0 && (
-        <section aria-labelledby="pending-heading" className="space-y-4">
-          <h2 id="pending-heading" className="text-lg font-semibold">
-            Open invitations
-          </h2>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+        <Section id="pending" title="Open invitations">
+          <ul className="flex flex-col gap-6 pt-1">
             {invitations.map((invitation) => {
               const { expired } = invitation;
               return (
-                <li key={invitation.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{invitation.email}</p>
-                    <p className="text-sm text-muted">
+                    <p className="look-name">{invitation.email}</p>
+                    <p className="look-body num text-ink-2">
                       {ROLE_LABELS[invitation.role]} ·{" "}
                       {expired ? (
-                        <span className="text-warn">Expired</span>
+                        <span className="font-bold text-clay-900">Expired</span>
                       ) : (
                         <>Expires {formatDate.format(new Date(invitation.expires_at))}</>
                       )}
@@ -162,7 +155,7 @@ async function TeamContent() {
                       action={revokeInvitation}
                       fields={{ invitationId: invitation.id }}
                       pendingLabel="Cancelling…"
-                      confirmMessage={`Cancel the invitation for ${invitation.email}? Their link will stop working.`}
+                      confirm={{ title: "Cancel this invitation?", text: `The link for ${invitation.email} will stop working.` }}
                     >
                       Cancel invitation
                     </ActionButton>
@@ -171,21 +164,22 @@ async function TeamContent() {
               );
             })}
           </ul>
-        </section>
+        </Section>
       )}
-    </>
+    </Page>
   );
 }
 
 /** Invitations not yet accepted (owners and admins only, enforced by the database). */
 async function loadOpenInvitations(workspaceId: string) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("workspace_invitations")
     .select("id, email, role, expires_at")
     .eq("workspace_id", workspaceId)
     .is("accepted_at", null)
     .order("created_at", { ascending: false });
+  if (error) throw new Error("Could not load invitations");
   const now = Date.now();
   return z
     .array(invitationRow)

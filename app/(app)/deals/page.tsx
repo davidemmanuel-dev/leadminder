@@ -1,297 +1,271 @@
-import { CalendarClock, CircleCheck, CircleX, KanbanSquare, List, Plus, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { DealCard } from "@/components/deals/deal-card";
-import { STAGE_DOT, StageBadge } from "@/components/deals/stage-badge";
-import { ArrowIcon } from "@/components/motion/arrow-icon";
-import { Toast } from "@/components/motion/toast";
-import { CountBadge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { DealCard, LaneCard } from "@/components/deals/deal-card";
+import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { NothingOpen } from "@/components/look/nothing-open";
+import { TopBar } from "@/components/look/top-bar";
 import { FormAlert } from "@/components/ui/form-alert";
-import { PageHeader } from "@/components/ui/page-header";
-import { Segmented } from "@/components/ui/segmented";
-import { StatCard, StatGrid } from "@/components/ui/stat-card";
+import { Dot } from "@/components/ui/option";
+import { Pager } from "@/components/ui/pager";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
 import {
   BOARD_CLOSED_LIMIT,
   BOARD_OPEN_LIMIT,
-  countOverdueDeals,
   DEALS_PAGE_SIZE,
   getOpenPipelineTotal,
   getStageTotals,
   listBoardDeals,
   listDeals,
+  type Deal,
   type StageTotal,
+  countLateDeals,
 } from "@/lib/deals/queries";
-import { formatDateOnly, todayIn } from "@/lib/format/date";
+import { DEAL_GROUPS, STAGE_DOTS } from "@/lib/deals/stages";
+import { todayIn } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
-import { dealFiltersSchema, STAGE_LABELS, STAGES, type DealFilters } from "@/lib/validation/deal";
+import { dealFiltersSchema, isOpenStage, STAGE_LABELS, STAGES, type DealFilters, type Stage } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Deals" };
 
 function dealsHref(filters: Partial<DealFilters>) {
   const params = new URLSearchParams();
-  if (filters.view === "list") params.set("view", "list");
+  if (filters.view === "board") params.set("view", "board");
   if (filters.stage) params.set("stage", filters.stage);
   if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   const query = params.toString();
   return query ? `/deals?${query}` : "/deals";
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const COLUMN = "mx-auto max-w-[640px] px-4 sm:px-6";
+const PAGE = `${COLUMN} pt-3.5`;
 
 export default function DealsPage({ searchParams }: PageProps<"/deals">) {
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Deals"
-        description="Every opportunity, from first enquiry to won."
-        actions={
-          <ButtonLink href="/deals/new">
-            <Plus aria-hidden="true" className="size-4" />
-            Add deal
-          </ButtonLink>
-        }
-      />
-      <Suspense fallback={<BoardSkeleton />}>
-        <DealsContent searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/deals" />
+          <main className={PAGE}>
+            <h1 className="look-title flex min-h-11 items-center">Deals</h1>
+            <ListSkeleton label="Loading your deals" avatars />
+          </main>
+        </>
+      }
+    >
+      <DealsContent searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchParams">) {
   const { membership } = await requireWorkspace("/deals");
   const workspaceId = membership.workspace.id;
-  const today = todayIn(membership.workspace.timezone);
   const raw = await searchParams;
   const filters = dealFiltersSchema.parse({ view: first(raw.view), stage: first(raw.stage), page: first(raw.page) });
-  const [totals, open, overdue] = await Promise.all([
-    getStageTotals(workspaceId),
-    getOpenPipelineTotal(workspaceId),
-    countOverdueDeals(workspaceId, today),
-  ]);
+  const today = todayIn(membership.workspace.timezone);
+  const [totals, open, late] = await Promise.all([getStageTotals(workspaceId), getOpenPipelineTotal(workspaceId), countLateDeals(workspaceId, today)]);
+  const board = filters.view === "board";
   const totalDeals = STAGES.reduce((sum, stage) => sum + totals[stage].count, 0);
   const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
+  const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency);
 
   return (
-    // Animation 12: the real content replaces the loading placeholders with a blurred cross-fade.
-    <div className="lm-reveal space-y-5">
-      {first(raw.deleted) && <Toast message="The deal was deleted." />}
-
-      {totalDeals > 0 && (
-        <StatGrid>
-          <StatCard
-            emphasis
-            label="Open pipeline"
-            value={open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency)}
-            hint={plural(openCount, "open deal")}
-            icon={<Wallet className="size-4" />}
-          />
-          <StatCard label="Overdue" value={String(overdue)} hint="Open deals past their expected close date" icon={<CalendarClock className="size-4" />} />
-          <StatCard
-            label="Won"
-            value={totals.won.values.length ? totals.won.values.map((v) => formatMoney(v.amount, v.currency)).join(" + ") : String(totals.won.count)}
-            hint={plural(totals.won.count, "deal")}
-            icon={<CircleCheck className="size-4" />}
-          />
-          <StatCard label="Lost" value={String(totals.lost.count)} hint={plural(totals.lost.count, "deal")} icon={<CircleX className="size-4" />} />
-        </StatGrid>
-      )}
-
-      <Segmented
-        label="View"
-        options={[
-          { key: "board", href: dealsHref({ view: "board" }), label: <><KanbanSquare aria-hidden="true" className="size-4" />Board</>, active: filters.view === "board" },
-          { key: "list", href: dealsHref({ view: "list" }), label: <><List aria-hidden="true" className="size-4" />List</>, active: filters.view === "list" },
-        ]}
-      />
-
+    <>
+      {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The deal was deleted." />}
+      <TopBar current="/deals" business={membership.workspace.name} />
       {totalDeals === 0 ? (
-        <EmptyState />
-      ) : filters.view === "board" ? (
-        <Board workspaceId={workspaceId} totals={totals} today={today} />
+        <main className={`${PAGE} animate-fade`}>
+          <h1 className="sr-only">Deals</h1>
+          <EmptyState />
+        </main>
       ) : (
-        <DealList workspaceId={workspaceId} filters={filters} totals={totals} />
+        <main className={`animate-fade ${board ? "" : "split-list"}`}>
+          <div className={PAGE}>
+            <h1 className="sr-only">Deals</h1>
+            <section aria-label="Open deals" className="pb-3.5">
+              <p className="look-headline num">{openValue}</p>
+              <p className="look-body num text-ink-2">
+                could come in from {openCount} open {openCount === 1 ? "deal" : "deals"}
+              </p>
+              {late > 0 && <p className="small num font-bold text-clay-900">{late} should have closed by now</p>}
+            </section>
+            <nav aria-label="View" className="segments">
+              {(["list", "board"] as const).map((view) => (
+                <Link key={view} href={dealsHref({ view })} aria-current={filters.view === view ? "page" : undefined} className="segment">
+                  {view === "board" ? "By stage" : "List"}
+                </Link>
+              ))}
+            </nav>
+            {!board && (
+              <>
+                <StageChips chosen={filters.stage} totals={totals} totalDeals={totalDeals} />
+                {filters.stage ? <OneStage workspaceId={workspaceId} filters={filters} today={today} /> : <Overview workspaceId={workspaceId} totals={totals} today={today} />}
+              </>
+            )}
+          </div>
+          {board ? <Lanes workspaceId={workspaceId} totals={totals} today={today} /> : <NothingOpen>Choose a deal to see how close it is and what to do next.</NothingOpen>}
+        </main>
       )}
+    </>
+  );
+}
+
+type BoardProps = { workspaceId: string; totals: Record<Stage, StageTotal>; today: string };
+
+function MoreInList({ stage, total }: { stage: Stage; total: StageTotal }) {
+  if ((stage !== "won" && stage !== "lost") || total.count <= BOARD_CLOSED_LIMIT) return null;
+  return (
+    <Link href={dealsHref({ stage })} className="link inline-flex min-h-11 items-center text-[15px]">
+      See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals
+    </Link>
+  );
+}
+
+function CutShort({ deals }: { deals: Deal[] }) {
+  if (deals.filter((d) => isOpenStage(d.stage)).length < BOARD_OPEN_LIMIT) return null;
+  return (
+    <div className="pt-4">
+      <FormAlert tone="info">Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Choose a stage in the list to see them all.</FormAlert>
     </div>
   );
 }
 
-async function Board({ workspaceId, totals, today }: { workspaceId: string; totals: Record<string, StageTotal>; today: string }) {
+/** Closest to paying first, each with how far it has come. */
+async function Overview({ workspaceId, totals, today }: BoardProps) {
   const deals = await listBoardDeals(workspaceId);
-  const openShown = deals.filter((d) => d.stage !== "won" && d.stage !== "lost").length;
-
   return (
-    <div className="space-y-3">
-      {openShown >= BOARD_OPEN_LIMIT && (
-        <FormAlert tone="info">
-          Showing the {BOARD_OPEN_LIMIT} most recently changed open deals. Use the list view to see them all.
-        </FormAlert>
-      )}
-      <p className="hidden text-sm text-muted lg:block">Move a deal with the drop-down on its card. Scroll sideways to see every stage.</p>
-      {/* `relative` keeps the cards' hidden labels inside the scrolling area, so the page itself never scrolls sideways. */}
-      <div
-        role="region"
-        aria-label="Pipeline board"
-        tabIndex={0}
-        className="relative -mx-4 overflow-x-auto px-4 pb-2 focus-visible:outline-2 focus-visible:outline-accent sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-      >
-        <div className="grid gap-4 lg:flex lg:w-max">
-          {STAGES.map((stage) => {
-            const stageDeals = deals.filter((d) => d.stage === stage);
-            const total = totals[stage];
-            return (
-              <section
-                key={stage}
-                aria-label={`${STAGE_LABELS[stage]}, ${plural(total.count, "deal")}`}
-                className="rounded-xl border border-line bg-sunken p-3 lg:w-72 lg:shrink-0"
-              >
-                <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                  <h2 className="flex items-center gap-2 font-semibold">
-                    <span aria-hidden="true" className={`size-2 rounded-full ${STAGE_DOT[stage]}`} />
-                    {STAGE_LABELS[stage]}
-                    <CountBadge>{total.count}</CountBadge>
-                  </h2>
-                  <span className="tabular text-right text-sm text-muted">{stageValue(total)}</span>
-                </div>
-                {stageDeals.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-faint">No deals yet</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {stageDeals.map((deal) => (
-                      <DealCard key={deal.id} deal={deal} today={today} />
-                    ))}
-                  </ul>
-                )}
-                {(stage === "won" || stage === "lost") && total.count > BOARD_CLOSED_LIMIT && (
-                  <Link href={dealsHref({ view: "list", stage })} className="mt-3 inline-flex items-center gap-1 px-1 text-sm font-medium text-accent">
-                    See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals
-                    <ArrowIcon />
-                  </Link>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <>
+      <CutShort deals={deals} />
+      {DEAL_GROUPS.map(({ key, label, stages }) => {
+        const here = stages.flatMap((stage) => deals.filter((d) => d.stage === stage));
+        if (here.length === 0) return null;
+        return (
+          <section key={key} aria-labelledby={`group-${key}`} className="pt-4">
+            <h2 id={`group-${key}`} className="look-heading num pb-2 text-ink-2">
+              {label} ({stages.reduce((sum, stage) => sum + totals[stage].count, 0)})
+            </h2>
+            <ul className="flex flex-col gap-2.5">
+              {here.map((deal) => (
+                <DealCard key={deal.id} deal={deal} today={today} />
+              ))}
+            </ul>
+            {stages.map((stage) => (
+              <MoreInList key={stage} stage={stage} total={totals[stage]} />
+            ))}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
-async function DealList({ workspaceId, filters, totals }: { workspaceId: string; filters: DealFilters; totals: Record<string, StageTotal> }) {
+/** A lane for each stage, to swipe through. */
+async function Lanes({ workspaceId, totals, today }: BoardProps) {
+  const deals = await listBoardDeals(workspaceId);
+  return (
+    <>
+      <div className={COLUMN}>
+        <CutShort deals={deals} />
+      </div>
+      <div role="group" aria-label="Stages" tabIndex={0} className="lanes">
+        {STAGES.map((stage) => {
+          const total = totals[stage];
+          const headingId = `stage-${stage}`;
+          return (
+            <section key={stage} aria-labelledby={headingId} className="flex min-h-72 flex-col gap-2.5 rounded-[20px] bg-soft p-2">
+              <div className="flex items-center gap-2 px-2 pt-1.5">
+                <Dot colour={STAGE_DOTS[stage]} />
+                <h2 id={headingId} className="look-name num">
+                  {STAGE_LABELS[stage]} ({total.count})
+                </h2>
+                <span className="small num ml-auto text-right font-bold text-ink-2">{stageValue(total)}</span>
+              </div>
+              {total.count === 0 ? (
+                <p className="look-body px-2 text-ink-2">No deals here.</p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {deals
+                    .filter((d) => d.stage === stage)
+                    .map((deal) => (
+                      <LaneCard key={deal.id} deal={deal} today={today} />
+                    ))}
+                </ul>
+              )}
+              <div className="px-2">
+                <MoreInList stage={stage} total={total} />
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+type StageChipsProps = { chosen?: Stage; totals: Record<Stage, StageTotal>; totalDeals: number };
+
+function StageChips({ chosen, totals, totalDeals }: StageChipsProps) {
+  return (
+    <nav aria-label="Filter by stage" className="chip-row -mx-4 sm:-mx-6">
+      {[undefined, ...STAGES].map((stage) => (
+        <Link key={stage ?? "all"} href={dealsHref({ stage })} aria-current={chosen === stage ? "page" : undefined} className="look-chip num inline-flex items-center">
+          {stage ? `${STAGE_LABELS[stage]} ${totals[stage].count}` : `All ${totalDeals}`}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Every deal in one stage, a page at a time. */
+async function OneStage({ workspaceId, filters, today }: { workspaceId: string; filters: DealFilters; today: string }) {
   const { deals, total } = await listDeals(workspaceId, filters);
-  const pages = Math.max(1, Math.ceil(total / DEALS_PAGE_SIZE));
 
   return (
-    <div className="space-y-5">
-      <Segmented
-        label="Filter by stage"
-        options={[undefined, ...STAGES].map((stage) => ({
-          key: stage ?? "all",
-          href: dealsHref({ view: "list", stage }),
-          label: stage ? `${STAGE_LABELS[stage]} (${totals[stage].count})` : "All",
-          active: filters.stage === stage,
-        }))}
-      />
-
+    <>
       {deals.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-line-strong p-8 text-center">
-          <h2 className="text-lg font-semibold">No deals in this stage</h2>
-          <Link href={dealsHref({ view: "list" })} className="mt-4 inline-flex items-center gap-1 font-medium text-accent">
+        <section className="flex flex-col items-start gap-1">
+          <h2 className="look-body text-ink-2">No deals in this stage.</h2>
+          <Link href={dealsHref({})} className="link flex min-h-11 items-center text-[15px]">
             Show all deals
-            <ArrowIcon />
           </Link>
         </section>
       ) : (
         <>
-          <p className="text-sm text-muted" aria-live="polite">
-            {plural(total, "deal")}
+          {/* The chips already show the numbers; this says them aloud. */}
+          <p className="sr-only" aria-live="polite">
+            {total} {total === 1 ? "deal" : "deals"}
           </p>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="flex flex-col gap-2.5 pt-2.5 pb-2">
             {deals.map((deal) => (
-              <li key={deal.id} className="flex flex-col gap-2 p-4 transition-colors hover:bg-sunken sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/deals/${deal.id}`} className="break-words font-medium text-ink hover:text-accent hover:underline">
-                      {deal.title}
-                    </Link>
-                    <StageBadge stage={deal.stage} />
-                  </div>
-                  <p className="truncate text-sm text-muted">
-                    {[deal.contact.full_name, deal.service, deal.expected_close_date && `Close ${formatDateOnly(deal.expected_close_date)}`]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <span className="tabular shrink-0 font-semibold text-ink">{deal.value ? formatMoney(deal.value, deal.currency) : "—"}</span>
-              </li>
+              <DealCard key={deal.id} deal={deal} today={today} />
             ))}
           </ul>
-          {pages > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-              {filters.page > 1 ? (
-                <Link href={dealsHref({ ...filters, page: filters.page - 1 })} className="font-medium text-accent">
-                  ← Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-muted">
-                Page {filters.page} of {pages}
-              </span>
-              {filters.page < pages ? (
-                <Link href={dealsHref({ ...filters, page: filters.page + 1 })} className="inline-flex items-center gap-1 font-medium text-accent">
-                  Next
-                  <ArrowIcon />
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          )}
+          <Pager page={filters.page} pages={Math.ceil(total / DEALS_PAGE_SIZE)} href={(page) => dealsHref({ ...filters, page })} />
         </>
       )}
-    </div>
+    </>
   );
 }
 
 /** The stage's total value, as added up by the database; one amount per currency. */
 function stageValue(total: StageTotal) {
-  const amounts = total.values.filter((v) => !/^0(\.0+)?$/.test(v.amount));
+  const amounts = total.values.filter((v) => v.amount !== "0");
   return amounts.map((v) => formatMoney(v.amount, v.currency, { compact: true })).join(" + ");
 }
 
 function EmptyState() {
   return (
-    <section className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center">
-      <h2 className="text-lg font-semibold">No deals yet</h2>
-      <p className="mx-auto mt-2 max-w-prose text-muted">
-        A deal is a piece of work you hope to win, like a website or an event. Add one to start tracking your pipeline.
-      </p>
-      <ButtonLink href="/deals/new" className="mt-4">
-        <Plus aria-hidden="true" className="size-4" />
+    <section data-empty className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 pt-2 text-center">
+      <ShopDrawing />
+      <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">No deals yet</h2>
+      <p className="look-body max-w-[300px] text-ink-2">A deal is something you hope to sell, like a flat or a wedding website. Add one to see what you could earn.</p>
+      <Link href="/deals/new" className="pill pill-main pill-big mt-1.5 w-full">
         Add your first deal
-      </ButtonLink>
+      </Link>
     </section>
-  );
-}
-
-function BoardSkeleton() {
-  return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-xl bg-sunken" />
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-56 animate-pulse rounded-xl bg-sunken" />
-        ))}
-      </div>
-    </div>
   );
 }
 

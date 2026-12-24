@@ -4,18 +4,15 @@ type FormAlertProps = {
 };
 
 const STYLES = {
-  error: "border-red-500/40 bg-red-500/10 text-danger",
-  success: "border-emerald-500/40 bg-emerald-500/10 text-success",
-  info: "border-accent bg-accent-soft text-accent",
+  error: "bg-clay-100 text-clay-900",
+  success: "bg-green-100 text-green-900",
+  info: "bg-soft text-ink",
 } as const;
 
 /** A message box for form results. Errors are announced immediately by screen readers. */
 export function FormAlert({ tone, children }: FormAlertProps) {
   return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={`rounded-lg border p-3 text-sm ${STYLES[tone]}`}
-    >
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-[14px] px-4 py-3 text-[15px] font-semibold ${STYLES[tone]}`}>
       {children}
     </div>
   );

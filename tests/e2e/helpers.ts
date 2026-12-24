@@ -18,5 +18,26 @@ export async function registerAndConfirm(page: Page, user: { name: string; email
   await page.getByLabel("Confirm password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
-  await page.goto(await waitForEmailLink(user.email, "Confirm your LeadMinder account"));
+  await page.goto(await waitForEmailLink(user.email, "confirm"));
+}
+
+/** Presses a button that asks first, then says yes. */
+export async function pressAndConfirm(page: Page, name: string) {
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: `Yes, ${name.charAt(0).toLowerCase()}${name.slice(1)}` }).click();
+}
+
+/** How far the page can be scrolled sideways; it never should be. */
+export function sidewaysScroll(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}
+
+/** Taps one of a few choices shown as buttons, such as a client's status. */
+export async function choose(page: Page, group: string, choice: string) {
+  await page.getByRole("group", { name: group }).filter({ visible: true }).getByText(choice, { exact: true }).click();
+}
+
+/** Opens "More options" at the bottom of a page, where deleting lives. */
+export async function openMoreOptions(page: Page) {
+  await page.getByText("More options", { exact: true }).filter({ visible: true }).click();
 }

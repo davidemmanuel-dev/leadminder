@@ -16,28 +16,24 @@ export function TextareaField({ name, label, error, hint, id, className, ...text
 
   return (
     <div>
-      <label htmlFor={fieldId} className="mb-2 block text-sm font-medium text-ink">
+      <label htmlFor={fieldId} className="field-label">
         {label}
       </label>
       <textarea
-        // Animation 10: a field with an error shakes, each swing smaller than the last.
-        key={error ? `error:${error}` : "ok"}
         id={fieldId}
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`w-full rounded-lg border bg-surface px-4 py-3 text-ink outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent ${
-          error ? "border-danger" : "border-line-strong focus:border-accent"
-        } ${error ? "lm-shake" : ""} ${className ?? ""}`}
+        className={`field ${className ?? ""}`}
         {...textarea}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-muted">
+        <p id={hintId} className="small mt-1.5 text-ink-2">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-danger">
+        <p id={errorId} className="mt-1.5 text-sm font-semibold text-clay-900">
           {error}
         </p>
       )}

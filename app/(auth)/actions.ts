@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
 import { DEFAULT_SIGNED_IN_PATH, safeNextPath } from "@/lib/auth/redirect";
+import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import {
   emailOnlySchema,
@@ -15,6 +16,11 @@ import {
 } from "@/lib/validation/auth";
 
 const CHECK_FIELDS = "Please fix the highlighted fields.";
+
+/** Where email links return to: the address this app is running on. */
+async function confirmUrl(type: "signup" | "recovery") {
+  return `${await siteOrigin()}/auth/confirm?type=${type}`;
+}
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = readFields(formData, ["fullName", "email", "password", "confirmPassword"] as const);
@@ -29,7 +35,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     email: parsed.data.email,
     password: parsed.data.password,
     // Display name only. Never use user metadata for permissions: users can edit it.
-    options: { data: { full_name: parsed.data.fullName } },
+    options: { data: { full_name: parsed.data.fullName }, emailRedirectTo: await confirmUrl("signup") },
   });
 
   if (error) {
@@ -72,7 +78,11 @@ export async function resendConfirmation(_prev: FormState, formData: FormData): 
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resend({ type: "signup", email: parsed.data.email });
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: await confirmUrl("signup") },
+  });
   if (error) {
     return { status: "error", message: authErrorMessage(error) };
   }
@@ -92,7 +102,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email);
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery") });
 
   // Only rate limits are worth reporting; anything else gets the same answer,
   // so this form can't be used to discover which emails have accounts.

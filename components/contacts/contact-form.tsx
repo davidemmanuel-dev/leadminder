@@ -1,14 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { SourceField } from "@/components/contacts/source-field";
+import { useDraft } from "@/components/drafts";
+import { PersonAvatar } from "@/components/look/person";
+import { ChoiceField } from "@/components/ui/choice-field";
 import { Field } from "@/components/ui/field";
+import { Fold } from "@/components/ui/fold";
 import { FormAlert } from "@/components/ui/form-alert";
+import { FormButtons } from "@/components/ui/form-buttons";
+import { Icon } from "@/components/ui/icon";
+import { teammateOptions } from "@/components/ui/option";
+import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { TextareaField } from "@/components/ui/textarea-field";
+import { tidy } from "@/components/ui/typed-number";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
-import { LIFECYCLE_LABELS, LIFECYCLES, SOURCE_SUGGESTIONS } from "@/lib/validation/contact";
+import { firstName } from "@/lib/format/name";
+import { groupPhone } from "@/lib/format/typing";
+import { LIFECYCLE_DOTS, LIFECYCLE_LABELS, LIFECYCLES } from "@/lib/validation/contact";
+import { NEXT_CHOICES } from "@/lib/validation/follow-up";
+import { addDays, shortDay } from "@/supabase/functions/_shared/due";
 
 type ContactFormProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -18,70 +29,152 @@ type ContactFormProps = {
   teammates: { id: string; name: string }[];
   submitLabel: string;
   cancelHref: string;
+  /** The business's date, when adding someone new: asks when to follow up, and tucks away the optional details. */
+  newOn?: string;
 };
 
-const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LABELS[value] }));
+const FIRST_CHOICES = [{ value: "0", label: "Today" }, ...NEXT_CHOICES, { value: "none", label: "Not now" }];
+const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LABELS[value], dot: LIFECYCLE_DOTS[value] }));
 
-export function ContactForm({ action, defaults = {}, contactId, teammates, submitLabel, cancelHref }: ContactFormProps) {
+/** Like saving a contact on a phone: the card fills in as you type. */
+export function ContactForm({ action, defaults = {}, contactId, teammates, submitLabel, cancelHref, newOn }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("client");
   const errors = state.fieldErrors ?? {};
   const value = (name: keyof NonNullable<ContactFormProps["defaults"]>) => state.values?.[name] ?? defaults[name] ?? "";
-  const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
+  const [name, setName] = useState(value("fullName"));
+  const [phone, setPhone] = useState(value("phone"));
+  const firstFollowUp = state.values?.followUp ?? "1";
+  const [followUp, setFollowUp] = useState(firstFollowUp);
+  const first = firstName(name);
+
+  const email = <Field name="email" type="email" label="Email (optional)" autoComplete="off" maxLength={254} defaultValue={value("email")} error={errors.email} />;
+  const source = <SourceField defaultValue={value("source")} error={errors.source} />;
+  const status = <ChoiceField name="lifecycle" label="Status" options={lifecycleOptions} defaultValue={value("lifecycle") || "lead"} error={errors.lifecycle} />;
+  const company = <Field name="companyName" label="Company (optional)" autoComplete="off" maxLength={200} defaultValue={value("companyName")} error={errors.companyName} />;
+  const owner =
+    teammates.length > 1 ? (
+      <SelectField name="ownerId" label="Looked after by" options={teammateOptions("Nobody yet", teammates)} defaultValue={value("ownerId")} error={errors.ownerId} />
+    ) : (
+      <input type="hidden" name="ownerId" value={value("ownerId")} />
+    );
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
       {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
       {contactId && <input type="hidden" name="contactId" value={contactId} />}
 
-      <Field name="fullName" label="Full name" required maxLength={200} autoComplete="off" defaultValue={value("fullName")} error={errors.fullName} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="phone"
-          type="tel"
-          label="Phone (optional)"
+      <div className="flex flex-col items-center">
+        {name.trim() ? (
+          <PersonAvatar id={contactId ?? "new"} name={name} size="large" />
+        ) : (
+          <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-soft text-ink-3">
+            <Icon name="clients" className="size-7" />
+          </span>
+        )}
+        <label htmlFor="fullName" className="pt-3 text-sm font-bold text-ink-2">
+          Full name
+        </label>
+        <input
+          id="fullName"
+          name="fullName"
+          required
+          maxLength={200}
           autoComplete="off"
-          inputMode="tel"
-          maxLength={40}
-          hint="Include the country code for WhatsApp, e.g. +234."
-          defaultValue={value("phone")}
-          error={errors.phone}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          aria-invalid={errors.fullName ? true : undefined}
+          aria-describedby={errors.fullName ? "fullName-error" : undefined}
+          className="field mt-1 max-w-[400px] text-center text-[22px] font-black tracking-[-0.3px]"
         />
-        <Field name="email" type="email" label="Email (optional)" autoComplete="off" maxLength={254} defaultValue={value("email")} error={errors.email} />
+        {errors.fullName && (
+          <p id="fullName-error" className="mt-1.5 text-sm font-semibold text-clay-900">
+            {errors.fullName}
+          </p>
+        )}
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field name="companyName" label="Company (optional)" autoComplete="off" maxLength={200} defaultValue={value("companyName")} error={errors.companyName} />
-        <Field
-          name="source"
-          label="Source (optional)"
-          autoComplete="off"
-          maxLength={100}
-          list="contact-sources"
-          hint="Where they heard about you."
-          defaultValue={value("source")}
-          error={errors.source}
-        />
-        <datalist id="contact-sources">
-          {SOURCE_SUGGESTIONS.map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <SelectField name="lifecycle" label="Status" options={lifecycleOptions} defaultValue={value("lifecycle") || "lead"} error={errors.lifecycle} />
-        <SelectField name="ownerId" label="Owner" options={ownerOptions} defaultValue={value("ownerId")} hint="The teammate looking after them." error={errors.ownerId} />
-      </div>
-      <TextareaField name="notes" label="Notes (optional)" rows={4} maxLength={5000} defaultValue={value("notes")} error={errors.notes} />
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-ink-soft hover:text-ink">
-          Cancel
-        </Link>
-        <div className="sm:w-48">
-          <SubmitButton pending={pending} pendingLabel="Saving…">
-            {submitLabel}
-          </SubmitButton>
+      <div className="rows">
+        <div>
+          <label htmlFor="phone">Phone (optional)</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="off"
+            maxLength={40}
+            value={phone}
+            onChange={(event) => setPhone(tidy(event, groupPhone))}
+            aria-invalid={errors.phone ? true : undefined}
+            aria-describedby={errors.phone ? "phone-error" : undefined}
+            placeholder="080 1234 5678, or start with +"
+            className="num"
+          />
+          {errors.phone && (
+            <p id="phone-error" className="pb-0.5 text-sm font-semibold text-clay-900">
+              {errors.phone}
+            </p>
+          )}
+        </div>
+        <div>
+          <label htmlFor="notes">{newOn ? "What do they need? (optional)" : "Notes (optional)"}</label>
+          <textarea
+            id="notes"
+            name="notes"
+            rows={newOn ? 1 : 3}
+            maxLength={5000}
+            defaultValue={value("notes")}
+            aria-invalid={errors.notes ? true : undefined}
+            aria-describedby={errors.notes ? "notes-error" : undefined}
+          />
+          {errors.notes && (
+            <p id="notes-error" className="pb-0.5 text-sm font-semibold text-clay-900">
+              {errors.notes}
+            </p>
+          )}
         </div>
       </div>
+
+      {newOn ? (
+        <>
+          <ChoiceField name="followUp" label="When should you follow up?" options={FIRST_CHOICES} defaultValue={firstFollowUp} onChoose={setFollowUp} />
+          {source}
+          <Fold label="More details (optional)" open={Boolean(errors.email || errors.companyName || errors.ownerId || errors.lifecycle)}>
+            <div className="space-y-5">
+              {email}
+              {company}
+              {status}
+              {owner}
+            </div>
+          </Fold>
+          <SaveBar pending={pending} submitLabel={submitLabel}>
+            {followUp === "none" ? (
+              "No reminder. You can add one later."
+            ) : (
+              <>
+                {first ? `${first} will` : "They’ll"} be on your Today list <strong className="font-extrabold text-green-900">{whenSaid(Number(followUp), newOn)}</strong>.
+              </>
+            )}
+          </SaveBar>
+        </>
+      ) : (
+        <>
+          {status}
+          {source}
+          <div className="grid gap-5 sm:grid-cols-2">
+            {email}
+            {company}
+          </div>
+          {owner}
+          <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
+        </>
+      )}
     </form>
   );
+}
+
+function whenSaid(days: number, today: string) {
+  if (days === 0) return "today";
+  return days === 1 ? "tomorrow" : `on ${shortDay(addDays(today, days), today)}`;
 }

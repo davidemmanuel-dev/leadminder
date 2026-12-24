@@ -1,17 +1,24 @@
 import { z } from "zod";
+import { cleanPhone } from "@/lib/format/phone";
 import { emailSchema } from "@/lib/validation/auth";
 
 export const LIFECYCLES = ["lead", "customer", "inactive"] as const;
 export type Lifecycle = (typeof LIFECYCLES)[number];
 
 export const LIFECYCLE_LABELS: Record<Lifecycle, string> = {
-  lead: "Lead",
+  lead: "New lead",
   customer: "Customer",
   inactive: "Inactive",
 };
 
-/** Suggested sources; any short text is accepted. */
-export const SOURCE_SUGGESTIONS = ["Referral", "WhatsApp", "Instagram", "Facebook", "Website", "Walk-in", "Event", "Other"];
+export const LIFECYCLE_DOTS: Record<Lifecycle, string> = {
+  lead: "var(--gold-500)",
+  customer: "var(--green-500)",
+  inactive: "var(--ink-3)",
+};
+
+/** The usual ways people find a business; any short text is accepted. */
+export const SOURCE_SUGGESTIONS = ["Referral", "WhatsApp", "Instagram", "Facebook", "Walk-in", "Other"];
 
 /** Turns "" into undefined so optional fields can be left blank. */
 const blankToUndefined = (value: unknown) =>
@@ -25,9 +32,9 @@ const optionalText = (max: number, label: string) =>
 
 export const contactSchema = z.object({
   fullName: z
-    .string({ error: "Enter the contact's name." })
+    .string({ error: "Enter the client's name." })
     .trim()
-    .min(1, "Enter the contact's name.")
+    .min(1, "Enter the client's name.")
     .max(200, "Use no more than 200 characters."),
   email: z.preprocess(blankToUndefined, emailSchema.optional()),
   phone: z.preprocess(
@@ -65,7 +72,7 @@ export function toContactRow(input: ContactInput) {
   return {
     full_name: input.fullName,
     email: input.email ?? null,
-    phone: input.phone ?? null,
+    phone: input.phone ? cleanPhone(input.phone) : null,
     company_name: input.companyName ?? null,
     source: input.source ?? null,
     lifecycle: input.lifecycle,

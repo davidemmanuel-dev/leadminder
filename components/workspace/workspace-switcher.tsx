@@ -1,42 +1,52 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
+import { initials } from "@/lib/format/name";
 import type { Membership } from "@/lib/workspace/active";
 import { switchWorkspace } from "@/lib/workspace/actions";
 
+type WorkspaceSwitcherProps = { memberships: Membership[]; activeId: string; people: number };
+
 /** Shows the open workspace and lets the user switch or create another. Works without JavaScript. */
-export function WorkspaceSwitcher({ memberships, activeId }: { memberships: Membership[]; activeId: string }) {
+export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSwitcherProps) {
   const active = memberships.find((m) => m.workspace.id === activeId);
+  const name = active?.workspace.name ?? "";
+  const others = people - 1;
 
   return (
-    <details className="group relative min-w-0">
-      <summary className="flex w-fit max-w-full cursor-pointer list-none items-center justify-between gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-violet-400 lg:w-full lg:py-2">
-        <span className="sr-only">Workspace: </span>
-        <span className="min-w-0 truncate">{active?.workspace.name}</span>
-        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" />
+    <details className="rounded-card bg-green-50">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-badge text-[17px] font-black text-on-badge">
+          {initials(name)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="sr-only">Workspace: </span>
+          <span className="look-name block">{name}</span>
+          <span className="small num block font-semibold text-ink-2">{others === 0 ? "Just you" : `You and ${others} ${others === 1 ? "teammate" : "teammates"}`}</span>
+        </span>
+        <span className="flex items-center gap-1 text-sm font-bold text-green-900">
+          Switch
+          <Icon name="down" className="fold-arrow size-4" />
+        </span>
       </summary>
-      <div className="lm-menu z-30 rounded-xl border border-line bg-surface p-2 text-ink shadow-xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 sm:absolute sm:left-0 sm:mt-2 sm:w-64 lg:w-full">
-        <p className="px-2 py-1 text-xs font-medium text-faint">Your workspaces</p>
+      <div className="fold-body px-4 pb-3">
         <ul>
-          {memberships.map((m) => (
-            <li key={m.workspace.id}>
-              <form action={switchWorkspace}>
-                <input type="hidden" name="workspaceId" value={m.workspace.id} />
-                <button
-                  type="submit"
-                  aria-current={m.workspace.id === activeId ? "true" : undefined}
-                  className="w-full truncate rounded-md px-2 py-2 text-left text-sm text-ink hover:bg-sunken aria-[current=true]:font-semibold aria-[current=true]:text-accent"
-                >
-                  {m.workspace.name}
-                </button>
-              </form>
-            </li>
-          ))}
+          {memberships.map((m) => {
+            const open = m.workspace.id === activeId;
+            return (
+              <li key={m.workspace.id}>
+                <form action={switchWorkspace}>
+                  <input type="hidden" name="workspaceId" value={m.workspace.id} />
+                  <button type="submit" aria-current={open ? "true" : undefined} className="look-body flex min-h-11 w-full items-center justify-between gap-3 text-left whitespace-normal aria-[current=true]:text-green-900">
+                    <span className="min-w-0 wrap-anywhere">{m.workspace.name}</span>
+                    {open && <span className="small shrink-0 font-semibold">Open now</span>}
+                  </button>
+                </form>
+              </li>
+            );
+          })}
         </ul>
-        <Link
-          href="/onboarding"
-          className="mt-1 block rounded-md border-t border-line px-2 py-2 text-sm text-accent hover:bg-sunken"
-        >
-          + Create a workspace
+        <Link href="/onboarding" className="link inline-flex min-h-11 items-center text-[15px]">
+          Create a workspace
         </Link>
       </div>
     </details>

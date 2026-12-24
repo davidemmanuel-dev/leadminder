@@ -75,7 +75,7 @@ npx supabase db push
 
 `npx supabase db push --dry-run` lists what would be applied, without changing anything. Undo scripts for development live in `supabase/rollbacks/`. They delete data, so never run one on production.
 
-Applied to the development project so far: `20261214180657_workspaces` (Milestone 3) and `20261214185106_contacts` (Milestone 4, applied 2026-12-14). **Not yet applied:** `20261214204000_deals` (Milestone 5); it waits for the owner's approval. If the tool used to apply it records a different version, rename the file to match (as was done for contacts). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
+Applied to the development project so far: `20261214180657_workspaces` (Milestone 3), `20261214185106_contacts` (Milestone 4, applied 2026-12-14), `20261223091242_deals` with its fix `20261223091259_won_deal_edits` (Milestone 5, applied 2026-12-23), `20261223101424_follow_ups` (Milestone 6, applied 2026-12-23), and `20261223155816_messages_and_activity` with `20261223155818_morning_summaries` (Step 3, applied 2026-12-23). If the tool used to apply a migration records a different version, rename the file to match (as was done for contacts). A migration file's name must match the version recorded on the project, so `db push` does not apply it twice.
 
 After the schema changes, regenerate the TypeScript types:
 
@@ -98,23 +98,24 @@ These live in the Supabase dashboard, not in code. Apply them to every hosted pr
 
 ### 1. URL configuration (Authentication → URL Configuration)
 
-- **Site URL:** the address the app runs on. For development this is `http://localhost:3000`; production gets its real domain. Email links are built from it.
-- **Redirect URLs:** add `http://localhost:3000/**`. Add each deployed domain later.
+- **Site URL:** the address the app runs on. For development this is `http://localhost:3000`; production gets its real domain. Email links are built from it, so it must match the port the app runs on. If another project already uses port 3000, run LeadMinder with `npx next dev --port 3100` and use `http://localhost:3100` here instead.
+- **Redirect URLs:** add `http://localhost:3000/**` (and `http://localhost:3100/**` if you use that port). Add each deployed domain later.
 
 ### 2. Email templates (Authentication → Emails → Templates)
 
-The app confirms email links on the server at `/auth/confirm`, so the links must carry a token hash. Copy the body of each file into the matching template:
+**Nothing to change until custom SMTP is set up.** Supabase only allows editing templates with custom SMTP, and the app works with its default emails. With those, a confirmation link opened in a different browser confirms the email and then asks the person to sign in; a password reset link must be opened in the browser that asked for it.
+
+Once SMTP is set up, these templates add LeadMinder wording and links that work in any browser. Copy the body of each file into the matching template:
 
 | Template | Subject | Body from |
 |---|---|---|
 | Confirm signup | Confirm your LeadMinder account | `supabase/templates/confirmation.html` |
 | Reset password | Reset your LeadMinder password | `supabase/templates/recovery.html` |
 
-If a template still uses `{{ .ConfirmationURL }}`, confirmation links will not sign users in.
-
 ### 3. Password and sign-in rules
 
 - Minimum password length: **8** (Authentication → Sign In / Providers → Email). The app checks this too, but the server setting is what actually enforces it.
+- Require current password to change it: **on**. The app checks this too, but only this setting stops someone calling Supabase directly with a signed-in session.
 - Confirm email: **on**.
 - Leaked-password protection: **off** for now. It likely requires the Pro plan; enable it in production.
 
@@ -122,12 +123,28 @@ If a template still uses `{{ .ConfirmationURL }}`, confirmation links will not s
 
 The built-in sender is for testing: it is heavily rate-limited and may only deliver to your own team's addresses. Before anyone else signs up, configure a custom SMTP provider (Authentication → Emails → SMTP Settings). This needs an account with an email provider, which the owner chooses.
 
+### 5. Morning summary email (needs owner approval first)
+
+1. Make a free account at resend.com **with the inbox that should receive the emails**, and create an API key that can only send.
+2. Store the function's secrets (never in `.env.local`, never in the chat). `SUMMARY_CRON_SECRET` is a long random text you make up:
+   `npx supabase secrets set RESEND_API_KEY=... SUMMARY_CRON_SECRET=... APP_URL=https://the-app-address`
+3. Deploy the function: `npx supabase functions deploy morning-summary`
+4. In the SQL editor, tell the database's timer where the function is and the same random text:
+   `select vault.create_secret('https://PROJECT-REF.supabase.co/functions/v1/morning-summary', 'summary_function_url');`
+   `select vault.create_secret('THE-SAME-RANDOM-TEXT', 'summary_cron_secret');`
+5. In the app: More, Morning summary, "Send me a test now".
+
+Until a domain is added in Resend, emails only reach the account owner's inbox. After adding one: `npx supabase secrets set SUMMARY_FROM="LeadMinder <hello@your-domain>"`.
+
+To stop all summaries at once: `select cron.unschedule('morning-summaries');`
+
 ### Current status of the development project
 
 | Setting | Status |
 |---|---|
 | Email confirmation | On |
 | Site URL / redirect URLs | Not checked yet: owner to confirm |
-| Email templates (token-hash links) | **Not yet updated: required for Milestone 2** |
+| Email templates | Supabase defaults; our own wait for custom SMTP |
 | Minimum password length 8 | Not yet set |
+| Require current password to change it | Not yet set |
 | Custom SMTP | Not configured |

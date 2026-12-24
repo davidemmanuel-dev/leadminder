@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(49);
 
 -- Test data, created as the database administrator.
 --   Alpha Studio (A, NGN): Alice owner, Erin member
@@ -160,6 +160,25 @@ select results_eq(
   $$ select lifecycle from public.contacts where id = 'c0000000-0000-0000-0000-0000000000a2' $$,
   $$ values ('customer') $$,
   'A deal added as won also makes its (inactive) contact a customer'
+);
+
+-- Only winning changes the contact: editing a deal that was already won must
+-- not undo a teammate's later choice. The edit form always sends the stage.
+update public.contacts set lifecycle = 'inactive'
+  where id = (select contact_id from public.deals where stage = 'won' order by created_at, id limit 1);
+update public.deals set stage = stage, contact_id = contact_id, service = 'Edited later'
+  where id = (select id from public.deals where stage = 'won' order by created_at, id limit 1);
+select is(
+  (select c.lifecycle from public.contacts c join public.deals d on d.contact_id = c.id where d.service = 'Edited later'),
+  'inactive',
+  'Editing an already won deal leaves the contact''s status alone'
+);
+update public.deals set stage = 'negotiation' where service = 'Edited later';
+update public.deals set stage = 'won' where service = 'Edited later';
+select is(
+  (select c.lifecycle from public.contacts c join public.deals d on d.contact_id = c.id where d.service = 'Edited later'),
+  'customer',
+  'Winning a reopened deal again makes the contact a customer'
 );
 
 -- Teammates and contacts must be in the same workspace

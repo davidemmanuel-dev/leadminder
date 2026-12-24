@@ -1,9 +1,10 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/auth/form-state";
+import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { readFields, toFieldErrors } from "@/lib/validation/auth";
 import { changeRoleSchema, idSchema, invitationSchema } from "@/lib/validation/workspace";
@@ -14,14 +15,6 @@ import { workspaceErrorMessage } from "@/lib/workspace/errors";
 // Every action works on the workspace the server resolved from the user's real
 // memberships (requireWorkspace), never on a workspace id sent by the browser.
 // The database functions check the caller's role again.
-
-/** The site's own address, for building the invitation link. */
-async function siteOrigin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 export async function inviteMember(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = readFields(formData, ["email", "role"] as const);

@@ -1,24 +1,45 @@
-import { CalendarClock, UserPlus, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AnimatedCheckbox } from "@/components/motion/animated-checkbox";
-import { ArrowIcon } from "@/components/motion/arrow-icon";
-import { CardStack } from "@/components/motion/card-stack";
-import { Toast } from "@/components/motion/toast";
-import { StatCard, StatGrid } from "@/components/ui/stat-card";
-import { countContactsByLifecycle, listTeammates } from "@/lib/contacts/queries";
-import { countOverdueDeals, getOpenPipelineTotal, getStageTotals } from "@/lib/deals/queries";
-import { todayIn } from "@/lib/format/date";
-import { formatMoney } from "@/lib/format/money";
+import { NoClients } from "@/components/contacts/no-clients";
+import { DayCleared, DayProgress } from "@/components/follow-ups/day-progress";
+import { DoneToast } from "@/components/follow-ups/done-toast";
+import { GettingStarted } from "@/components/follow-ups/getting-started";
+import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
+import { TopBar } from "@/components/look/top-bar";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
+import { callingCodeForCurrency } from "@/lib/contacts/links";
+import { hasContacts, listTeammates } from "@/lib/contacts/queries";
+import { getStageTotals } from "@/lib/deals/queries";
+import { countDoneToday, listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
+import { nowIn } from "@/lib/format/date";
+import { firstName } from "@/lib/format/name";
+import { greeting, waitingSince } from "@/lib/format/greeting";
+import { listMessages } from "@/lib/messages/queries";
 import { STAGES } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { dueState } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Today" };
 
+const LIST = "mx-auto max-w-[640px]";
+
 export default function TodayPage({ searchParams }: PageProps<"/today">) {
   return (
-    <Suspense fallback={<TodaySkeleton />}>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/today">&nbsp;</TopBar>
+          <main className={LIST}>
+            <h1 className="sr-only">Today</h1>
+            <div className="px-4 pt-3.5 sm:px-6">
+              <ListSkeleton avatars />
+            </div>
+          </main>
+        </>
+      }
+    >
       <TodayContent searchParams={searchParams} />
     </Suspense>
   );
@@ -26,121 +47,98 @@ export default function TodayPage({ searchParams }: PageProps<"/today">) {
 
 async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchParams">) {
   const { user, membership } = await requireWorkspace("/today");
-  const { password, joined, left } = await searchParams;
-  const workspaceId = membership.workspace.id;
-  const timeZone = membership.workspace.timezone;
-  const firstName = user.fullName.split(" ")[0] || "there";
-
-  const [open, overdue, totals, contacts, teammates] = await Promise.all([
-    getOpenPipelineTotal(workspaceId),
-    countOverdueDeals(workspaceId, todayIn(timeZone)),
-    getStageTotals(workspaceId),
-    countContactsByLifecycle(workspaceId),
+  const { password, joined, left, done, next, who } = await searchParams;
+  const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
+  const now = nowIn(timezone);
+  const everyone = who === "everyone";
+  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals] = await Promise.all([
+    listOpenFollowUps(workspaceId, now.today, everyone ? undefined : user.id),
     listTeammates(workspaceId),
+    listMessages(workspaceId),
+    countDoneToday(workspaceId, timezone, everyone ? undefined : user.id),
+    getStageTotals(workspaceId),
   ]);
-  const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
-  const dealCount = STAGES.reduce((sum, stage) => sum + totals[stage].count, 0);
-  const dateLine = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone }).format(new Date());
+  const late = due.filter((f) => dueState(f, now) === "late");
+  const today = due.filter((f) => dueState(f, now) === "today");
+  const empty = due.length === 0 && upcoming.length === 0 && !(await hasContacts(workspaceId));
+  // Late ones come first, so when the list is cut short the rest are of the last kind shown.
+  const cut = dueTotal > due.length;
 
-  // Real progress, worked out from the workspace's own data.
-  const steps = [
-    { done: contacts.all > 0, label: "Add your first contact", href: "/contacts/new" },
-    { done: dealCount > 0, label: "Add your first deal", href: "/deals/new" },
-    { done: totals.won.count > 0, label: "Win a deal", href: "/deals" },
-    { done: teammates.length > 1, label: "Invite a teammate", href: "/team" },
+  const named = (f: FollowUp) => (everyone ? { ...f, assignee: teammates.find((t) => t.id === f.assignee_id)?.name ?? "anyone" } : f);
+  const groups: TodayGroup[] = [
+    { key: "late", items: late.map(named), count: `${late.length}${cut && today.length === 0 ? "+" : ""}` },
+    {
+      key: "today",
+      items: today.map(named),
+      count: `${today.length}${cut ? "+" : ""}`,
+      more: cut ? `Showing the first ${due.length} of ${dueTotal}. Finish some to see the rest.` : undefined,
+    },
+    {
+      key: "soon",
+      items: upcoming.map(named),
+      count: String(upcomingTotal),
+      more: upcomingTotal > upcoming.length ? `Showing the next ${upcoming.length} of ${upcomingTotal}.` : undefined,
+    },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
+  const name = firstName(user.fullName);
 
   return (
-    <div className="lm-reveal space-y-6">
-      {password === "updated" && <Toast message="Your password has been updated." />}
-      {joined && <Toast message={`Welcome! You've joined ${membership.workspace.name}.`} />}
-      {left && <Toast tone="info" message="You've left the workspace." />}
+    <>
+      {password === "updated" && <ArrivalToast params={["password"]} text="Your password has been updated." />}
+      {joined && <ArrivalToast params={["joined"]} text={`Welcome! You've joined ${businessName}.`} />}
+      {left && <ArrivalToast params={["left"]} text="You've left the workspace." />}
+      <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
-      {/* Animation 13: the greeting rises in, the date line trailing. */}
-      <div>
-        <h1 className="lm-line text-3xl font-semibold tracking-tight">Hello, {firstName}</h1>
-        <p className="lm-line-2 mt-1 text-muted">
-          {dateLine} · {membership.workspace.name}
-        </p>
-      </div>
+      <TopBar current="/today" business={businessName} progress={<DayProgress done={doneToday} left={dueTotal} />}>
+        {!empty && (
+          <>
+            {greeting(now.time)}
+            {name && `, ${name}`}. <Waiting late={late} dueTotal={dueTotal} now={now} everyone={everyone} />
+          </>
+        )}
+      </TopBar>
 
-      <StatGrid>
-        <StatCard
-          emphasis
-          label="Open pipeline"
-          value={open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency)}
-          hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`}
-          icon={<Wallet className="size-4" />}
-        />
-        <StatCard label="Overdue deals" value={String(overdue)} hint="Past their expected close date" icon={<CalendarClock className="size-4" />} />
-        <StatCard label="Leads" value={String(contacts.lead)} hint={`${contacts.all} contacts in total`} icon={<UserPlus className="size-4" />} />
-      </StatGrid>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="followups-heading" className="flex flex-col items-center gap-5 rounded-xl border border-line bg-surface p-6 text-center sm:flex-row sm:text-left">
-          <CardStack />
-          <div>
-            <h2 id="followups-heading" className="text-lg font-semibold">
-              Your follow-ups will appear here
-            </h2>
-            <p className="mt-2 max-w-prose text-muted">
-              This is where you&apos;ll see who to contact today and what&apos;s overdue. Follow-ups are coming soon; for now, start by adding the
-              people you&apos;re talking to.
-            </p>
-            <Link href="/contacts/new" className="mt-4 inline-flex items-center gap-1 font-medium text-accent">
-              Add a contact
-              <ArrowIcon />
+      <main className={LIST}>
+        <h1 className="sr-only">Today</h1>
+        {teammates.length > 1 && !empty && (
+          <nav aria-label="Whose follow-ups" className="segments mx-4 mt-3.5 sm:mx-6">
+            <Link href="/today" aria-current={everyone ? undefined : "page"} className="segment">
+              Mine
             </Link>
-          </div>
-        </section>
+            <Link href="/today?who=everyone" aria-current={everyone ? "page" : undefined} className="segment">
+              Everyone&apos;s
+            </Link>
+          </nav>
+        )}
 
-        <section aria-labelledby="start-heading" className="rounded-xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="start-heading" className="font-semibold">
-              Getting started
-            </h2>
-            <span className="tabular text-sm text-muted">
-              {doneCount}/{steps.length}
-            </span>
-          </div>
-          <div
-            className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken"
-            role="progressbar"
-            aria-label="Getting started progress"
-            aria-valuemin={0}
-            aria-valuemax={steps.length}
-            aria-valuenow={doneCount}
-          >
-            <div className="h-full rounded-full bg-primary transition-[width] duration-700 ease-(--ease-out-soft)" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
-          </div>
-          <ul className="mt-4 space-y-1">
-            {steps.map((step) => (
-              <li key={step.label}>
-                <Link href={step.href} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent">
-                  <AnimatedCheckbox checked={step.done} />
-                  <span className={step.done ? "text-muted line-through" : "text-ink"}>{step.label}</span>
-                  <span className="sr-only">{step.done ? "(done)" : "(to do)"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </div>
+        {empty ? (
+          <NoClients />
+        ) : (
+          <>
+            {dueTotal === 0 && <DayCleared done={doneToday} name={everyone ? null : name} />}
+            {dueTotal + upcomingTotal > 0 && (
+              <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
+            )}
+            {deals.won.count === 0 && <GettingStarted hasDeal={STAGES.some((stage) => deals[stage].count > 0)} hasTeam={teammates.length > 1} />}
+          </>
+        )}
+      </main>
+    </>
   );
 }
 
-function TodaySkeleton() {
+/** Who needs you, in one line. The number is the part to notice. */
+function Waiting({ late, dueTotal, now, everyone }: { late: FollowUp[]; dueTotal: number; now: { today: string; time: string }; everyone: boolean }) {
+  const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
+  if (dueTotal === 0) return <>Nobody is waiting today.</>;
+  if (late.length === 0) return <strong className="font-extrabold text-on-header">{people(dueTotal)} to reach today.</strong>;
+  const since = waitingSince(late[0].due_on, now.today);
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading">
-      <div className="h-9 w-56 animate-pulse rounded-lg bg-sunken" />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-xl bg-sunken" />
-        ))}
-      </div>
-      <div className="h-48 animate-pulse rounded-xl bg-sunken" />
-    </div>
+    <>
+      <strong className="font-extrabold text-on-header">
+        {people(late.length)} {late.length === 1 ? "has" : "have"} been waiting{!everyone && " on you"}
+      </strong>
+      {since && ` since ${since}`}.
+    </>
   );
 }

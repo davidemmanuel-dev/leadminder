@@ -1,14 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
+import { ClientPicker, type ClientOption } from "@/components/contacts/client-picker";
+import { AmountField } from "@/components/deals/amount-field";
+import { useDraft } from "@/components/drafts";
+import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
+import { Fold } from "@/components/ui/fold";
 import { FormAlert } from "@/components/ui/form-alert";
+import { FormButtons } from "@/components/ui/form-buttons";
+import { teammateOptions } from "@/components/ui/option";
+import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
-import { STAGE_LABELS, STAGES } from "@/lib/validation/deal";
+import { STAGE_OPTIONS } from "@/lib/deals/stages";
 
 type DealField = "title" | "contactId" | "service" | "value" | "expectedCloseDate" | "stage" | "lostReason" | "ownerId";
 
@@ -17,81 +23,34 @@ type DealFormProps = {
   /** Current values when editing, or presets (such as the contact) when adding. */
   defaults?: Partial<Record<DealField, string>>;
   dealId?: string;
-  contacts: { id: string; name: string }[];
+  contacts: ClientOption[];
+  /** The clients added last, newest first. */
+  recentIds: string[];
   teammates: { id: string; name: string }[];
   /** The workspace currency code, shown next to the value, e.g. NGN. */
   currency: string;
+  /** The business's date. */
+  today: string;
   submitLabel: string;
   cancelHref: string;
 };
 
-const stageOptions = STAGES.map((value) => ({ value, label: STAGE_LABELS[value] }));
+const CLOSE_CHOICES = [
+  { days: 7, label: "In a week" },
+  { days: 14, label: "In 2 weeks" },
+  { days: 30, label: "In a month" },
+];
 
-export function DealForm({ action, defaults = {}, dealId, contacts, teammates, currency, submitLabel, cancelHref }: DealFormProps) {
+export function DealForm({ action, defaults = {}, dealId, contacts, recentIds, teammates, currency, today, submitLabel, cancelHref }: DealFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  const draft = useDraft("deal");
   const errors = state.fieldErrors ?? {};
   const value = (name: DealField) => state.values?.[name] ?? defaults[name] ?? "";
   const [stage, setStage] = useState(value("stage") || "new");
 
-  const contactOptions = [{ value: "", label: "Choose a contact…" }, ...contacts.map((c) => ({ value: c.id, label: c.name }))];
-  const ownerOptions = [{ value: "", label: "Nobody yet" }, ...teammates.map((t) => ({ value: t.id, label: t.name }))];
-
-  return (
-    <form action={formAction} className="space-y-5" noValidate>
-      {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
-      {dealId && <input type="hidden" name="dealId" value={dealId} />}
-
-      <Field
-        name="title"
-        label="Deal title"
-        required
-        maxLength={200}
-        autoComplete="off"
-        hint="What you're hoping to sell, e.g. “Wedding website”."
-        defaultValue={value("title")}
-        error={errors.title}
-      />
-      <SelectField
-        name="contactId"
-        label="Contact"
-        required
-        options={contactOptions}
-        defaultValue={value("contactId")}
-        hint="Who the deal is with."
-        error={errors.contactId}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="value"
-          label={`Value in ${currency} (optional)`}
-          inputMode="decimal"
-          autoComplete="off"
-          maxLength={20}
-          placeholder="e.g. 250000"
-          hint="Numbers only. Leave blank if there's no price yet."
-          defaultValue={value("value")}
-          error={errors.value}
-        />
-        <Field
-          name="expectedCloseDate"
-          type="date"
-          label="Expected close date (optional)"
-          defaultValue={value("expectedCloseDate")}
-          error={errors.expectedCloseDate}
-        />
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field name="service" label="Service (optional)" autoComplete="off" maxLength={200} defaultValue={value("service")} error={errors.service} />
-        <SelectField name="ownerId" label="Owner" options={ownerOptions} defaultValue={value("ownerId")} hint="The teammate handling it." error={errors.ownerId} />
-      </div>
-      <SelectField
-        name="stage"
-        label="Stage"
-        options={stageOptions}
-        value={stage}
-        onChange={(event) => setStage(event.target.value)}
-        error={errors.stage}
-      />
+  const details = (
+    <div className="space-y-5">
+      <SelectField name="stage" label="Stage" options={STAGE_OPTIONS} value={stage} onChange={(event) => setStage(event.target.value)} error={errors.stage} />
       {stage === "lost" && (
         <TextareaField
           name="lostReason"
@@ -103,17 +62,47 @@ export function DealForm({ action, defaults = {}, dealId, contacts, teammates, c
           error={errors.lostReason}
         />
       )}
+      <DateField name="expectedCloseDate" label="Expected close date (optional)" today={today} quick={CLOSE_CHOICES} defaultValue={value("expectedCloseDate")} error={errors.expectedCloseDate} />
+      <Field name="service" label="Service (optional)" autoComplete="off" maxLength={200} defaultValue={value("service")} error={errors.service} />
+      {teammates.length > 1 ? (
+        <SelectField name="ownerId" label="Looked after by" options={teammateOptions("Nobody yet", teammates)} defaultValue={value("ownerId")} error={errors.ownerId} />
+      ) : (
+        <input type="hidden" name="ownerId" value={value("ownerId")} />
+      )}
+    </div>
+  );
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Link href={cancelHref} className="rounded-lg px-4 py-3 text-center font-medium text-ink-soft hover:text-ink">
-          Cancel
-        </Link>
-        <div className="sm:w-48">
-          <SubmitButton pending={pending} pendingLabel="Saving…">
-            {submitLabel}
-          </SubmitButton>
-        </div>
-      </div>
+  return (
+    <form ref={draft} action={formAction} className="space-y-5" noValidate>
+      {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
+      {dealId && <input type="hidden" name="dealId" value={dealId} />}
+
+      <ClientPicker name="contactId" label="Client" clients={contacts} recentIds={recentIds} defaultValue={value("contactId")} error={errors.contactId} />
+      <Field
+        name="title"
+        label="Deal title"
+        required
+        maxLength={200}
+        autoComplete="off"
+        hint="What you're hoping to sell, e.g. “3-bedroom, Lekki”."
+        defaultValue={value("title")}
+        error={errors.title}
+      />
+      <AmountField name="value" currency={currency} defaultValue={value("value")} error={errors.value} />
+
+      {dealId ? (
+        <>
+          {details}
+          <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
+        </>
+      ) : (
+        <>
+          <Fold label="More details (optional)" open={Boolean(errors.expectedCloseDate || errors.service || errors.ownerId || errors.stage || errors.lostReason)}>
+            {details}
+          </Fold>
+          <SaveBar pending={pending} submitLabel={submitLabel} />
+        </>
+      )}
     </form>
   );
 }

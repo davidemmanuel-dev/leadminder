@@ -1,44 +1,94 @@
-import { CalendarDays } from "lucide-react";
 import Link from "next/link";
-import { initialsOf } from "@/components/ui/initials";
-import { moveDeal } from "@/lib/deals/actions";
+import { MoveButton, MoveTo, type MovableDeal } from "@/components/deals/move-deal";
+import { Steps } from "@/components/deals/steps";
+import { PersonAvatar } from "@/components/look/person";
+import { Icon } from "@/components/ui/icon";
 import type { Deal } from "@/lib/deals/queries";
 import { formatDateOnly } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
-import { isOpenStage } from "@/lib/validation/deal";
-import { MoveStageForm } from "./move-stage-form";
+import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
 
-/** A deal on the pipeline board. */
-export function DealCard({ deal, today }: { deal: Deal; today: string }) {
-  const overdue = isOpenStage(deal.stage) && deal.expected_close_date !== null && deal.expected_close_date < today;
+export const priceOf = (deal: Deal) => (deal.value ? formatMoney(deal.value, deal.currency) : null);
 
+export function movable(deal: Deal): MovableDeal {
+  return { id: deal.id, title: deal.title, stage: deal.stage, lostReason: deal.lost_reason, client: deal.contact.full_name, amount: priceOf(deal) };
+}
+
+type DealCardProps = { deal: Deal; today: string };
+
+/** When it should close, or why it was lost. */
+function Extra({ deal, today }: DealCardProps) {
+  if (deal.stage === "lost") return deal.lost_reason && <p className="small font-semibold text-ink-2 wrap-anywhere">Lost: {deal.lost_reason}</p>;
+  if (!deal.expected_close_date || !isOpenStage(deal.stage)) return null;
+  const overdue = deal.expected_close_date < today;
   return (
-    <li className="space-y-3 rounded-xl border border-line bg-surface p-3.5 shadow-sm shadow-black/[0.03] transition-shadow hover:shadow-md">
-      <div className="min-w-0">
-        <Link href={`/deals/${deal.id}`} className="block break-words font-medium text-ink hover:text-accent hover:underline">
-          {deal.title}
-        </Link>
-        <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm text-muted">
-          <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-sunken text-[10px] font-semibold text-ink-soft">
-            {initialsOf(deal.contact.full_name)}
-          </span>
-          <span className="truncate">{deal.contact.full_name}</span>
-        </p>
+    <p className={`small num font-bold ${overdue ? "text-clay-900" : "text-ink-2"}`}>
+      {overdue ? "Late, was due" : "Should close"} {formatDateOnly(deal.expected_close_date)}
+    </p>
+  );
+}
+
+/** The title is the link, and it covers the whole card. */
+function Title({ deal, className }: { deal: Deal; className: string }) {
+  return (
+    <h3 className={className}>
+      <Link href={`/deals/${deal.id}`} className="outline-none after:absolute after:inset-0 after:rounded-[18.5px] focus-visible:after:outline-2 focus-visible:after:outline-green-900">
+        {deal.title}
+      </Link>
+    </h3>
+  );
+}
+
+const CARD = "relative border-[1.5px] border-line bg-surface hover:border-line-2";
+
+/** A deal in the list: who, how much, and how close it is to being won. */
+export function DealCard({ deal, today }: DealCardProps) {
+  return (
+    <li className={`${CARD} rounded-[20px] p-4`}>
+      <div className="flex items-start gap-3">
+        <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} />
+        <div className="min-w-0 flex-1">
+          <Title deal={deal} className="look-name" />
+          <p className="look-body text-ink-2 wrap-anywhere">{deal.contact.full_name}</p>
+          <p className={`num pt-0.5 wrap-anywhere ${deal.value ? "text-[19px] font-black" : "look-body text-ink-2"}`}>{priceOf(deal) ?? "Not priced yet"}</p>
+          <Extra deal={deal} today={today} />
+        </div>
+        <MoveButton deal={movable(deal)} className="pill z-[1]">
+          Move
+        </MoveButton>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-        <span className="tabular font-semibold text-ink">{deal.value ? formatMoney(deal.value, deal.currency) : "No value yet"}</span>
-        {deal.expected_close_date && (
-          <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-warn" : "text-muted"}`}>
-            <CalendarDays aria-hidden="true" className="size-3.5" />
-            {overdue ? "Overdue · " : ""}
-            {formatDateOnly(deal.expected_close_date)}
-          </span>
-        )}
-      </div>
-      {deal.stage === "lost" && deal.lost_reason && (
-        <p className="break-words rounded-lg bg-red-500/10 px-2.5 py-1.5 text-sm text-danger">Lost: {deal.lost_reason}</p>
+      {deal.stage !== "lost" && (
+        <div className="pt-3">
+          <Steps stage={deal.stage} />
+        </div>
       )}
-      <MoveStageForm action={moveDeal} dealId={deal.id} dealTitle={deal.title} stage={deal.stage} />
+    </li>
+  );
+}
+
+/** A deal in its stage's lane. One tap moves it to the next. */
+export function LaneCard({ deal, today }: DealCardProps) {
+  const next = nextStage(deal.stage);
+  return (
+    <li className={`${CARD} rounded-[12px] p-3.5`}>
+      <p className={`num wrap-anywhere ${deal.value ? "text-[19px] font-black" : "look-body text-ink-2"}`}>{priceOf(deal) ?? "Not priced yet"}</p>
+      <Title deal={deal} className="look-body font-extrabold wrap-anywhere" />
+      <div className="flex items-center gap-2 pt-2">
+        <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} size="small" />
+        <span className="look-body min-w-0 text-ink-2 wrap-anywhere">{deal.contact.full_name}</span>
+      </div>
+      <Extra deal={deal} today={today} />
+      <div className="relative z-[1] flex gap-2 pt-3">
+        {next && (
+          <MoveTo deal={movable(deal)} stage={next} label={`Move ${deal.title} to ${STAGE_LABELS[next]}`} className="pill min-w-0 flex-1">
+            {STAGE_LABELS[next]}
+            <Icon name="forward" className="size-4" />
+          </MoveTo>
+        )}
+        <MoveButton deal={movable(deal)} className={next ? "pill w-11 px-0" : "pill"}>
+          {next ? <Icon name="more" className="size-4" weight={3} /> : "Move"}
+        </MoveButton>
+      </div>
     </li>
   );
 }

@@ -1,127 +1,162 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MoveStageForm } from "@/components/deals/move-stage-form";
-import { StageBadge } from "@/components/deals/stage-badge";
+import { movable, priceOf } from "@/components/deals/deal-card";
+import { MoveButton, MoveTo } from "@/components/deals/move-deal";
+import { Steps } from "@/components/deals/steps";
+import { NextFollowUp } from "@/components/follow-ups/next-follow-up";
+import { PersonAvatar } from "@/components/look/person";
+import { Facts, Section } from "@/components/look/section";
+import { TopBar } from "@/components/look/top-bar";
 import { ActionButton } from "@/components/ui/action-button";
-import { ButtonLink } from "@/components/ui/button";
-import { AnimatedNumber } from "@/components/motion/animated-number";
-import { Toast } from "@/components/motion/toast";
-import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { BackLink } from "@/components/ui/back-link";
+import { Fold } from "@/components/ui/fold";
+import { Icon } from "@/components/ui/icon";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { ArrivalToast } from "@/components/ui/toast";
 import { listTeammates } from "@/lib/contacts/queries";
-import { deleteDeal, moveDeal } from "@/lib/deals/actions";
+import { deleteDeal } from "@/lib/deals/actions";
 import { getDeal } from "@/lib/deals/queries";
-import { formatDateOnly } from "@/lib/format/date";
-import { formatMoney } from "@/lib/format/money";
+import { listContactFollowUps } from "@/lib/follow-ups/queries";
+import { formatDateOnly, nowIn } from "@/lib/format/date";
+import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
+import { dueState } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Deal" };
 
+const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
+
 export default function DealPage({ params, searchParams }: PageProps<"/deals/[id]">) {
   return (
-    <div className="max-w-2xl space-y-6">
-      <Link href="/deals" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Deals
-      </Link>
-      <Suspense fallback={<FormSkeleton fields={4} />}>
-        <DealDetails params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/deals" />
+          <main className={PAGE}>
+            <BackLink href="/deals">Deals</BackLink>
+            <ListSkeleton label="Loading this deal" />
+          </main>
+        </>
+      }
+    >
+      <DealDetails params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { membership } = await requireWorkspace(`/deals/${id}`);
-  const deal = await getDeal(membership.workspace.id, id);
+  const { id: workspaceId, name: businessName, timezone: timeZone } = membership.workspace;
+  const deal = await getDeal(workspaceId, id);
   if (!deal) notFound();
 
   const { saved } = await searchParams;
-  const teammates = await listTeammates(membership.workspace.id);
-  const owner = teammates.find((t) => t.id === deal.owner_id);
-  const timeZone = membership.workspace.timezone;
+  const [teammates, followUps] = await Promise.all([listTeammates(workspaceId), listContactFollowUps(workspaceId, deal.contact.id)]);
+  const now = nowIn(timeZone);
+  const soonest = followUps.open.at(0);
+  // Someone waiting comes before moving the deal on.
+  const due = soonest !== undefined && dueState(soonest, now) !== "upcoming";
+  const next = nextStage(deal.stage);
   const formatDay = (timestamp: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone }).format(new Date(timestamp));
 
   return (
-    <div className="lm-reveal space-y-6">
-      {saved === "created" && <Toast message="Deal added." />}
-      {saved === "updated" && <Toast message="Changes saved." />}
+    <>
+      {saved === "created" && <ArrivalToast params={["saved"]} text="Deal added." />}
+      {saved === "updated" && <ArrivalToast params={["saved"]} text="Changes saved." />}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="lm-line break-words text-3xl font-semibold tracking-tight">{deal.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <StageBadge stage={deal.stage} />
-            <span>
-              with{" "}
-              <Link href={`/contacts/${deal.contact.id}`} className="text-accent hover:text-accent hover:underline">
-                {deal.contact.full_name}
-              </Link>
-            </span>
+      <TopBar current="/deals" business={businessName} />
+      <main className={`${PAGE} animate-slide-in`}>
+        <BackLink href="/deals">Deals</BackLink>
+
+        <div className="flex items-start gap-3.5 pt-2">
+          <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} size="large" />
+          <div className="min-w-0 flex-1">
+            <h1 className="look-title wrap-anywhere">{deal.title}</h1>
+            <p className="look-body text-ink-2 wrap-anywhere">{deal.contact.full_name}</p>
           </div>
+          <Link href={`/deals/${deal.id}/edit`} className="pill">
+            Edit
+          </Link>
         </div>
-        <ButtonLink href={`/deals/${deal.id}/edit`} variant="secondary">
-          <Pencil aria-hidden="true" className="size-4" />
-          Edit
-        </ButtonLink>
-      </div>
 
-      <p className="tabular text-3xl font-semibold">{deal.value ? <AnimatedNumber value={formatMoney(deal.value, deal.currency)} /> : <span className="text-muted">No value yet</span>}</p>
-
-      <section aria-labelledby="stage-heading" className="rounded-xl border border-line bg-surface p-5">
-        <h2 id="stage-heading" className="mb-3 font-semibold">
-          Move to another stage
-        </h2>
-        <MoveStageForm action={moveDeal} dealId={deal.id} dealTitle={deal.title} stage={deal.stage} size="full" />
-        {deal.stage === "won" && (
-          <p className="mt-3 text-sm text-muted">Won deals make their contact a customer.</p>
-        )}
-      </section>
-
-      <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-2">
-        <Detail label="Service" value={deal.service} />
-        <Detail label="Owner" value={owner?.name ?? null} />
-        <Detail label="Expected close" value={deal.expected_close_date && formatDateOnly(deal.expected_close_date)} />
-        <Detail label="In this stage since" value={formatDay(deal.stage_changed_at)} />
-        {deal.closed_at && <Detail label={deal.stage === "won" ? "Won on" : "Lost on"} value={formatDay(deal.closed_at)} />}
-        <Detail label="Added" value={formatDay(deal.created_at)} />
-        {deal.stage === "lost" && (
-          <div className="sm:col-span-2">
-            <dt className="text-sm text-muted">Why it was lost</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-ink">{deal.lost_reason || "—"}</dd>
+        <section aria-label="Progress" className="mt-4 rounded-[20px] border-[1.5px] border-line bg-surface p-4">
+          <p className="look-headline num">{priceOf(deal) ?? "Not priced yet"}</p>
+          <p className="small num mt-0.5 mb-3 font-semibold text-ink-2">
+            {isOpenStage(deal.stage) ? "In this stage" : STAGE_LABELS[deal.stage]} since {formatDay(deal.stage_changed_at)}
+          </p>
+          <Steps stage={deal.stage} />
+          {deal.stage === "lost" && deal.lost_reason && <p className="look-body whitespace-pre-wrap wrap-anywhere">Why it was lost: {deal.lost_reason}</p>}
+          <div className="flex flex-wrap gap-2 pt-4">
+            {next && (
+              <MoveTo deal={movable(deal)} stage={next} className={`pill pill-wide ${due ? "" : "pill-main"}`}>
+                {next === "won" ? "Mark as won" : `Move to ${STAGE_LABELS[next]}`}
+              </MoveTo>
+            )}
+            <MoveButton deal={movable(deal)} className="pill pill-wide">
+              {next ? "Other stage" : "Move to another stage"}
+            </MoveButton>
           </div>
-        )}
-      </dl>
+        </section>
 
-      <section aria-labelledby="danger-heading" className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 id="danger-heading" className="font-semibold">
+        {isOpenStage(deal.stage) && (
+          <Section id="follow-up" title="Next follow-up" action={{ href: `/follow-ups/new?contact=${deal.contact.id}&deal=${deal.id}`, label: "Add follow-up" }}>
+            {soonest ? (
+              <ul>
+                <NextFollowUp
+                  followUp={soonest}
+                  now={now}
+                  contact={deal.contact}
+                  assignee={teammates.length > 1 ? (teammates.find((t) => t.id === soonest.assignee_id)?.name ?? "anyone") : undefined}
+                  main={due}
+                />
+              </ul>
+            ) : (
+              <p className="look-body text-ink-2">Nothing planned with {deal.contact.full_name}.</p>
+            )}
+          </Section>
+        )}
+
+        <Section id="client" title="Client">
+          <Link
+            href={`/contacts/${deal.contact.id}`}
+            className="-mx-4 flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-green-50 sm:-mx-6 sm:rounded-card sm:px-6"
+          >
+            <PersonAvatar id={deal.contact.id} name={deal.contact.full_name} />
+            <span className="look-name min-w-0 flex-1">{deal.contact.full_name}</span>
+            <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
+          </Link>
+        </Section>
+
+        <Section id="details" title="Details">
+          <Facts
+            facts={[
+              { label: "Service", value: deal.service },
+              { label: "Looked after by", value: teammates.find((t) => t.id === deal.owner_id)?.name },
+              { label: "Expected close", value: deal.expected_close_date && formatDateOnly(deal.expected_close_date) },
+              { label: deal.stage === "won" ? "Won on" : "Lost on", value: deal.closed_at && formatDay(deal.closed_at) },
+              { label: "Added", value: formatDay(deal.created_at) },
+            ]}
+          />
+        </Section>
+
+        <div className="pt-6">
+          <Fold label="More options">
+          <p className="look-body mb-3 text-ink-2">You can&apos;t get it back. To keep a record, move it to Lost instead.</p>
+          <ActionButton
+            action={deleteDeal}
+            fields={{ dealId: deal.id }}
+            pendingLabel="Deleting…"
+            confirm={{ title: `Delete “${deal.title}”?`, text: "It goes for everyone in your team, and you can't get it back." }}
+            tone="danger"
+          >
             Delete deal
-          </h2>
-          <p className="text-sm text-muted">This can&apos;t be undone. Mark it lost instead to keep a record.</p>
+          </ActionButton>
+        </Fold>
         </div>
-        <ActionButton
-          action={deleteDeal}
-          fields={{ dealId: deal.id }}
-          pendingLabel="Deleting…"
-          confirmMessage={`Delete the deal “${deal.title}”? This can't be undone.`}
-          tone="danger"
-        >
-          Delete deal
-        </ActionButton>
-      </section>
-    </div>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string | null }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-ink">{value || "—"}</dd>
-    </div>
+      </main>
+    </>
   );
 }

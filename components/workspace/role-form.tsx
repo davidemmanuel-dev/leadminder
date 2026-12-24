@@ -1,53 +1,64 @@
 "use client";
 
-import { useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useState, useTransition } from "react";
 import { changeMemberRole } from "@/app/(app)/team/actions";
-import { initialFormState } from "@/lib/auth/form-state";
+import { Icon } from "@/components/ui/icon";
+import { Sheet } from "@/components/ui/sheet";
+import { SheetRow } from "@/components/ui/sheet-row";
+import { showToast } from "@/components/ui/toast";
+import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { ROLES, type Role } from "@/lib/validation/workspace";
-import { ROLE_LABELS } from "@/lib/workspace/roles";
+import { ROLE_HINTS, ROLE_LABELS } from "@/lib/workspace/roles";
 
-/** Lets an owner change someone's role. */
+/** Someone's role. An owner taps it to choose another. */
 export function RoleForm({ userId, role, memberName }: { userId: string; role: Role; memberName: string }) {
-  const [state, formAction, pending] = useActionState(changeMemberRole, initialFormState);
-  const selectId = `role-${userId}`;
+  const [open, setOpen] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function close() {
+    setOpen(false);
+    setProblem(null);
+  }
+
+  function choose(next: Role) {
+    if (next === role) return close();
+    startTransition(async () => {
+      const data = new FormData();
+      data.set("userId", userId);
+      data.set("role", next);
+      const result = await changeMemberRole(initialFormState, data).catch((error): FormState => {
+        unstable_rethrow(error); // Signed out: go to sign in.
+        return { status: "error", message: "We couldn't save that. Check your connection and try again." };
+      });
+      if (result.status === "error") return setProblem(result.message ?? "Something went wrong. Please try again.");
+      close();
+      showToast(result.message ?? "Role updated.");
+    });
+  }
 
   return (
-    <form action={formAction} className="flex flex-col items-end gap-1">
-      <input type="hidden" name="userId" value={userId} />
-      <div className="flex items-center gap-2">
-        <label htmlFor={selectId} className="sr-only">
-          Role for {memberName}
-        </label>
-        <select
-          id={selectId}
-          name="role"
-          defaultValue={role}
-          className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-sm text-ink focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {ROLES.map((r) => (
-            <option key={r} value={r}>
-              {ROLE_LABELS[r]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
-        >
-          {pending ? "Saving…" : "Save role"}
-        </button>
-      </div>
-      {state.status === "error" && state.message && (
-        <p role="alert" className="max-w-56 text-right text-xs text-danger">
-          {state.message}
-        </p>
+    <>
+      <button type="button" aria-haspopup="dialog" aria-label={`Role for ${memberName}: ${ROLE_LABELS[role]}`} onClick={() => setOpen(true)} className="pill">
+        {ROLE_LABELS[role]}
+        <Icon name="down" className="size-4 text-ink-2" />
+      </button>
+      {open && (
+        <Sheet label={`Role for ${memberName}`} onClose={close}>
+          <h2 className="look-title pb-2 wrap-anywhere">What can {memberName} do?</h2>
+          {problem && (
+            <p role="alert" className="py-2 text-sm font-semibold text-clay-900">
+              {problem}
+            </p>
+          )}
+          <div className="-mx-3 flex flex-col gap-0.5">
+            {ROLES.map((r) => (
+              <SheetRow key={r} title={ROLE_LABELS[r]} note={ROLE_HINTS[r]} chosen={r === role} disabled={pending} onClick={() => choose(r)} />
+            ))}
+          </div>
+        </Sheet>
       )}
-      {state.status === "success" && state.message && !pending && (
-        <p role="status" className="text-right text-xs text-success">
-          {state.message}
-        </p>
-      )}
-    </form>
+    </>
   );
 }

@@ -35,7 +35,7 @@ This Next.js version differs from older releases. Read the bundled docs in `node
 - `lib/supabase/env.ts`: `getSupabaseEnv()` validates the two public env vars and throws a clear error naming any that are missing (never their values). All Supabase clients use it; don't read the env vars with `!` elsewhere.
 - `lib/supabase/client.ts`: `createClient()` for Client Components (browser client).
 - `lib/supabase/server.ts`: async `createClient()` for Server Components, Server Actions and Route Handlers. It reads `cookies()` from `next/headers`. `setAll` swallows errors because Server Components can't write cookies.
-- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/contacts`, `/deals`, `/profile`, `/team`, `/onboarding`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`. It also remembers invitation links opened while signed out (`lm_invite` cookie).
+- `proxy.ts`: runs on every non-static request and calls `supabase.auth.getClaims()` to refresh the session, then redirects signed-out visitors away from protected prefixes (`/today`, `/contacts`, `/deals`, `/follow-ups`, `/more`, `/profile`, `/team`, `/onboarding`) and signed-in users away from `/login`, `/register`, `/forgot-password`. Keep the `supabaseResponse` pattern intact, and copy its cookies onto any redirect (`redirectKeepingCookies`), or sessions will drop. Add new protected sections to `PROTECTED_PREFIXES`. Server Actions pass through signed out, so every action must call `requireWorkspace()` or `requireUser()` itself; that also sends signed-out people to sign in. Client code that catches errors from an action must call `unstable_rethrow(error)` first. New forms with typing should use `useDraft` (`components/drafts.tsx`), which keeps the typing in the browser tab if the person has to sign in again. It also remembers invitation links opened while signed out (`lm_invite` cookie).
 - `lib/auth/user.ts`: `getCurrentUser()` / `requireUser()` (server-only, verified via `getClaims()`). With `cacheComponents` on, call them inside a component wrapped in `<Suspense>`.
 
 Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/client`).
@@ -44,16 +44,25 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 
 **Routes:**
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
-- `app/auth/confirm/route.ts`: verifies email links (`token_hash` + `type`) and redirects only to safe same-site paths. Hosted email templates must use the token-hash links in `supabase/templates/`.
+- `app/auth/confirm/route.ts`: handles email links and redirects only to safe same-site paths. Supabase's default emails arrive with a `code`; the templates in `supabase/templates/` (`token_hash` + `type`) need custom SMTP.
 - `app/auth/signout/route.ts`: POST-only sign-out.
 - `app/(app)/`: the signed-in area (`today`, `contacts`, `deals`, `team`, `profile`); its layout wraps everything in `requireWorkspace()` (`lib/workspace/current.ts`), which sends users without a workspace to `/onboarding`.
 - `app/onboarding/`: create a workspace. `app/invite/[token]/`: view and accept an invitation link.
 - Workspace actions: `lib/workspace/actions.ts` (create, switch, accept) and `app/(app)/team/actions.ts` (invite, revoke, change role, remove). They use the workspace from `requireWorkspace()`, never one sent by the browser, and call the Postgres membership functions via `supabase.rpc`. Error codes map to messages in `lib/workspace/errors.ts`.
 - Contacts: pages in `app/(app)/contacts/`, reads in `lib/contacts/queries.ts`, Server Actions in `lib/contacts/actions.ts`, call/WhatsApp/email links in `lib/contacts/links.ts`. Leads are contacts with `lifecycle = 'lead'` (ADR 0003).
-- Deals: pages in `app/(app)/deals/` (board and list views; stages change with a drop-down and button, no drag-and-drop), reads in `lib/deals/queries.ts`, Server Actions in `lib/deals/actions.ts`, validation in `lib/validation/deal.ts`. Money is an exact decimal string end to end: totals come from the database functions `deal_stage_totals` and `deal_open_pipeline_total`, and `lib/format/money.ts` only formats (ADR 0004).
+- Deals: pages in `app/(app)/deals/` (list grouped by how close deals are, and `?view=board` lanes; stages change with one tap or in a sheet, with Undo, no drag-and-drop: `components/deals/move-deal.tsx`), reads in `lib/deals/queries.ts`, Server Actions in `lib/deals/actions.ts`, validation in `lib/validation/deal.ts`. Money is an exact decimal string end to end: totals come from the database functions `deal_stage_totals` and `deal_open_pipeline_total`, and `lib/format/money.ts` only formats (ADR 0004).
+- Follow-ups: `app/(app)/today/` lists Late, Today and Coming up; add and change in `app/(app)/follow-ups/`; reads and Server Actions in `lib/follow-ups/`; date rules and labels in `supabase/functions/_shared/due.ts` (ADR 0006). Finishing one always goes through the `complete_follow_up` database function.
+- Getting started: `components/follow-ups/getting-started.tsx`, first steps under the list on Today, worked out from real data; it goes away after the first won deal.
+- WhatsApp messages and client history: `components/messages/`, `lib/messages/`, page `app/(app)/more/messages/`.
+- Import from a spreadsheet: `app/(app)/contacts/import/`; rules in `lib/contacts/import.ts`, file reading (in the browser) in `lib/contacts/read-file.ts`, Server Actions in `lib/contacts/import-actions.ts`.
+- Morning summary email: `app/(app)/more/summary/`, `lib/summary/`, Edge Function `supabase/functions/morning-summary/` (ADR 0007). `supabase/functions/_shared/` is used by the app and the function, so it may not import app code.
 - Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 
-UI style: light and dark themes (see "Design system" in `docs/architecture.md`). Use the named colours from `app/globals.css` (`bg-page`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-primary`…), never raw greys, so both themes keep working. The sidebar is black in both themes. Shared pieces: `components/ui/` (buttons, badges, stat cards, segmented filters) and `components/motion/` (animations, all off under reduced motion).
+UI style: light by default; dark or "Phone" (follows the device) as a choice stored on the device (`components/theme.tsx`). Success messages are toasts (`showToast`, `ArrivalToast` in `components/ui/toast.tsx`), sheets and questions use `components/ui/sheet.tsx`, and shared looks are classes in `app/globals.css` (`btn btn-main`, `pill pill-main`, `field`, `look-title`, `small`, `num`). Use the named colours from `app/theme.css` (`bg-page`, `bg-surface`, `bg-soft`, `text-ink`, `text-ink-2`, `border-line`, `text-green-900`, `text-clay-900`...), never fixed Tailwind colours. Green 700 is the accent, only for the main action (`pill-main`). On screen, contacts are called **clients**; the code, URLs and tables say `contacts`. Navigation is in `components/look/` (`TopBar` on wide screens, `BottomMenu` on phones).
+
+On computers the list stays beside an open client or deal (`components/look/side-pane.tsx`, `/contacts/side`, `/deals/side`). Which field to use for which choice is at the end of the brief.
+
+The look is in `docs/leadminder-ui-brief.md`; shared pieces are in `components/look/`, with a test page at `/look` (development only). Signed-in pages use `Page` (or their own `TopBar` and `<main>`), and pages outside a business use `OutsidePage`. Without a connection, `experimental.useOffline` keeps taps and saves waiting and `components/offline-notice.tsx` says so.
 
 ## Project docs
 
@@ -69,5 +78,16 @@ Read these before planning work; they hold decisions that must not be lost betwe
 
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
+- **Stop before any UI or design work.** Before writing code for it, tell the owner in plain words which screens are involved, what each one needs to do, and who uses it. Then wait: the owner will come back with a design direction from their senior UI/UX designer. Build nothing for those screens until they do.
 - Never print or commit `.env.local` or credential values.
 - Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.
+
+## Token saving
+
+- Keep replies short. No long summaries of what you did unless the owner asks.
+- Read only the files you need for the task. Search with grep first instead of opening whole folders.
+- Don't re-read a file you've already read in this chat unless it changed.
+- Don't run the full test suite after every small edit. Run only the tests for the files you changed, and the full suite once at the end.
+- Don't print long logs or command output. Show only the errors or the last few lines.
+- Before a big task, give a short plan of at most 5 steps and wait for the owner's OK.
+- When a task is finished, remind the owner to type /clear before the next one.

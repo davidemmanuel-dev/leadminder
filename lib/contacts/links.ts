@@ -31,9 +31,11 @@ export function whatsAppNumber(phone: string, defaultCallingCode?: string): stri
   return international;
 }
 
-export function whatsAppLink(phone: string, defaultCallingCode?: string): string | null {
+/** With `text`, WhatsApp opens with the message typed in, ready to send. */
+export function whatsAppLink(phone: string, defaultCallingCode?: string, text?: string): string | null {
   const number = whatsAppNumber(phone, defaultCallingCode);
-  return number ? `https://wa.me/${number}` : null;
+  if (!number) return null;
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 export function telLink(phone: string): string {

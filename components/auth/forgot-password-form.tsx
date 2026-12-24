@@ -18,8 +18,8 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-5">
         <FormAlert tone="success">{state.message}</FormAlert>
-        <p className="text-center text-sm">
-          <Link href="/login" className="font-medium text-accent hover:text-accent">
+        <p className="look-body text-center">
+          <Link href="/login" className="link inline-flex min-h-11 items-center">
             Back to sign in
           </Link>
         </p>
@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
       ) : (
         expiredLink && (
           <FormAlert tone="error">
-            That reset link has expired or was already used. Enter your email to get a new one.
+            That reset link has expired, was already used, or was opened in a different browser. Enter your email to get a new one.
           </FormAlert>
         )
       )}
@@ -50,8 +50,8 @@ export function ForgotPasswordForm() {
       <SubmitButton pending={pending} pendingLabel="Sending…">
         Send reset link
       </SubmitButton>
-      <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-accent hover:text-accent">
+      <p className="look-body text-center">
+        <Link href="/login" className="link inline-flex min-h-11 items-center">
           Back to sign in
         </Link>
       </p>
