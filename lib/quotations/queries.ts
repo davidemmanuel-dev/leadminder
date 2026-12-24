@@ -1,0 +1,79 @@
+import "server-only";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { QUOTATION_STATUSES } from "@/lib/validation/quotation";
+
+// Money and quantities are read as text, so the exact decimal is kept (ADR 0004).
+const summaryRow = z.object({
+  id: z.string(),
+  number: z.number(),
+  title: z.string(),
+  status: z.enum(QUOTATION_STATUSES),
+  currency: z.string(),
+  total: z.string(),
+  issue_date: z.string(),
+  valid_until: z.string().nullable(),
+  contact: z.object({ id: z.string(), full_name: z.string() }),
+});
+export type QuotationSummary = z.infer<typeof summaryRow>;
+
+const SUMMARY = "id, number, title, status, currency, total::text, issue_date, valid_until, contact:contacts!inner(id, full_name)";
+
+/** A deal's or a client's quotations, newest first. */
+export async function listQuotations(workspaceId: string, by: { dealId: string } | { contactId: string }) {
+  const supabase = await createClient();
+  let query = supabase.from("quotations").select(SUMMARY).eq("workspace_id", workspaceId);
+  query = "dealId" in by ? query.eq("deal_id", by.dealId) : query.eq("contact_id", by.contactId);
+  const { data, error } = await query.order("number", { ascending: false }).limit(100);
+  if (error) throw new Error("Could not load quotations");
+  return z.array(summaryRow).parse(data);
+}
+
+const itemRow = z.object({
+  id: z.string(),
+  position: z.number(),
+  description: z.string(),
+  quantity: z.string(),
+  unit_price: z.string(),
+  line_total: z.string(),
+});
+export type QuotationItem = z.infer<typeof itemRow>;
+
+const quotationRow = summaryRow.extend({
+  deal_id: z.string().nullable(),
+  notes: z.string().nullable(),
+  discount_type: z.enum(["amount", "percent"]).nullable(),
+  discount_value: z.string(),
+  tax_name: z.string(),
+  tax_rate: z.string(),
+  subtotal: z.string(),
+  discount_amount: z.string(),
+  tax_amount: z.string(),
+  sent_at: z.string().nullable(),
+  created_at: z.string(),
+  contact: z.object({ id: z.string(), full_name: z.string(), company_name: z.string().nullable(), phone: z.string().nullable(), email: z.string().nullable() }),
+  deal: z.object({ id: z.string(), title: z.string(), stage: z.string(), value: z.string().nullable(), currency: z.string() }).nullable(),
+  items: z.array(itemRow),
+});
+export type Quotation = z.infer<typeof quotationRow>;
+
+/** One quotation with its items, or null if it isn't in this workspace. */
+export async function getQuotation(workspaceId: string, quotationId: string): Promise<Quotation | null> {
+  if (!z.uuid().safeParse(quotationId).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("quotations")
+    .select(
+      "id, number, title, status, currency, total::text, issue_date, valid_until, deal_id, notes, discount_type, discount_value::text, " +
+        "tax_name, tax_rate::text, subtotal::text, discount_amount::text, tax_amount::text, sent_at, created_at, " +
+        "contact:contacts!inner(id, full_name, company_name, phone, email), deal:deals(id, title, stage, value::text, currency), " +
+        "items:quotation_items(id, position, description, quantity::text, unit_price::text, line_total::text)",
+    )
+    .eq("workspace_id", workspaceId)
+    .eq("id", quotationId)
+    .order("position", { referencedTable: "quotation_items" })
+    .order("created_at", { referencedTable: "quotation_items" })
+    .maybeSingle();
+  if (error) throw new Error("Could not load the quotation");
+  return data ? quotationRow.parse(data) : null;
+}

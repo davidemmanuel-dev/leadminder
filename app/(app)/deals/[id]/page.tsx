@@ -21,6 +21,9 @@ import { getDeal } from "@/lib/deals/queries";
 import { listContactFollowUps } from "@/lib/follow-ups/queries";
 import { formatDateOnly, nowIn } from "@/lib/format/date";
 import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
+import { QuotationList } from "@/components/quotations/quotation-parts";
+import { createQuotation } from "@/lib/quotations/actions";
+import { listQuotations } from "@/lib/quotations/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { dueState } from "@/supabase/functions/_shared/due";
 import { CountIn } from "@/components/ui/count-in";
@@ -55,7 +58,11 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
   if (!deal) notFound();
 
   const { saved } = await searchParams;
-  const [teammates, followUps] = await Promise.all([listTeammates(workspaceId), listContactFollowUps(workspaceId, deal.contact.id)]);
+  const [teammates, followUps, quotations] = await Promise.all([
+    listTeammates(workspaceId),
+    listContactFollowUps(workspaceId, deal.contact.id),
+    listQuotations(workspaceId, { dealId: deal.id }),
+  ]);
   const now = nowIn(timeZone);
   const soonest = followUps.open.at(0);
   // Someone waiting comes before moving the deal on.
@@ -67,6 +74,7 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
     <>
       {saved === "created" && <ArrivalToast params={["saved"]} text="Deal added." />}
       {saved === "updated" && <ArrivalToast params={["saved"]} text="Changes saved." />}
+      {saved === "quote-deleted" && <ArrivalToast params={["saved"]} text="The quotation was deleted." />}
 
       <TopBar current="/deals" business={businessName} />
       <main className={`${PAGE} animate-slide-in`}>
@@ -119,6 +127,19 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
             )}
           </Section>
         )}
+
+        <Section id="quotations" title="Quotations">
+          {quotations.length === 0 ? (
+            <p className="look-body pb-3 text-ink-2">Send {deal.contact.full_name} a quotation with your prices, discount and tax.</p>
+          ) : (
+            <QuotationList quotations={quotations} today={now.today} />
+          )}
+          <div className="pt-2">
+            <ActionButton action={createQuotation} fields={{ dealId: deal.id }} pendingLabel="Starting…">
+              New quotation
+            </ActionButton>
+          </div>
+        </Section>
 
         <Section id="client" title="Client">
           <Link

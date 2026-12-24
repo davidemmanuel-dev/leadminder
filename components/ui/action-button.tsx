@@ -12,8 +12,8 @@ type ActionButtonProps = {
   pendingLabel: string;
   /** Asked before a destructive action. Name what will happen, to whom. */
   confirm?: { title: string; text: string; keepLabel?: string };
-  /** "quiet" is a danger in plain red words, for rows where it would shout. */
-  tone?: "neutral" | "danger" | "quiet";
+  /** "quiet" is a danger in plain red words, for rows where it would shout. "main" is the screen's main action. */
+  tone?: "neutral" | "danger" | "quiet" | "main";
 };
 
 /** A one-button form for row actions (remove, cancel, leave), with inline errors. */
@@ -21,7 +21,7 @@ export function ActionButton({ action, fields, children, pendingLabel, confirm, 
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const [asking, setAsking] = useState(false);
   const hidden = Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />);
-  const style = `btn ${{ neutral: "btn-plain", danger: "btn-danger", quiet: "px-3 text-clay-900" }[tone]}`;
+  const style = `btn ${{ neutral: "btn-plain", danger: "btn-danger", quiet: "px-3 text-clay-900", main: "btn-main" }[tone]}`;
 
   return (
     <div className="flex flex-col items-start gap-1">
