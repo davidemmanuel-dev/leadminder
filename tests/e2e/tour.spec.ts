@@ -20,19 +20,39 @@ test("the first-time tour shows once, can be finished, and comes back from Setti
 
   const tour = page.getByRole("dialog", { name: "Welcome to LeadMinder" });
   await expect(tour).toBeVisible();
-  await expect(page.getByText("1 of 8")).toBeVisible();
+  await expect(page.getByText("1 of 17")).toBeVisible();
   await page.getByRole("button", { name: "Show me" }).click();
-  await expect(page.getByRole("dialog", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Today: your daily list" })).toBeVisible();
   await page.keyboard.press("Enter"); // The main button has the focus.
-  await expect(page.getByRole("dialog", { name: "Clients" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Your numbers at a glance" })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("dialog", { name: "Today" })).toBeVisible();
-  for (const next of ["Clients", "Deals", "Quotations", "The + button", "Settings", "You're ready"]) {
+  await expect(page.getByRole("dialog", { name: "Today: your daily list" })).toBeVisible();
+  // It walks from page to page.
+  const stops: [string, string][] = [
+    ["Your numbers at a glance", "/today"],
+    ["The people to contact", "/today"],
+    ["The + button", "/today"],
+    ["Clients", "/contacts"],
+    ["Find anyone fast", "/contacts"],
+    ["Leads and customers", "/contacts"],
+    ["Deals", "/deals"],
+    ["How your sales are going", "/deals"],
+    ["Move deals along", "/deals"],
+    ["Quotations", "/quotations"],
+    ["Set up your business", "/more"],
+    ["Selling tools", "/more"],
+    ["Help is always here", "/more"],
+    ["Make it comfortable", "/profile"],
+    ["You're ready", "/profile"],
+  ];
+  for (const [name, path] of stops) {
     await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.getByRole("dialog", { name: next })).toBeVisible();
+    await expect(page.getByRole("dialog", { name })).toBeVisible();
+    await expect(page).toHaveURL(path);
   }
   // Closing saves "toured" on the account; wait for that before reloading.
-  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/today")), page.getByRole("button", { name: "Close" }).click()]);
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.getByRole("button", { name: "Close" }).click()]);
+  await page.goto("/today");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Finished: it stays away, even in a fresh browser.

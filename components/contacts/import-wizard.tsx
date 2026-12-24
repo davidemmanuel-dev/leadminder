@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 import { Section } from "@/components/look/section";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { guessColumns, type CheckedRow, type ColumnMatch, type ImportField, type ImportRow } from "@/lib/contacts/import";
 import { checkImport, importClients, type ImportResult } from "@/lib/contacts/import-actions";
+import { LIST_HEADERS as LIST_COLUMNS, readPastedList, readPickedContacts } from "@/lib/contacts/paste";
 import { FileProblem, readSpreadsheet, type SheetFile } from "@/lib/contacts/read-file";
 
 type Step =
@@ -21,7 +22,7 @@ type Step =
   | { name: "importing"; count: number }
   | { name: "done"; result: ImportResult };
 
-const STEP_NUMBER: Record<Step["name"], number> = { choose: 1, reading: 1, "file-problem": 1, match: 2, checking: 3, preview: 3, importing: 3, done: 3 };
+const STEP_NUMBER: Record<Step["name"], number> = { choose: 1, reading: 1, "file-problem": 1, match: 2, checking: 2, preview: 2, importing: 3, done: 3 };
 const FIELDS: { key: ImportField; label: string; needed: boolean }[] = [
   { key: "name", label: "Name", needed: true },
   { key: "phone", label: "Phone (WhatsApp)", needed: true },
@@ -60,36 +61,41 @@ export function ImportWizard() {
     setProblem(null);
   }
 
+  /** A list is ready to check. When the columns are obvious, the "Which column is which?" step is skipped. */
+  function load(sheet: SheetFile) {
+    const guess = guessColumns(sheet.headers);
+    setFile(sheet);
+    setGuessed(guess);
+    setMatch(guess);
+    setAddAnyway(new Set());
+    setProblem(null);
+    if (guess.name !== null && guess.phone !== null) void check(guess, sheet);
+    else setStep({ name: "match" });
+  }
+
   async function choose(chosen: File | undefined) {
     if (!chosen) return;
     setStep({ name: "reading", fileName: chosen.name });
     try {
-      const sheet = await readSpreadsheet(chosen);
-      const guess = guessColumns(sheet.headers);
-      setFile(sheet);
-      setGuessed(guess);
-      setMatch(guess);
-      setAddAnyway(new Set());
-      setProblem(null);
-      setStep({ name: "match" });
+      load(await readSpreadsheet(chosen));
     } catch (error) {
       setStep({ name: "file-problem", message: error instanceof FileProblem ? error.message : "Something went wrong while reading it. Please try again." });
     }
   }
 
-  function importRows(): ImportRow[] {
-    const cell = (cells: string[], field: ImportField) => (match[field] === null ? "" : (cells[match[field]] ?? "").slice(0, 300));
-    return (file?.rows ?? []).map(({ row, cells }) => ({ row, name: cell(cells, "name"), phone: cell(cells, "phone"), email: cell(cells, "email") }));
+  function importRows(m: ColumnMatch = match, sheet: SheetFile | null = file): ImportRow[] {
+    const cell = (cells: string[], field: ImportField) => (m[field] === null ? "" : (cells[m[field]] ?? "").slice(0, 300));
+    return (sheet?.rows ?? []).map(({ row, cells }) => ({ row, name: cell(cells, "name"), phone: cell(cells, "phone"), email: cell(cells, "email") }));
   }
 
-  async function check() {
-    if (match.name === null || match.phone === null) {
+  async function check(m: ColumnMatch = match, sheet: SheetFile | null = file) {
+    if (m.name === null || m.phone === null) {
       setProblem("Pick the columns for name and phone to continue.");
       return;
     }
     setProblem(null);
     setStep({ name: "checking" });
-    const result = await checkImport(importRows()).catch(offline);
+    const result = await checkImport(importRows(m, sheet)).catch(offline);
     if (result.ok) return setStep({ name: "preview", rows: result.rows });
     setProblem(result.message);
     setStep({ name: "match" });
@@ -113,7 +119,9 @@ export function ImportWizard() {
   }
 
   const number = STEP_NUMBER[step.name];
-  const back = step.name === "match" ? () => setStep({ name: "choose" }) : step.name === "preview" ? () => setStep({ name: "match" }) : null;
+  // Pasted and picked lists, and spreadsheets whose columns were obvious, never showed the columns step, so Back skips it.
+  const sawColumns = file !== null && file.headers !== LIST_COLUMNS && (guessed.name === null || guessed.phone === null);
+  const back = step.name === "match" ? () => setStep({ name: "choose" }) : step.name === "preview" ? () => setStep(sawColumns ? { name: "match" } : { name: "choose" }) : null;
   const backStyle = "-ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 font-semibold text-green-900";
 
   return (
@@ -139,7 +147,7 @@ export function ImportWizard() {
       </div>
 
       <div ref={heading} tabIndex={-1} key={step.name} className="flex animate-fade flex-col gap-4 outline-none">
-        {step.name === "choose" && <ChooseFile onChoose={choose} />}
+        {step.name === "choose" && <ChooseSource onChoose={choose} onList={load} />}
         {step.name === "reading" && <Spinner title={`Reading ${step.fileName}…`} hint="This takes a few seconds." />}
         {step.name === "file-problem" && (
           <div role="alert" className="panel-warn flex flex-col gap-2">
@@ -151,11 +159,13 @@ export function ImportWizard() {
           </div>
         )}
         {step.name === "match" && file && (
-          <MatchColumns file={file} match={match} guessed={guessed} problem={problem} onChange={(key, column) => setMatch({ ...match, [key]: column })} onNext={check} />
+          <MatchColumns file={file} match={match} guessed={guessed} problem={problem} onChange={(key, column) => setMatch({ ...match, [key]: column })} onNext={() => check()} />
         )}
         {step.name === "checking" && <Spinner title="Checking your list…" hint="Looking for missing details and people you already have." />}
         {step.name === "preview" && (
           <Preview
+            columns={file && file.headers !== LIST_COLUMNS ? FIELDS.map(({ key, label }) => (match[key] === null ? null : `${label}: ${file.headers[match[key]!]}`)).filter((x): x is string => !!x) : null}
+            onChangeColumns={() => setStep({ name: "match" })}
             rows={step.rows}
             addAnyway={addAnyway}
             problem={problem}
@@ -174,54 +184,124 @@ export function ImportWizard() {
   );
 }
 
-function ChooseFile({ onChoose }: { onChoose: (file: File | undefined) => void }) {
+type ContactsApi = { select: (fields: string[], options: { multiple: boolean }) => Promise<{ name?: string[]; tel?: string[]; email?: string[] }[]> };
+const contactsApi = () => (typeof navigator !== "undefined" && "contacts" in navigator ? (navigator as Navigator & { contacts: ContactsApi }).contacts : null);
+/** Picking contacts works in Chrome on Android; elsewhere the choice isn't shown. */
+const canPickContacts = () => typeof window !== "undefined" && "ContactsManager" in window && !!contactsApi();
+
+/** The three ways in: the phone's contacts, a pasted list, or a spreadsheet. */
+function ChooseSource({ onChoose, onList }: { onChoose: (file: File | undefined) => void; onList: (sheet: SheetFile) => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const [pasting, setPasting] = useState(false);
+  const [text, setText] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const phone = useSyncExternalStore(
+    () => () => {},
+    canPickContacts,
+    () => false,
+  );
+
+  async function pick() {
+    setNote(null);
+    try {
+      const picked = await contactsApi()!.select(["name", "tel", "email"], { multiple: true });
+      if (picked.length === 0) return setNote("No contacts were picked. Tap the button again and tick the people you want.");
+      onList(readPickedContacts(picked));
+    } catch {
+      setNote("Your phone didn't share its contacts. You can paste a list instead.");
+    }
+  }
+
   return (
     <>
-      <h1 className="look-title">Import clients</h1>
-      <p className="look-body -mt-2 text-ink-2">Bring in your list from Excel, Google Sheets or a CSV file. The first row should name the columns, like this:</p>
-      <div className="flex flex-col gap-4">
-        <table className="look-body num w-full table-fixed overflow-hidden rounded-xl bg-surface text-left outline-[1.5px] -outline-offset-1 outline-line">
-          <caption className="sr-only">An example spreadsheet</caption>
-          <thead className="bg-green-100 text-green-900">
-            <tr>
-              <th scope="col" className="px-4 py-2.5 font-extrabold">
-                Name
-              </th>
-              <th scope="col" className="px-4 py-2.5 font-extrabold">
-                Phone
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="px-4 pt-2.5 pb-1">Chidi Okafor</td>
-              <td className="px-4 pt-2.5 pb-1">0803 123 4567</td>
-            </tr>
-            <tr>
-              <td className="px-4 pt-1 pb-2.5">Amaka Nwosu</td>
-              <td className="px-4 pt-1 pb-2.5">0805 444 5566</td>
-            </tr>
-          </tbody>
-        </table>
-        <input
-          ref={input}
-          type="file"
-          accept=".xlsx,.csv"
-          aria-label="Spreadsheet file"
-          tabIndex={-1}
-          className="sr-only"
-          onChange={(event) => {
-            onChoose(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
-        <button type="button" onClick={() => input.current?.click()} className="pill pill-main pill-big mt-1">
-          Choose a spreadsheet
-        </button>
-        <p className="small num -mt-1 text-center font-semibold text-ink-2">.xlsx or .csv, up to 2,000 rows</p>
-      </div>
+      <h1 className="look-title">Add many clients at once</h1>
+      <p className="look-body -mt-2 text-ink-2">Pick the easiest way for you. You will see everyone before anything is added.</p>
+
+      <ul className="settings-card">
+        {phone && (
+          <li>
+            <button type="button" onClick={pick} className="settings-row">
+              <SourceIcon name="phone" />
+              <span className="min-w-0 flex-1">
+                <span className="look-name block">From my phone&apos;s contacts</span>
+                <span className="look-body block text-ink-2">Tick the people you want. Quickest.</span>
+              </span>
+              <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
+            </button>
+          </li>
+        )}
+        <li>
+          <button type="button" aria-expanded={pasting} onClick={() => setPasting(!pasting)} className="settings-row">
+            <SourceIcon name="whatsapp" />
+            <span className="min-w-0 flex-1">
+              <span className="look-name block">Paste a list</span>
+              <span className="look-body block text-ink-2">Copy names and numbers from WhatsApp, notes or a message.</span>
+            </span>
+            <Icon name="down" className={`size-[18px] shrink-0 text-ink-3 transition-transform ${pasting ? "rotate-180" : ""}`} />
+          </button>
+          {pasting && (
+            <div className="flex flex-col gap-3 px-4 pb-4 sm:px-5">
+              <label htmlFor="paste-list" className="field-label">
+                One client per line: name, then phone number
+              </label>
+              <textarea
+                id="paste-list"
+                rows={6}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={"Chidi Okafor 0803 123 4567\nAmaka Nwosu 0805 444 5566"}
+                className="field min-h-[160px] py-3 leading-relaxed"
+              />
+              <button type="button" disabled={!text.trim()} onClick={() => onList(readPastedList(text))} className="pill pill-main pill-big">
+                Check this list
+              </button>
+            </div>
+          )}
+        </li>
+        <li>
+          <button type="button" onClick={() => input.current?.click()} className="settings-row">
+            <SourceIcon name="import" />
+            <span className="min-w-0 flex-1">
+              <span className="look-name block">From a spreadsheet</span>
+              <span className="look-body block text-ink-2">Excel, Google Sheets or a CSV file, up to 2,000 rows.</span>
+            </span>
+            <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
+          </button>
+        </li>
+      </ul>
+      <input
+        ref={input}
+        type="file"
+        accept=".xlsx,.csv"
+        aria-label="Spreadsheet file"
+        tabIndex={-1}
+        className="sr-only"
+        onChange={(event) => {
+          onChoose(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      {note && (
+        <p role="status" className="look-body font-semibold text-clay-900">
+          {note}
+        </p>
+      )}
+      <p className="look-body text-ink-2">
+        Using a spreadsheet? Put the names in one column and phone numbers in another, with a heading on top.{" "}
+        <a href="/leadminder-sample-clients.csv" download className="link">
+          Download a ready-made sample
+        </a>{" "}
+        and fill it in.
+      </p>
     </>
+  );
+}
+
+function SourceIcon({ name }: { name: "phone" | "whatsapp" | "import" }) {
+  return (
+    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-soft text-ink">
+      <Icon name={name} className="size-5" />
+    </span>
   );
 }
 
@@ -303,6 +383,9 @@ const LOOK = {
 const ROWS_AT_ONCE = 100;
 
 type PreviewProps = {
+  /** The spreadsheet columns used, with a way to change them; none for pasted or picked lists. */
+  columns: string[] | null;
+  onChangeColumns: () => void;
   rows: CheckedRow[];
   addAnyway: ReadonlySet<number>;
   problem: string | null;
@@ -310,7 +393,7 @@ type PreviewProps = {
   onImport: (count: number) => void;
 };
 
-function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps) {
+function Preview({ columns, onChangeColumns, rows, addAnyway, problem, onDecide, onImport }: PreviewProps) {
   const [onlyLook, setOnlyLook] = useState(false);
   const [limit, setLimit] = useState(ROWS_AT_ONCE);
   const count = (kind: CheckedRow["kind"]) => rows.filter((r) => r.kind === kind).length;
@@ -320,7 +403,15 @@ function Preview({ rows, addAnyway, problem, onDecide, onImport }: PreviewProps)
 
   return (
     <>
-      <h1 className="look-title">Check before importing</h1>
+      <h1 className="look-title">Check before adding</h1>
+      {columns && (
+        <p className="small num -mt-2 text-ink-2 wrap-anywhere">
+          Using {columns.join(", ")}.{" "}
+          <button type="button" onClick={onChangeColumns} className="link font-semibold">
+            Change columns
+          </button>
+        </p>
+      )}
       <ul className="small num -mt-2 flex flex-wrap gap-x-4 gap-y-1 font-semibold text-ink-2">
         {(
           [

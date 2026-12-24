@@ -4,7 +4,7 @@ import { ImportWizard } from "@/components/contacts/import-wizard";
 import { TopBar } from "@/components/look/top-bar";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Import clients" };
+export const metadata: Metadata = { title: "Add many clients" };
 
 export default function ImportPage() {
   return (

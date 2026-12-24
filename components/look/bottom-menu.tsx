@@ -50,7 +50,7 @@ function useOutOfTheWay() {
 const MORE = [
   { href: "/contacts/new", label: "New client", icon: "clients" },
   { href: "/deals/new", label: "New deal", icon: "deals" },
-  { href: "/contacts/import", label: "Import clients", icon: "import" },
+  { href: "/contacts/import", label: "Add many clients", icon: "import" },
 ] as const;
 
 /**
