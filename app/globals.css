@@ -39,6 +39,7 @@
   --color-on-header: var(--on-header);
   --color-header-sub: var(--header-sub);
   --color-header-current: var(--header-current);
+  --color-on-header-current: var(--on-header-current);
   --color-plus: var(--plus);
   --color-badge: var(--badge);
   --color-on-badge: var(--on-badge);
@@ -241,6 +242,17 @@
   .look-heading { font-size: 13px; line-height: 1.45; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; }
   .look-header { background: var(--header); color: var(--on-header); }
   .look-header :focus-visible { outline-color: var(--on-header); }
+  /* On computers: a black side bar for the menu; the greeting sits on the page. */
+  .look-rail { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--rail); flex-direction: column; padding: 20px 14px; background: var(--header); color: var(--on-header); overflow-y: auto; }
+  @media (min-width: 1024px) {
+    :root { --rail: 84px; }
+    body:has(.look-rail) { padding-left: var(--rail); }
+    .look-header:has(.look-rail) { background: transparent; color: var(--ink); }
+    .look-header:has(.look-rail) :focus-visible { outline-color: var(--green-700); }
+    .look-rail :focus-visible { outline-color: var(--on-header); }
+    .look-band { --header-sub: var(--ink-2); --on-header: var(--ink); }
+  }
+  @media (min-width: 1280px) { :root { --rail: 232px; } .look-rail { padding-inline: 16px; } }
   /* Chips look 36px tall and pills 40px, but both can be tapped over 44px. */
   .look-chip, .pill { position: relative; border-radius: 999px; font-size: 14px; font-weight: 800; white-space: nowrap; transition: transform 120ms ease; }
   .look-chip::after, .pill::after { content: ""; position: absolute; inset: -4px 0; }
@@ -301,14 +313,15 @@
 :root:has([data-toast]) .fab { transform: translateY(-62px); animation: step-up 240ms ease-in-out; }
 /* On a computer: the list on the left, the open client or deal on the right. */
 @media (min-width: 1024px) {
-  :root { --split: max(24px, calc(50vw - 548px)); }
-  .split .look-header { position: sticky; top: 0; z-index: 10; }
-  .split-pane { position: fixed; top: 76px; bottom: 0; left: var(--split); width: 372px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  /* --split is measured from the side bar, so the list and the open page stay centred beside it. */
+  :root { --split: max(24px, calc((100vw - var(--rail)) / 2 - 548px)); }
+  .split-pane { position: fixed; top: 0; bottom: 0; left: calc(var(--rail) + var(--split)); width: 372px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   .split main { max-width: 640px; margin-left: calc(var(--split) + 396px); margin-right: 24px; }
-  /* Its rows have 24px of their own padding, so names line up with the logo. */
+  /* Its rows have 24px of their own padding, so names line up with the edge. */
   .split-list { max-width: 396px; margin-left: calc(var(--split) - 24px); }
-  .split-empty { position: fixed; inset: 76px var(--split) 0 calc(var(--split) + 384px); }
-  :root:has(.split-list:not([style*="display: none"], [style*="display: none"] *)) .fab { right: auto; left: calc(var(--split) + 296px); }
+  .split-empty { position: fixed; inset: 0 var(--split) 0 calc(var(--rail) + var(--split) + 384px); }
+  .fab { right: max(24px, calc((100vw - var(--rail)) / 2 - 380px)); }
+  :root:has(.split-list:not([style*="display: none"], [style*="display: none"] *)) .fab { right: auto; left: calc(var(--rail) + var(--split) + 296px); }
 }
 
 /* Empty lists have their own first button.

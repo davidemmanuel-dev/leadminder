@@ -32,7 +32,7 @@ export function AddButton({ href = "/contacts/new", label = "Add a client" }: { 
     <Link
       href={href}
       aria-label={label}
-      className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-plus text-on-header shadow-lift sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
+      className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-green-700 text-on-green shadow-lift sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
     >
       <Icon name="plus" className="size-[26px]" />
     </Link>
