@@ -23,6 +23,7 @@ import { formatDateOnly, nowIn } from "@/lib/format/date";
 import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { dueState } from "@/supabase/functions/_shared/due";
+import { CountIn } from "@/components/ui/count-in";
 
 export const metadata: Metadata = { title: "Deal" };
 
@@ -83,7 +84,7 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
         </div>
 
         <section aria-label="Progress" className="mt-4 rounded-[20px] border-[1.5px] border-line bg-surface p-4">
-          <p className="look-headline num">{priceOf(deal) ?? "Not priced yet"}</p>
+          <p className="look-headline num">{priceOf(deal) ? <CountIn value={priceOf(deal)!} /> : "Not priced yet"}</p>
           <p className="small num mt-0.5 mb-3 font-semibold text-ink-2">
             {isOpenStage(deal.stage) ? "In this stage" : STAGE_LABELS[deal.stage]} since {formatDay(deal.stage_changed_at)}
           </p>

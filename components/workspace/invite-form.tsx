@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { inviteMember } from "@/app/(app)/team/actions";
 import { useDraft } from "@/components/drafts";
+import { burst } from "@/components/ui/burst";
 import { ChoiceField } from "@/components/ui/choice-field";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -19,10 +20,13 @@ export function InviteForm({ roles }: { roles: Role[] }) {
   const errors = state.fieldErrors ?? {};
   const link = state.status === "success" ? state.values?.link : undefined;
 
+  const copyButton = useRef<HTMLButtonElement>(null);
+
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(text);
+      burst(copyButton.current);
     } catch {
       setCopied(null);
     }
@@ -48,6 +52,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               className="field min-w-0 flex-1"
             />
             <button
+              ref={copyButton}
               type="button"
               onClick={() => copy(link)}
               className="pill pill-main min-h-12 px-5"

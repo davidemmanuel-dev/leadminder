@@ -77,7 +77,7 @@ Read these before planning work; they hold decisions that must not be lost betwe
 
 - The product owner is a beginner: explain decisions in plain language.
 - Ask before destructive, irreversible or external actions: production deploys, production or destructive migrations, paid services, deleting data, force-pushes.
-- **Stop before any UI or design work.** Before writing code for it, tell the owner in plain words which screens are involved, what each one needs to do, and who uses it. Then wait: the owner will come back with a design direction from their senior UI/UX designer. Build nothing for those screens until they do.
+- **David approves design.** David, the owner, is also the designer and sets the design direction; the look follows `docs/leadminder-ui-brief.md` and the current look in `main`. Within that direction, UI and design code can be written. Show David screenshots (phone and computer, light and dark) and wait for his OK before anything is merged.
 - Never print or commit `.env.local` or credential values.
 - Every new table needs RLS policies and isolation tests (`supabase/tests/`) before it ships. Membership changes go only through the database functions in the workspaces migration.
 

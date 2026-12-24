@@ -20,7 +20,7 @@ export type IconName = keyof typeof PATHS;
 /** Line icons in the text's own colour. The line is 2px thick at any size, like the bold text beside it. Decorative: give the button or link its own label. */
 export function Icon({ name, className = "size-5", weight = 2 }: { name: IconName; className?: string; weight?: number }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 fill-none stroke-current ${className}`} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" data-icon={name} className={`shrink-0 fill-none stroke-current ${className}`} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[name]} vectorEffect="non-scaling-stroke" />
     </svg>
   );
