@@ -37,6 +37,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(firstPassword);
   await page.getByLabel("Confirm password").fill(firstPassword);
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
 
@@ -137,6 +138,7 @@ test("email links opened in another browser", async ({ browser }) => {
     await page.getByLabel("Email").fill(address);
     await page.getByLabel("Password", { exact: true }).fill(firstPassword);
     await page.getByLabel("Confirm password").fill(firstPassword);
+    await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText("Check your email")).toBeVisible();
     return waitForEmailLink(address, "confirm");

@@ -5,7 +5,9 @@ import { LogoProvider } from "@/components/look/business-logo";
 import { logoUrl } from "@/lib/workspace/business";
 import { DraftOwner } from "@/components/drafts";
 import { TopBar } from "@/components/look/top-bar";
+import { TermsNotice } from "@/components/legal/notices";
 import { Tour } from "@/components/tour/tour";
+import { TERMS_VERSION } from "@/lib/legal/info";
 import { OpenPage } from "@/components/ui/open-page";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/user";
@@ -56,6 +58,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
         <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
         <AppFrame>{children}</AppFrame>
         <Tour userId={user.id} toured={user.touredApp} />
+        {user.acceptedTerms !== TERMS_VERSION && <TermsNotice />}
       </LogoProvider>
     </DraftOwner>
   );

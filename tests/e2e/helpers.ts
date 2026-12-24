@@ -16,6 +16,7 @@ export async function registerAndConfirm(page: Page, user: { name: string; email
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByLabel("Confirm password").fill(user.password);
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
   await page.goto(await waitForEmailLink(user.email, "confirm"));

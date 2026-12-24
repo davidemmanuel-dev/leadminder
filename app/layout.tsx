@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { fontVariables } from "@/components/look/font";
 import { OfflineNotice } from "@/components/offline-notice";
 import { ThemeFollower } from "@/components/theme";
+import { CookieNotice } from "@/components/legal/notices";
 import { SkipLink } from "@/components/ui/skip-link";
 import { themeScript } from "@/components/theme-script";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeFollower />
         <OfflineNotice />
         {children}
+        <CookieNotice />
       </body>
     </html>
   );

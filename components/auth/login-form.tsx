@@ -16,6 +16,7 @@ const NOTICES: Record<string, { tone: "error" | "success" | "info"; text: string
   confirmed: { tone: "success", text: "Your email is confirmed. Sign in to continue." },
   signed_out: { tone: "info", text: "You've been signed out." },
   deleted: { tone: "info", text: "Your account has been deleted. Thank you for using LeadMinder." },
+  google: { tone: "error", text: "We couldn't sign you in with Google. Please try again, or use your email and password." },
 };
 
 export function LoginForm() {
@@ -27,6 +28,8 @@ export function LoginForm() {
   const notice =
     searchParams.get("error") === "link"
       ? NOTICES.link
+      : searchParams.get("error") === "google"
+        ? NOTICES.google
       : searchParams.get("confirmed")
         ? NOTICES.confirmed
         : searchParams.get("signed_out")

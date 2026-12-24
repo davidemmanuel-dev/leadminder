@@ -160,3 +160,11 @@ If you suspect a security issue or data exposure, stop and tell the product owne
 - Sign-out rejects POSTs from other sites (Origin check). Logos must start with real PNG, JPEG or WebP bytes, whatever type the browser reports.
 - Attack test against the local stack, with two accounts: a stranger could not read, change, delete or plant rows in another business through the database, could not link his rows to another business's client, could not call any membership or totals function on another business, and could not list, read or upload logos there. A member could not make himself owner, remove the owner, rename or delete the business, read invitation tokens, invite an owner, read others' morning email settings or delete the logo. `npm audit` found nothing.
 - Still to decide on the hosted Supabase project: leaked-password protection, the redirect URL allow-list for the final domain, and auth rate limits (defaults: 30 sign-ins or sign-ups per 5 minutes per IP).
+
+## Legal pages, consent and permissions (2026-12-24)
+
+- Privacy Policy (`/privacy`), Terms of Service (`/terms`) and Cookies (`/cookies`) are written for the Nigeria Data Protection Act 2023 (and the UK/EU GDPR). They are a draft for a Nigerian lawyer to review before launch. Facts they share are in `lib/legal/info.ts`; raise `TERMS_VERSION` when either changes in a way people must agree to again.
+- Sign-up needs a ticked box ("18 or older, agree to the Terms and Privacy Policy"). The version and time are saved on the account (`accepted_terms_version`, `accepted_terms_at` in user metadata) as the record of consent. Anyone whose saved version is older, or missing (accounts made before, or with Google), sees a notice in the app until they tap Agree.
+- Only essential cookies are used, so the cookie notice informs rather than asks. Adding analytics, ads or any tracking needs a real opt-in first, and an update to `/cookies`.
+- Before the phone's contact picker opens, LeadMinder explains what will be shared and lets people say no; the phone then asks its own permission. Camera, microphone and location are never used and are blocked by the Permissions-Policy header.
+- Google sign-in is built but off until `NEXT_PUBLIC_GOOGLE_SIGN_IN=on` (setup in `docs/google-sign-in.md`); it returns through `/auth/confirm` like email links.

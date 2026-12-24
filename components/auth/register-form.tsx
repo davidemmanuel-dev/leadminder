@@ -57,6 +57,7 @@ export function RegisterForm() {
         maxLength={72}
         error={errors.confirmPassword}
       />
+      <AgreeBox error={errors.agree} />
       <SubmitButton pending={pending} pendingLabel="Creating account…">
         Create account
       </SubmitButton>
@@ -96,6 +97,40 @@ function CheckYourEmail({ message, email }: { message: string; email: string }) 
           Sign in
         </Link>
       </p>
+    </div>
+  );
+}
+
+/** The box people tick to agree to the Terms and Privacy Policy (both open in a new tab, so the typing stays). */
+function AgreeBox({ error }: { error?: string }) {
+  return (
+    <div>
+      <label className="flex items-start gap-3 text-[15px] leading-snug">
+        <input
+          type="checkbox"
+          name="agree"
+          required
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "agree-error" : undefined}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--green-700)]"
+        />
+        <span>
+          I am 18 or older and I agree to the{" "}
+          <Link href="/terms" target="_blank" className="link">
+            Terms of Service
+          </Link>{" "}
+          and the{" "}
+          <Link href="/privacy" target="_blank" className="link">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
+      {error && (
+        <p id="agree-error" className="mt-1.5 text-sm font-semibold text-clay-900">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

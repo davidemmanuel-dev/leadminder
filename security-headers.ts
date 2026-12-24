@@ -21,7 +21,8 @@ export function contentSecurityPolicy(supabaseUrl: string | undefined, dev = fal
     "media-src": ["'self'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
-    "form-action": ["'self'"],
+    // Signing in with Google leaves through Supabase to Google.
+    "form-action": ["'self'", supabase, "https://accounts.google.com"],
     // Nobody may show LeadMinder inside their own page (clickjacking).
     "frame-ancestors": ["'none'"],
   };

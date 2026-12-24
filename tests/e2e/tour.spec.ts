@@ -8,7 +8,7 @@ if (process.env.CI && !hasLocalSupabase) {
 test.skip(!hasLocalSupabase, "Needs the local Supabase stack (MAILPIT_URL)");
 
 // The other tests turn the tour off (playwright.config.ts); this one keeps it on.
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:3000", localStorage: [{ name: "lm-cookie-notice", value: "seen" }] }] } });
 
 test("the first-time tour shows once, can be finished, and comes back from Settings", async ({ page }) => {
   test.setTimeout(60_000);

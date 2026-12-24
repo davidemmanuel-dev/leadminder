@@ -232,8 +232,18 @@ export default function Home() {
       </main>
 
       <footer className="mx-auto flex max-w-[1120px] flex-col gap-2 px-5 py-8 text-sm text-ink-2 sm:flex-row sm:justify-between sm:px-6">
-        <p>© LeadMinder</p>
-        <p>Made for small businesses in Nigeria and beyond.</p>
+        <p>© LeadMinder · Made for small businesses in Nigeria and beyond.</p>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/privacy" className="link">
+            Privacy
+          </Link>
+          <Link href="/terms" className="link">
+            Terms
+          </Link>
+          <Link href="/cookies" className="link">
+            Cookies
+          </Link>
+        </nav>
       </footer>
     </>
   );

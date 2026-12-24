@@ -95,6 +95,12 @@ async function SettingsContent() {
             </TourAgain>
           </li>
         </SettingsGroup>
+
+        <SettingsGroup id="legal" title="Privacy and terms">
+          <SettingsRow href="/privacy" icon="privacy" label="Privacy Policy" hint="What we keep, why, and your rights" />
+          <SettingsRow href="/terms" icon="quote" label="Terms of Service" hint="The agreement for using LeadMinder" />
+          <SettingsRow href="/cookies" icon="data" label="Cookies" hint="Only essential ones. No tracking or ads" />
+        </SettingsGroup>
       </main>
     </>
   );

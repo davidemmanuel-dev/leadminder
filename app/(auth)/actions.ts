@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
 import { DEFAULT_SIGNED_IN_PATH, safeNextPath } from "@/lib/auth/redirect";
+import { TERMS_VERSION } from "@/lib/legal/info";
 import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -23,7 +24,7 @@ async function confirmUrl(type: "signup" | "recovery") {
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = readFields(formData, ["fullName", "email", "password", "confirmPassword"] as const);
+  const raw = readFields(formData, ["fullName", "email", "password", "confirmPassword", "agree"] as const);
   const values = { fullName: raw.fullName ?? "", email: raw.email ?? "" };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) {
@@ -34,8 +35,12 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    // Display name only. Never use user metadata for permissions: users can edit it.
-    options: { data: { full_name: parsed.data.fullName }, emailRedirectTo: await confirmUrl("signup") },
+    // Display name, and when they agreed to which version of the Terms and Privacy Policy (the record of consent).
+    // Never use user metadata for permissions: users can edit it.
+    options: {
+      data: { full_name: parsed.data.fullName, accepted_terms_version: TERMS_VERSION, accepted_terms_at: new Date().toISOString() },
+      emailRedirectTo: await confirmUrl("signup"),
+    },
   });
 
   if (error) {
@@ -140,4 +145,20 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
   }
 
   redirect(`${DEFAULT_SIGNED_IN_PATH}?password=updated`);
+}
+
+/**
+ * "Continue with Google": sends the person to Google through Supabase, and back to
+ * /auth/confirm, which signs them in. Shown only once Google sign-in is set up
+ * (docs/google-sign-in.md). People who start this way agree to the Terms inside the app.
+ */
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNextPath(typeof formData.get("next") === "string" ? (formData.get("next") as string) : null);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteOrigin()}/auth/confirm?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
 }

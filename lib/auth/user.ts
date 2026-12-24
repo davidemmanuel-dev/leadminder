@@ -9,6 +9,8 @@ export type CurrentUser = {
   fullName: string;
   /** True once they have finished or skipped the first-time tour. */
   touredApp: boolean;
+  /** The version of the Terms and Privacy Policy they last agreed to, if any. */
+  acceptedTerms: string | null;
 };
 
 /**
@@ -27,8 +29,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const fullName = typeof metadata.full_name === "string" ? metadata.full_name : "";
 
   const touredApp = metadata.toured_app === true;
+  const acceptedTerms = typeof metadata.accepted_terms_version === "string" ? metadata.accepted_terms_version : null;
 
-  return { id: claims.sub, email: claims.email ?? "", fullName, touredApp };
+  return { id: claims.sub, email: claims.email ?? "", fullName, touredApp, acceptedTerms };
 });
 
 /** Returns the signed-in user, or sends the visitor to the login page. */
