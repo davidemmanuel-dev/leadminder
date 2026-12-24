@@ -6,10 +6,13 @@
 // - by the app, for "Send me a test now", with the signed-in user's own token.
 //   A test only ever goes to that user's own address.
 //
-// Secrets (docs/setup.md): RESEND_API_KEY, SUMMARY_CRON_SECRET, SUMMARY_FROM, APP_URL.
+// Secrets (docs/setup.md): RESEND_API_KEY, SUMMARY_CRON_SECRET, SUMMARY_FROM. APP_URL is optional.
 // EMAIL_API_URL is only for trying it out locally against a stand-in.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { summaryEmail, type Summary } from "../_shared/summary-email.ts";
+
+/** Where the button in the email leads, unless APP_URL says otherwise. Not a secret. */
+const LIVE_SITE = "https://leadminder.vercel.app";
 
 type Payload = Summary & { workspaceId: string; userId: string; email: string };
 
@@ -21,7 +24,7 @@ const env = (name: string) => {
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status });
 
 async function send(payload: Payload, idempotencyKey: string) {
-  const { subject, html, text } = summaryEmail(payload, `${env("APP_URL").replace(/\/$/, "")}/today`);
+  const { subject, html, text } = summaryEmail(payload, `${(Deno.env.get("APP_URL") || LIVE_SITE).replace(/\/$/, "")}/today`);
   const response = await fetch(Deno.env.get("EMAIL_API_URL") ?? "https://api.resend.com/emails", {
     method: "POST",
     headers: {
