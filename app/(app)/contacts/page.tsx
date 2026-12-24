@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
 import { SearchBox } from "@/components/contacts/search-box";
-import { NothingOpen } from "@/components/look/nothing-open";
+import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
 import { PersonSummary, ROW } from "@/components/look/person";
 import { TopBar } from "@/components/look/top-bar";
 import { Icon } from "@/components/ui/icon";
 import { Pager } from "@/components/ui/pager";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
+import { callingCodeForCurrency, telLink, whatsAppLink } from "@/lib/contacts/links";
 import { CONTACTS_PAGE_SIZE, countContacts, listContacts, type Contact } from "@/lib/contacts/queries";
 import { listNextFollowUps, type NextFollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
@@ -61,10 +62,13 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
 
 async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "searchParams">) {
   const { membership } = await requireWorkspace("/contacts");
-  const { id: workspaceId, name: businessName, timezone } = membership.workspace;
+  const { id: workspaceId, name: businessName, timezone, currency } = membership.workspace;
+  const callingCode = callingCodeForCurrency(currency);
   const raw = await searchParams;
   const filters = contactFiltersSchema.parse({ q: first(raw.q), status: first(raw.status), page: first(raw.page) });
   const [{ contacts, total }, counts] = await Promise.all([listContacts(workspaceId, filters), countContacts(workspaceId, filters.q)]);
+  // The figures on top count everyone, even while searching.
+  const totals = filters.q ? await countContacts(workspaceId, undefined) : counts;
   const nextFollowUps = await listNextFollowUps(workspaceId, contacts.map((c) => c.id));
   const now = nowIn(timezone);
   const isFiltered = Boolean(filters.q || filters.status);
@@ -76,7 +80,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
     <>
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The client was deleted." />}
       <TopBar current="/contacts" business={businessName} search={false} />
-      <main className={empty ? LIST : `${LIST} split-list`}>
+      <main className={empty ? LIST : `${LIST} desk-page`}>
         {empty ? (
           <>
             <h1 className="sr-only">Clients</h1>
@@ -84,7 +88,30 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
           </>
         ) : (
           <div className="animate-fade">
-            <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3.5 sm:px-6">
+            <div className="desk-only">
+              <DeskHeader
+                title="Clients"
+                description="Everyone you're talking to: leads, customers and past clients."
+                actions={
+                  <>
+                    <Link href="/contacts/import" className="pill">
+                      <Icon name="import" className="size-4" />
+                      Import
+                    </Link>
+                    <Link href="/contacts/new" className="pill pill-main">
+                      <Icon name="plus" className="size-4" />
+                      Add client
+                    </Link>
+                  </>
+                }
+              />
+              <StatGrid>
+                <StatCard main label="New leads" value={totals.lead} hint="People you're still winning over" icon={<Icon name="star" className="size-4" />} />
+                <StatCard label="Customers" value={totals.customer} hint="Have bought from you" icon={<Icon name="tick" className="size-4" />} />
+                <StatCard label="All clients" value={totals.all} hint={`${totals.inactive} inactive`} icon={<Icon name="clients" className="size-4" />} />
+              </StatGrid>
+            </div>
+            <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3.5 sm:px-6 lg:hidden">
               <h1 className="look-title">Clients</h1>
               <Link href="/contacts/import" className="pill">
                 <Icon name="import" className="size-4" />
@@ -123,7 +150,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                 </Link>
               </div>
             ) : (
-              <ul className="pt-1">
+              <ul className="pt-1 desk-list">
                 {contacts.map((contact) => (
                   <ClientLink
                     key={contact.id}
@@ -131,6 +158,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                     next={nextFollowUps.get(contact.id)}
                     now={now}
                     fresh={importedAt > 0 && Date.parse(contact.created_at) >= importedAt}
+                    callingCode={callingCode}
                   />
                 ))}
               </ul>
@@ -138,7 +166,6 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             <div className="px-2 pt-2 sm:px-4">
               <Pager page={filters.page} pages={Math.ceil(total / CONTACTS_PAGE_SIZE)} href={(page) => contactsHref({ ...filters, page })} />
             </div>
-            <NothingOpen>Choose a client to see what they need and what to do next.</NothingOpen>
           </div>
         )}
       </main>
@@ -147,13 +174,14 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
 }
 
 /** One client: what is planned next, or how to reach them when nothing is. Opens their page. */
-function ClientLink({ contact, next, now, fresh }: { contact: Contact; next?: NextFollowUp; now: Now; fresh: boolean }) {
+function ClientLink({ contact, next, now, fresh, callingCode }: { contact: Contact; next?: NextFollowUp; now: Now; fresh: boolean; callingCode?: string }) {
   const state = next && dueState(next, now);
   const details = contact.company_name ?? (contact.phone && formatPhone(contact.phone)) ?? contact.email;
+  const whatsApp = contact.phone && whatsAppLink(contact.phone, callingCode);
   return (
-    <li className="relative">
+    <li className="relative lg:flex lg:items-center">
       {fresh && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-flash bg-gold-100 motion-reduce:hidden sm:rounded-card" />}
-      <Link href={`/contacts/${contact.id}`} className={`${ROW} relative`}>
+      <Link href={`/contacts/${contact.id}`} className={`${ROW} relative lg:min-w-0 lg:flex-1`}>
         <PersonSummary
           id={contact.id}
           name={contact.full_name}
@@ -164,6 +192,18 @@ function ClientLink({ contact, next, now, fresh }: { contact: Contact; next?: Ne
           note={next && contact.company_name}
         />
       </Link>
+      {contact.phone && (
+        <div className="desk-row-actions hidden lg:flex">
+          <a href={telLink(contact.phone)} aria-label={`Call ${contact.full_name}`} title="Call">
+            <Icon name="call" className="size-4" />
+          </a>
+          {whatsApp && (
+            <a href={whatsApp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contact.full_name}`} title="WhatsApp">
+              <Icon name="whatsapp" className="size-4" />
+            </a>
+          )}
+        </div>
+      )}
     </li>
   );
 }

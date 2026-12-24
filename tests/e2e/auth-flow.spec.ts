@@ -25,7 +25,7 @@ async function signIn(page: Page, password: string) {
 
 async function signOut(page: Page) {
   await page.goto("/more");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/login?signed_out=1");
 }
 

@@ -6,12 +6,15 @@ import { DayCleared, DayProgress } from "@/components/follow-ups/day-progress";
 import { DoneToast } from "@/components/follow-ups/done-toast";
 import { GettingStarted } from "@/components/follow-ups/getting-started";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
+import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
 import { TopBar } from "@/components/look/top-bar";
+import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { callingCodeForCurrency } from "@/lib/contacts/links";
-import { hasContacts, listTeammates } from "@/lib/contacts/queries";
-import { getStageTotals } from "@/lib/deals/queries";
+import { countContacts, hasContacts, listTeammates } from "@/lib/contacts/queries";
+import { countLateDeals, getOpenPipelineTotal, getStageTotals } from "@/lib/deals/queries";
+import { formatMoney } from "@/lib/format/money";
 import { countDoneToday, listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
@@ -51,13 +54,19 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
   const now = nowIn(timezone);
   const everyone = who === "everyone";
-  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals] = await Promise.all([
+  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals, open, lateDeals, clients] = await Promise.all([
     listOpenFollowUps(workspaceId, now.today, everyone ? undefined : user.id),
     listTeammates(workspaceId),
     listMessages(workspaceId),
     countDoneToday(workspaceId, timezone, everyone ? undefined : user.id),
     getStageTotals(workspaceId),
+    getOpenPipelineTotal(workspaceId),
+    countLateDeals(workspaceId, now.today),
+    countContacts(workspaceId, undefined),
   ]);
+  const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
+  const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", currency);
+  const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(Date.parse(now.today));
   const late = due.filter((f) => dueState(f, now) === "late");
   const today = due.filter((f) => dueState(f, now) === "today");
   const empty = due.length === 0 && upcoming.length === 0 && !(await hasContacts(workspaceId));
@@ -98,8 +107,28 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         )}
       </TopBar>
 
-      <main className={LIST}>
-        <h1 className="sr-only">Today</h1>
+      <main className={`${LIST} desk-page`}>
+        <h1 className="sr-only lg:hidden">Today</h1>
+        <div className="desk-only">
+          <DeskHeader title={`${greeting(now.time)}${name ? `, ${name}` : ""}`} description={`${longDate} · ${businessName}`} />
+          {!empty && (
+            <div className="on-page -mt-2 flex flex-col gap-3 pb-6">
+              <p className="look-body num text-ink-2">
+                <Waiting late={late} dueTotal={dueTotal} now={now} everyone={everyone} />
+              </p>
+              <DayProgress done={doneToday} left={dueTotal} />
+            </div>
+          )}
+          {!empty && (
+            <StatGrid>
+              <StatCard main label="Open pipeline" value={openValue} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />
+              <StatCard label="Overdue deals" value={lateDeals} hint="Past their expected close date" icon={<Icon name="late" className="size-4" />} />
+              <StatCard label="New leads" value={clients.lead} hint={`${clients.all} ${clients.all === 1 ? "client" : "clients"} in total`} icon={<Icon name="star" className="size-4" />} />
+            </StatGrid>
+          )}
+        </div>
+        <div className="desk-split">
+        <div className="min-w-0">
         {teammates.length > 1 && !empty && (
           <nav aria-label="Whose follow-ups" className="segments mx-4 mt-3.5 sm:mx-6">
             <Link href="/today" aria-current={everyone ? undefined : "page"} className="segment">
@@ -119,9 +148,15 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
             )}
-            {deals.won.count === 0 && <GettingStarted hasDeal={STAGES.some((stage) => deals[stage].count > 0)} hasTeam={teammates.length > 1} />}
           </>
         )}
+        </div>
+        {!empty && deals.won.count === 0 && (
+          <div className="min-w-0">
+            <GettingStarted hasDeal={STAGES.some((stage) => deals[stage].count > 0)} hasTeam={teammates.length > 1} />
+          </div>
+        )}
+        </div>
       </main>
     </>
   );

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DealCard, LaneCard } from "@/components/deals/deal-card";
 import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
-import { NothingOpen } from "@/components/look/nothing-open";
+import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
+import { Icon } from "@/components/ui/icon";
 import { TopBar } from "@/components/look/top-bar";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Dot } from "@/components/ui/option";
@@ -49,7 +50,7 @@ export default function DealsPage({ searchParams }: PageProps<"/deals">) {
       fallback={
         <>
           <TopBar current="/deals" />
-          <main className={PAGE}>
+          <main className={`${PAGE} desk-page desk-pad`}>
             <h1 className="look-title flex min-h-11 items-center">Deals</h1>
             <ListSkeleton label="Loading your deals" avatars />
           </main>
@@ -83,10 +84,28 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
           <EmptyState />
         </main>
       ) : (
-        <main className={`animate-fade ${board ? "" : "split-list"}`}>
-          <div className={PAGE}>
-            <h1 className="sr-only">Deals</h1>
-            <section aria-label="Open deals" className="pb-3.5">
+        <main className="animate-fade">
+          <div className={`${PAGE} desk-page desk-pad`}>
+            <h1 className="sr-only lg:hidden">Deals</h1>
+            <div className="desk-only">
+              <DeskHeader
+                title="Deals"
+                description="Every opportunity, from first enquiry to won."
+                actions={
+                  <Link href="/deals/new" className="pill pill-main">
+                    <Icon name="plus" className="size-4" />
+                    Add deal
+                  </Link>
+                }
+              />
+              <StatGrid>
+                <StatCard main label="Open pipeline" value={openValue} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />
+                <StatCard label="Overdue" value={late} hint="Open deals past their expected close date" icon={<Icon name="late" className="size-4" />} />
+                <StatCard label="Won" value={stageValue(totals.won) || formatMoney("0", membership.workspace.currency)} hint={`${totals.won.count} ${totals.won.count === 1 ? "deal" : "deals"}`} icon={<Icon name="won" className="size-4" />} />
+                <StatCard label="Lost" value={totals.lost.count} hint={totals.lost.count === 1 ? "1 deal" : `${totals.lost.count} deals`} icon={<Icon name="lost" className="size-4" />} />
+              </StatGrid>
+            </div>
+            <section aria-label="Open deals" className="pb-3.5 lg:hidden">
               <p className="look-headline num">
                 <CountIn value={openValue} />
               </p>
@@ -109,7 +128,7 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
               </>
             )}
           </div>
-          {board ? <Lanes workspaceId={workspaceId} totals={totals} today={today} /> : <NothingOpen>Choose a deal to see how close it is and what to do next.</NothingOpen>}
+          {board && <Lanes workspaceId={workspaceId} totals={totals} today={today} />}
         </main>
       )}
     </>
@@ -150,7 +169,7 @@ async function Overview({ workspaceId, totals, today }: BoardProps) {
             <h2 id={`group-${key}`} className="look-heading num pb-2 text-ink-2">
               {label} ({stages.reduce((sum, stage) => sum + totals[stage].count, 0)})
             </h2>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 xl:grid-cols-3">
               {here.map((deal) => (
                 <DealCard key={deal.id} deal={deal} today={today} />
               ))}
@@ -170,7 +189,7 @@ async function Lanes({ workspaceId, totals, today }: BoardProps) {
   const deals = await listBoardDeals(workspaceId);
   return (
     <>
-      <div className={COLUMN}>
+      <div className={`${COLUMN} lg:max-w-[1120px] lg:px-8`}>
         <CutShort deals={deals} />
       </div>
       <div role="group" aria-label="Stages" tabIndex={0} className="lanes">
@@ -241,7 +260,7 @@ async function OneStage({ workspaceId, filters, today }: { workspaceId: string; 
           <p className="sr-only" aria-live="polite">
             {total} {total === 1 ? "deal" : "deals"}
           </p>
-          <ul className="flex flex-col gap-2.5 pt-2.5 pb-2">
+          <ul className="flex flex-col gap-2.5 pt-2.5 pb-2 lg:grid lg:grid-cols-2 xl:grid-cols-3">
             {deals.map((deal) => (
               <DealCard key={deal.id} deal={deal} today={today} />
             ))}

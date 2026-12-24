@@ -25,19 +25,19 @@ test("Today counts down to a finished day, and phone numbers are found however t
 
   for (const typed of ["0803 123", "+234 803 123"]) {
     await page.goto(`/contacts?q=${encodeURIComponent(typed)}`);
-    await expect(page.getByRole("link", { name: /Ada Obi/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Ada Obi/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Bayo Ojo/ })).toHaveCount(0);
   }
 
   await page.goto("/today");
-  await expect(page.getByText("2 people to reach today.")).toBeVisible();
+  await expect(page.getByText("2 people to reach today.").filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/done today/)).toHaveCount(0);
   for (const after of ["1 of 2 done today", "All 2 done today"]) {
     await page.getByRole("button", { name: /^Mark .* done$/ }).first().click();
     await page.getByRole("button", { name: "No more reminders" }).click();
-    await expect(page.getByText(after)).toBeVisible();
+    await expect(page.getByText(after).filter({ visible: true })).toBeVisible();
   }
   await expect(page.getByText("Everybody has heard from you.")).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("1 of 2 done today")).toBeVisible();
+  await expect(page.getByText("1 of 2 done today").filter({ visible: true })).toBeVisible();
 });
