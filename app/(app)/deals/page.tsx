@@ -28,7 +28,6 @@ import { todayIn } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 import { dealFiltersSchema, isOpenStage, STAGE_LABELS, STAGES, type DealFilters, type Stage } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
-import { CountIn } from "@/components/ui/count-in";
 
 export const metadata: Metadata = { title: "Deals" };
 
@@ -86,13 +85,12 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
       ) : (
         <main className="animate-fade">
           <div className={`${PAGE} desk-page desk-pad`}>
-            <h1 className="sr-only lg:hidden">Deals</h1>
-            <div className="desk-only">
+            <div className="page-top">
               <DeskHeader
                 title="Deals"
                 description="Every opportunity, from first enquiry to won."
                 actions={
-                  <Link href="/deals/new" className="pill pill-main">
+                  <Link href="/deals/new" className="pill pill-main hidden lg:inline-flex">
                     <Icon name="plus" className="size-4" />
                     Add deal
                   </Link>
@@ -105,15 +103,6 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
                 <StatCard label="Lost" value={totals.lost.count} hint={totals.lost.count === 1 ? "1 deal" : `${totals.lost.count} deals`} icon={<Icon name="lost" className="size-4" />} />
               </StatGrid>
             </div>
-            <section aria-label="Open deals" className="pb-3.5 lg:hidden">
-              <p className="look-headline num">
-                <CountIn value={openValue} />
-              </p>
-              <p className="look-body num text-ink-2">
-                could come in from {openCount} open {openCount === 1 ? "deal" : "deals"}
-              </p>
-              {late > 0 && <p className="small num font-bold text-clay-900">{late} should have closed by now</p>}
-            </section>
             <nav aria-label="View" className="segments">
               {(["list", "board"] as const).map((view) => (
                 <Link key={view} href={dealsHref({ view })} aria-current={filters.view === view ? "page" : undefined} className="segment">

@@ -109,7 +109,8 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
 
       <main className={`${LIST} desk-page`}>
         <h1 className="sr-only lg:hidden">Today</h1>
-        <div className="desk-only">
+        <div className="page-top px-4 sm:px-6">
+          <div className="desk-only">
           <DeskHeader title={`${greeting(now.time)}${name ? `, ${name}` : ""}`} description={`${longDate} · ${businessName}`} />
           {!empty && (
             <div className="on-page -mt-2 flex flex-col gap-3 pb-6">
@@ -119,6 +120,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
               <DayProgress done={doneToday} left={dueTotal} />
             </div>
           )}
+        </div>
           {!empty && (
             <StatGrid>
               <StatCard main label="Open pipeline" value={openValue} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />

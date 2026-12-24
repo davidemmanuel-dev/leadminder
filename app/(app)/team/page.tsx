@@ -71,6 +71,15 @@ async function TeamContent() {
         People in <span className="font-extrabold text-ink">{workspace.name}</span>. You are {article(myRole)}{" "}
         {ROLE_LABELS[myRole].toLowerCase()}.
       </p>
+      {members.length > 1 && (
+        <div aria-hidden="true" className="face-row">
+          {members.slice(0, 8).map((member) => (
+            <span key={member.user_id}>
+              <PersonAvatar id={member.user_id} name={member.full_name || member.email} />
+            </span>
+          ))}
+        </div>
+      )}
 
       <Section id="members" title={`Members (${members.length})`}>
         <ul className="flex flex-col gap-5 pt-1">

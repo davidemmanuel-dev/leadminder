@@ -24,7 +24,7 @@ export function SideNav() {
           return (
             <li key={href}>
               <Link href={href} aria-current={here ? "page" : undefined} className="desk-nav-link">
-                <Icon name={icon} className="size-[18px] shrink-0" weight={icon === "more" ? 3 : 2} />
+                <Icon name={icon} className="size-[18px] shrink-0" weight={icon === "more" ? 2.25 : 1.75} />
                 {label}
               </Link>
             </li>

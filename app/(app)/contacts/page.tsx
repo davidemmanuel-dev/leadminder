@@ -88,7 +88,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
           </>
         ) : (
           <div className="animate-fade">
-            <div className="desk-only">
+            <div className="page-top px-4 sm:px-6">
               <DeskHeader
                 title="Clients"
                 description="Everyone you're talking to: leads, customers and past clients."
@@ -98,7 +98,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                       <Icon name="import" className="size-4" />
                       Import
                     </Link>
-                    <Link href="/contacts/new" className="pill pill-main">
+                    <Link href="/contacts/new" className="pill pill-main hidden lg:inline-flex">
                       <Icon name="plus" className="size-4" />
                       Add client
                     </Link>
@@ -110,13 +110,6 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                 <StatCard label="Customers" value={totals.customer} hint="Have bought from you" icon={<Icon name="tick" className="size-4" />} />
                 <StatCard label="All clients" value={totals.all} hint={`${totals.inactive} inactive`} icon={<Icon name="clients" className="size-4" />} />
               </StatGrid>
-            </div>
-            <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3.5 sm:px-6 lg:hidden">
-              <h1 className="look-title">Clients</h1>
-              <Link href="/contacts/import" className="pill">
-                <Icon name="import" className="size-4" />
-                Import
-              </Link>
             </div>
             <div className="px-4 pt-3 sm:px-6">
               <SearchBox q={filters.q} status={filters.status} />
