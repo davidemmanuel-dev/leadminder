@@ -5,6 +5,7 @@ import { ProfileForm } from "@/components/auth/profile-form";
 import { Page } from "@/components/look/page";
 import { PersonAvatar } from "@/components/look/person";
 import { SettingsPanel } from "@/components/look/settings-list";
+import { TextSizeChoice } from "@/components/text-size";
 import { ThemeChoice } from "@/components/theme";
 import { Fold } from "@/components/ui/fold";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
@@ -57,8 +58,12 @@ async function Profile() {
         </Fold>
       </SettingsPanel>
 
-      <SettingsPanel id="look" title="Look">
+      <SettingsPanel id="look" title="Light or dark">
         <ThemeChoice labelledBy="look-heading" />
+      </SettingsPanel>
+
+      <SettingsPanel id="text-size" title="Text size">
+        <TextSizeChoice labelledBy="text-size-heading" />
       </SettingsPanel>
 
       <SettingsPanel id="signout" title="Sign out" hint="Leave LeadMinder on this device. Your work stays saved.">

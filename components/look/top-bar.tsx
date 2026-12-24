@@ -22,7 +22,7 @@ export function TopBar({ business, current, search = true, children, progress }:
     <header className="look-header lg:hidden">
       <div className={`mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5`}>
         <div className="flex min-h-11 items-center gap-1.5">
-          <Link href="/today" className="look-title mr-auto flex min-h-11 items-center">
+          <Link href="/today" className="brand-mark mr-auto flex min-h-11 items-center">
             LeadMinder
           </Link>
           <nav aria-label="Main" className="hidden sm:flex">

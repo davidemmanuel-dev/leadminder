@@ -7,7 +7,7 @@ export function NoClients() {
   return (
     <section data-empty className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 px-6 pt-[22px] text-center">
       <ShopDrawing />
-      <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">
+      <h2 className="mt-1 look-headline text-balance">
         No clients yet. <br />
         Let&apos;s add your first one.
       </h2>

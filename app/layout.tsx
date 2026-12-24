@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { nunito } from "@/components/look/font";
+import { fontVariables } from "@/components/look/font";
 import { OfflineNotice } from "@/components/offline-notice";
 import { ThemeFollower } from "@/components/theme";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${nunito.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       // The script below may set data-theme before React starts.
       suppressHydrationWarning
     >

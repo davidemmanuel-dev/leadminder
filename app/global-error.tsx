@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
-import { nunito } from "@/components/look/font";
+import { fontVariables } from "@/components/look/font";
 import { OutsidePage } from "@/components/look/outside-page";
 import { ThemeFollower } from "@/components/theme";
 import "./globals.css";
@@ -13,7 +13,7 @@ export default function AppStopped({ error }: { error: unknown }) {
     console.error(error);
   }, [error]);
   return (
-    <html lang="en" className={`${nunito.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
         <title>Something went wrong · LeadMinder</title>
         <ThemeFollower />

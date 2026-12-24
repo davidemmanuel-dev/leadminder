@@ -402,7 +402,7 @@ function Result({ result, onReset }: { result: ImportResult; onReset: () => void
     <div className="flex animate-fade flex-col pt-3.5">
       <div className="flex flex-col items-center gap-2 text-center">
         {added > 0 && <ShopDrawing moment="imported" />}
-        <h1 className="num mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px]">{clients(added)} added</h1>
+        <h1 className="num mt-1 look-headline">{clients(added)} added</h1>
         <p className="look-body num text-ink-2">
           {skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? "row was" : "rows were"} skipped. Here is why.` : "Every row came in. Nothing was skipped."}
         </p>
