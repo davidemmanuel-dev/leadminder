@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { TABS } from "@/components/look/tabs";
 import { Icon } from "@/components/ui/icon";
 
@@ -26,6 +29,23 @@ export function BottomMenu({ current }: { current: string }) {
   );
 }
 
+/** True while scrolling down, so the + is out of the way of what you are reading. Scrolling up brings it back. */
+function useOutOfTheWay() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    function onScroll() {
+      const now = Math.max(0, window.scrollY);
+      if (Math.abs(now - last) < 8 && now > 8) return; // A resting thumb still moves a little.
+      setAway(now > last && now > 8);
+      last = now;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return away;
+}
+
 const MORE = [
   { href: "/contacts/new", label: "New client", icon: "clients" },
   { href: "/deals/new", label: "New deal", icon: "deals" },
@@ -37,8 +57,9 @@ const MORE = [
  * On computers, pointing at it stretches out the other things you can add.
  */
 export function AddButton({ href = "/contacts/new", label = "Add a client" }: { href?: string; label?: string }) {
+  const away = useOutOfTheWay();
   return (
-    <div className="fab quick-add fixed right-[18px] bottom-[92px] z-20 sm:right-[max(24px,calc(50%-380px))] sm:bottom-8">
+    <div data-away={away ? "" : undefined} className="fab quick-add fixed right-[18px] bottom-[92px] z-20 sm:right-[max(24px,calc(50%-380px))] sm:bottom-8">
       <ul aria-label="Add something else" className="quick-add-menu">
         {MORE.filter((item) => item.href !== href).map((item, i) => (
           <li key={item.href} style={{ "--i": i } as React.CSSProperties}>

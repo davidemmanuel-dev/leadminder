@@ -36,7 +36,7 @@ export function EmailFrame({ html, title }: { html: string; title: string }) {
       srcDoc={html}
       sandbox="allow-same-origin allow-top-navigation-by-user-activation"
       style={{ height }}
-      className="w-full rounded-xl border-[1.5px] border-line bg-[#f4f6f8]"
+      className="w-full rounded-xl border-[1.5px] border-line bg-[#f2f2f1]"
     />
   );
 }

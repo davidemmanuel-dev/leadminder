@@ -21,6 +21,17 @@ test("losing the connection never throws you out or loses your typing", async ({
   await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
   await expect(notice).toHaveCount(0);
 
+  // Refreshing without a connection shows our own page, which holds nothing about clients.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
+  await context.setOffline(false); // It opens again by itself.
+  await expect(page.getByRole("heading", { name: "No deals yet" })).toBeVisible();
+  expect(await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname)))).flat())).toEqual(["/offline.html"]);
+
   // So does saving: the form stays as it was typed, and the client is added once.
   await page.goto("/contacts/new");
   await page.waitForLoadState("networkidle");

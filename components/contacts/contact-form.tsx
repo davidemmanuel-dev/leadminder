@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/icon";
 import { teammateOptions } from "@/components/ui/option";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
-import { tidy } from "@/components/ui/typed-number";
+import { useTyped } from "@/components/ui/use-typed";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { firstName } from "@/lib/format/name";
 import { groupPhone } from "@/lib/format/typing";
@@ -42,8 +42,8 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
   const draft = useDraft("client");
   const errors = state.fieldErrors ?? {};
   const value = (name: keyof NonNullable<ContactFormProps["defaults"]>) => state.values?.[name] ?? defaults[name] ?? "";
-  const [name, setName] = useState(value("fullName"));
-  const [phone, setPhone] = useState(value("phone"));
+  const { typed: name, box: nameBox } = useTyped(value("fullName"));
+  const { box: phoneBox } = useTyped(value("phone"), groupPhone);
   const firstFollowUp = state.values?.followUp ?? "1";
   const [followUp, setFollowUp] = useState(firstFollowUp);
   const first = firstName(name);
@@ -81,8 +81,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
           required
           maxLength={200}
           autoComplete="off"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          {...nameBox}
           aria-invalid={errors.fullName ? true : undefined}
           aria-describedby={errors.fullName ? "fullName-error" : undefined}
           className="field mt-1 max-w-[400px] text-center text-[22px] font-black tracking-[-0.3px]"
@@ -104,8 +103,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
             inputMode="tel"
             autoComplete="off"
             maxLength={40}
-            value={phone}
-            onChange={(event) => setPhone(tidy(event, groupPhone))}
+            {...phoneBox}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? "phone-error" : undefined}
             placeholder="080 1234 5678, or start with +"

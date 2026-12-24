@@ -84,10 +84,27 @@ export async function updateDeal(_prev: FormState, formData: FormData): Promise<
   redirect(`/deals/${id.data}?saved=updated`);
 }
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** What a deal's client is before a win makes them a customer, or null if they already are one. */
+async function clientStatus(supabase: Supabase, workspaceId: string, dealId: string) {
+  const { data } = await supabase.from("deals").select("contact:contacts(lifecycle)").eq("id", dealId).eq("workspace_id", workspaceId).maybeSingle();
+  const found = z.object({ contact: z.object({ lifecycle: z.enum(["lead", "inactive"]) }) }).safeParse(data);
+  return found.success ? found.data.contact.lifecycle : null;
+}
+
+/** Puts a client back after a win is undone, unless another deal of theirs has been won too. */
+async function undoCustomer(supabase: Supabase, workspaceId: string, contactId: string, was: "lead" | "inactive") {
+  const { count, error } = await supabase.from("deals").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("contact_id", contactId).eq("stage", "won");
+  if (error || count !== 0) return false;
+  const { data } = await supabase.from("contacts").update({ lifecycle: was }).eq("id", contactId).eq("workspace_id", workspaceId).eq("lifecycle", "customer").select("id");
+  return Boolean(data?.length);
+}
+
 /** Moves a deal to another stage (from the board or the deal page) and stays on the page. */
 export async function moveDeal(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = { stage: String(formData.get("stage") ?? ""), lostReason: String(formData.get("lostReason") ?? "") };
-  const parsed = moveDealSchema.safeParse({ dealId: formData.get("dealId"), ...values });
+  const parsed = moveDealSchema.safeParse({ dealId: formData.get("dealId"), clientWas: formData.get("clientWas"), ...values });
   if (!parsed.success) {
     const error = parsed.error.issues[0];
     return { status: "error", message: error?.message ?? GENERIC, fieldErrors: toFieldErrors(parsed.error), values };
@@ -95,20 +112,25 @@ export async function moveDeal(_prev: FormState, formData: FormData): Promise<Fo
 
   const { membership } = await requireWorkspace("/deals");
   const supabase = await createClient();
+  const before = parsed.data.stage === "won" ? await clientStatus(supabase, membership.workspace.id, parsed.data.dealId) : null;
   const { data, error } = await supabase
     .from("deals")
     .update({ stage: parsed.data.stage, lost_reason: parsed.data.stage === "lost" ? parsed.data.lostReason : null })
     .eq("id", parsed.data.dealId)
     .eq("workspace_id", membership.workspace.id)
-    .select("title");
+    .select("title, contact_id");
   if (error) return { status: "error", message: GENERIC, values };
   if (!data?.length) {
     refresh();
     return { status: "error", message: NOT_FOUND };
   }
 
+  const { clientWas, stage } = parsed.data;
+  const putBack = clientWas && stage !== "won" ? await undoCustomer(supabase, membership.workspace.id, data[0].contact_id, clientWas) : false;
+
   refresh();
-  return { status: "success", message: `“${data[0].title}” moved to ${STAGE_LABELS[parsed.data.stage]}.` };
+  if (putBack && clientWas) return { status: "success", message: `Back to ${STAGE_LABELS[stage]}. The client is ${clientWas === "lead" ? "a new lead" : "inactive"} again.` };
+  return { status: "success", values: before ? { clientWas: before } : undefined, message: `“${data[0].title}” moved to ${STAGE_LABELS[parsed.data.stage]}.` };
 }
 
 export async function deleteDeal(_prev: FormState, formData: FormData): Promise<FormState> {

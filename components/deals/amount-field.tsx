@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { tidy } from "@/components/ui/typed-number";
+import { useTyped } from "@/components/ui/use-typed";
 import { currencySymbol } from "@/lib/format/money";
 import { groupAmount } from "@/lib/format/typing";
 
@@ -9,7 +8,7 @@ type AmountFieldProps = { name: string; currency: string; defaultValue: string; 
 
 /** The price, large, with commas appearing as you type. */
 export function AmountField({ name, currency, defaultValue, error }: AmountFieldProps) {
-  const [amount, setAmount] = useState(groupAmount(defaultValue.replace(/\.00$/, "")));
+  const { typed: amount, box } = useTyped(groupAmount(defaultValue.replace(/\.00$/, "")), groupAmount);
   return (
     <div>
       <label htmlFor={name} className="field-label">
@@ -25,8 +24,7 @@ export function AmountField({ name, currency, defaultValue, error }: AmountField
           inputMode="decimal"
           autoComplete="off"
           maxLength={20}
-          value={amount}
-          onChange={(event) => setAmount(tidy(event, groupAmount))}
+          {...box}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${name}-error` : `${name}-hint`}
           className="num min-w-0 flex-1 bg-transparent text-[26px] outline-none"

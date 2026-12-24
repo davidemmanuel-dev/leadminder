@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Field } from "@/components/ui/field";
+import { useTyped } from "@/components/ui/use-typed";
 import { addDays, shortDay } from "@/supabase/functions/_shared/due";
 
 type DateFieldProps = {
@@ -18,10 +18,10 @@ type DateFieldProps = {
 
 /** The usual days as buttons, and the phone's own calendar for any other. */
 export function DateField({ name, label, today, quick, defaultValue, required, error }: DateFieldProps) {
-  const [date, setDate] = useState(defaultValue);
+  const { typed: date, set: setDate, box } = useTyped(defaultValue);
   return (
     <div>
-      <Field name={name} type="date" label={label} required={required} value={date} onChange={(event) => setDate(event.target.value)} error={error} className="num" />
+      <Field name={name} type="date" label={label} required={required} {...box} error={error} className="num" />
       <div role="group" aria-label="Quick choices" className="flex flex-wrap gap-2 pt-2.5">
         {quick.map(({ days, label }) => {
           const day = addDays(today, days);

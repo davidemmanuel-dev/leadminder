@@ -127,7 +127,7 @@ The built-in sender is for testing: it is heavily rate-limited and may only deli
 
 1. Make a free account at resend.com **with the inbox that should receive the emails**, and create an API key that can only send.
 2. Store the function's secrets (never in `.env.local`, never in the chat). `SUMMARY_CRON_SECRET` is a long random text you make up:
-   `npx supabase secrets set RESEND_API_KEY=... SUMMARY_CRON_SECRET=... APP_URL=https://the-app-address`
+   `npx supabase secrets set RESEND_API_KEY=... SUMMARY_CRON_SECRET=...` (`APP_URL` is only needed when the app is not at `https://leadminder.vercel.app`)
 3. Deploy the function: `npx supabase functions deploy morning-summary`
 4. In the SQL editor, tell the database's timer where the function is and the same random text:
    `select vault.create_secret('https://PROJECT-REF.supabase.co/functions/v1/morning-summary', 'summary_function_url');`

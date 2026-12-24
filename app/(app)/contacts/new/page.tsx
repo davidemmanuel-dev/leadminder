@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Add client" };
 
 const PAGE = { current: "/contacts", back: { href: "/contacts", label: "Clients" }, title: "Add client" };
 
-export default function NewContactPage() {
+export default function NewContactPage({ searchParams }: PageProps<"/contacts/new">) {
   return (
     <Suspense
       fallback={
@@ -21,20 +21,22 @@ export default function NewContactPage() {
         </Page>
       }
     >
-      <NewContactForm />
+      <NewContactForm searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function NewContactForm() {
+async function NewContactForm({ searchParams }: Pick<PageProps<"/contacts/new">, "searchParams">) {
   const { user, membership } = await requireWorkspace("/contacts/new");
+  // Someone searched for a name that isn't here yet, and chose to add it.
+  const { name } = await searchParams;
   const teammates = await listTeammates(membership.workspace.id);
   return (
     <Page {...PAGE} business={membership.workspace.name}>
       <ContactForm
         action={createContact}
         teammates={teammates}
-        defaults={{ lifecycle: "lead", ownerId: user.id }}
+        defaults={{ fullName: typeof name === "string" ? name.slice(0, 200) : undefined, lifecycle: "lead", ownerId: user.id }}
         newOn={todayIn(membership.workspace.timezone)}
         submitLabel="Save client"
         cancelHref="/contacts"

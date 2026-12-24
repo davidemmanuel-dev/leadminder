@@ -30,6 +30,7 @@ async function signOut(page: Page) {
 }
 
 test("register, confirm email, use the app, reset password", async ({ page }) => {
+  test.setTimeout(60_000); // Eleven steps with real emails: 10 seconds alone, over 20 on a busy computer.
   // 1. Register.
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Ada Obi");

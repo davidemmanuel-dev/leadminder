@@ -86,7 +86,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   // 4. A second deal from the Deals page, with pennies.
   await page.goto("/deals/new");
   await page.getByLabel("Deal title").fill("Logo refresh");
-  await page.getByRole("button", { name: "Client Choose a client" }).click();
+  await page.getByRole("button", { name: "Client Choose a client" }).press("Enter"); // By keyboard: Safari never focuses a clicked button.
   await expect(page.getByRole("dialog").getByLabel("Search clients")).toBeFocused();
   await page.getByRole("dialog").getByLabel("Search clients").fill("ada");
   await page.getByRole("dialog").getByRole("button", { name: "Ada Lead" }).click();
@@ -129,7 +129,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await moveTo(page, "Wedding website", "Won");
   await expect(page.getByRole("dialog")).toContainText("₦250,000 with Ada Lead");
   await page.getByRole("button", { name: "Undo, it isn't won yet" }).click();
-  await expect(page.getByText("Back to Proposal sent. Ada is still marked as a customer.")).toBeVisible();
+  await expect(page.getByText("Back to Proposal sent. The client is a new lead again.")).toBeVisible();
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await moveTo(page, "Wedding website", "Won");
   await page.getByRole("dialog").getByRole("button", { name: "Great" }).click();

@@ -18,6 +18,13 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /guards\.spec\.ts/ },
+    // Firefox and Safari's engine: set ALL_BROWSERS=1 after `npx playwright install firefox webkit`.
+    ...(process.env.ALL_BROWSERS
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "safari", use: { ...devices["Desktop Safari"] } },
+        ]
+      : []),
   ],
   webServer: {
     // Tests run against a production build: run `npm run build` first.

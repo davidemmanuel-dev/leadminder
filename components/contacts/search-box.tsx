@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
 
 /**
@@ -14,6 +14,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [pending, startTransition] = useTransition();
+  // The box keeps its own words, so none are lost while the page loads. This copy is for the clear button.
   const [text, setText] = useState(q ?? "");
   const [leaving, setLeaving] = useState<string | null>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -27,6 +28,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
 
   function search(value: string) {
     setText(value);
+    setLeaving(null); // Typing again: the old words stop fading.
     clearTimeout(timer.current);
     timer.current = setTimeout(() => go(value), 300);
   }
@@ -35,6 +37,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
     clearTimeout(timer.current);
     const words = text;
     setText("");
+    if (input.current) input.current.value = "";
     input.current?.focus();
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm) return go("");
@@ -47,6 +50,12 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
     go("");
   }
 
+  // Words typed while the page was still loading, before anything here was listening.
+  const catchUp = useEffectEvent(() => {
+    if (input.current && input.current.value !== (q ?? "")) search(input.current.value);
+  });
+  useEffect(() => catchUp(), []);
+
   return (
     <form action="/contacts" method="get" role="search" className="relative" aria-busy={pending}>
       {status && <input type="hidden" name="status" value={status} />}
@@ -56,7 +65,7 @@ export function SearchBox({ q, status }: { q?: string; status?: string }) {
         name="q"
         type="search"
         aria-label="Search clients"
-        value={text}
+        defaultValue={q}
         onChange={(event) => search(event.target.value)}
         maxLength={100}
         autoComplete="off"

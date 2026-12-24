@@ -1,10 +1,15 @@
 "use client";
 
 import { useOffline } from "next/offline";
+import { useEffect } from "react";
 
 /** Says why nothing is loading. Next.js finishes whatever was tapped or saved once the connection is back. */
 export function OfflineNotice() {
   const offline = useOffline();
+  // Keeps one page, public/offline.html, for when LeadMinder is refreshed without a connection.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+  }, []);
   return (
     <div role="status" className="sticky top-0 z-40">
       {offline && (
