@@ -64,7 +64,7 @@ export function LookPreview() {
       <TopBar business="Tolu Designs" current={tab}>
         Good evening, Tolu. <strong>2 people have been waiting on you</strong> since last week.
       </TopBar>
-      <main className="mx-auto max-w-[640px]">
+      <main id="content" className="mx-auto max-w-[640px]">
         <h1 className="sr-only">New look: shared pieces</h1>
         <FilterChips
           label="Show"

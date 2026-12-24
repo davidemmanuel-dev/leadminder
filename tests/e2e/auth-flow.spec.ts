@@ -24,7 +24,7 @@ async function signIn(page: Page, password: string) {
 }
 
 async function signOut(page: Page) {
-  await page.goto("/more");
+  await page.goto("/profile");
   await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/login?signed_out=1");
 }
@@ -49,7 +49,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await page.goto(confirmLink);
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill("Ada's Studio");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
@@ -58,7 +58,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await expect(page).toHaveURL("/today");
 
   // 5. The profile name can be changed, and it is kept.
-  await page.getByRole("link", { name: "More", exact: true }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await expect(page.getByText("Ada's Studio").first()).toBeVisible();
   await page.getByRole("link", { name: "Your profile" }).click();
   await page.getByLabel("Full name").fill("Ada Okafor");
@@ -105,6 +105,7 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
 
   // 10. Changing the password needs the current one; a wrong one changes nothing.
   await page.goto("/profile");
+  await page.locator("summary").filter({ hasText: "Change password" }).click();
   async function changePassword(current: string) {
     await page.getByLabel("Current password").fill(current);
     await page.getByLabel("New password", { exact: true }).fill(thirdPassword);

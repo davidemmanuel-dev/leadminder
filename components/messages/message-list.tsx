@@ -1,5 +1,7 @@
 "use client";
 
+import { TitleTip } from "@/components/ui/title-tip";
+import { TIPS } from "@/lib/help/tips";
 import { unstable_rethrow } from "next/navigation";
 import { Fragment, useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
@@ -40,7 +42,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
       ) : (
         <>
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="look-title">Ready-made messages</h1>
+            <TitleTip title="Ready-made messages" tip={TIPS.messages} />
             <button type="button" onClick={() => setEditing("new")} className="pill pill-main">
               New message
             </button>

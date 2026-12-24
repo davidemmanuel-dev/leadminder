@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     // Room for a 1 MB logo plus the form's own bytes (Business page).
     serverActions: { bodySizeLimit: "1100kb" },
   },
+  // The PDF downloads read the Nunito font files at run time.
+  outputFileTracingIncludes: { "/more/data/**": ["./lib/export/fonts/*.ttf"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

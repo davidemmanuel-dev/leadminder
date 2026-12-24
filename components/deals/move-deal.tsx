@@ -66,7 +66,14 @@ export function MoveButton({ deal, children, className = "pill" }: { deal: Movab
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" aria-label={`Move to another stage: ${deal.title}`} onClick={() => setOpen(true)} className={className}>
+      {/* The name starts with the words on the button, so people who speak to their phone can say them. */}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`${typeof children === "string" ? children : "Move to another stage"}: ${deal.title}`}
+        onClick={() => setOpen(true)}
+        className={className}
+      >
         {children}
       </button>
       {open && <MoveSheet deal={deal} onClose={() => setOpen(false)} />}

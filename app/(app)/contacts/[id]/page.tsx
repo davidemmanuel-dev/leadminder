@@ -53,7 +53,7 @@ export default function ContactPage({ params, searchParams }: PageProps<"/contac
       fallback={
         <>
           <TopBar current="/contacts" />
-          <main className={PAGE}>
+          <main id="content" className={PAGE}>
             <BackLink href="/contacts">Clients</BackLink>
             <ListSkeleton label="Loading this client" avatars />
           </main>
@@ -113,7 +113,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
       <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
       <TopBar current="/contacts" business={businessName} />
-      <main className={`${PAGE} animate-slide-in`}>
+      <main id="content" className={`${PAGE} animate-slide-in`}>
         <BackLink href="/contacts">Clients</BackLink>
         {isFirst && (
           <div className="mb-4 flex animate-fade flex-col items-center gap-1 pb-2 text-center">

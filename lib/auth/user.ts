@@ -6,6 +6,8 @@ export type CurrentUser = {
   id: string;
   email: string;
   fullName: string;
+  /** True once they have finished or skipped the first-time tour. */
+  touredApp: boolean;
 };
 
 /**
@@ -22,7 +24,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const fullName = typeof metadata.full_name === "string" ? metadata.full_name : "";
 
-  return { id: claims.sub, email: claims.email ?? "", fullName };
+  const touredApp = metadata.toured_app === true;
+
+  return { id: claims.sub, email: claims.email ?? "", fullName, touredApp };
 }
 
 /** Returns the signed-in user, or sends the visitor to the login page. */

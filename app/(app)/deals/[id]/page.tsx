@@ -38,7 +38,7 @@ export default function DealPage({ params, searchParams }: PageProps<"/deals/[id
       fallback={
         <>
           <TopBar current="/deals" />
-          <main className={PAGE}>
+          <main id="content" className={PAGE}>
             <BackLink href="/deals">Deals</BackLink>
             <ListSkeleton label="Loading this deal" />
           </main>
@@ -77,7 +77,7 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
       {saved === "quote-deleted" && <ArrivalToast params={["saved"]} text="The quotation was deleted." />}
 
       <TopBar current="/deals" business={businessName} />
-      <main className={`${PAGE} animate-slide-in`}>
+      <main id="content" className={`${PAGE} animate-slide-in`}>
         <BackLink href="/deals">Deals</BackLink>
 
         <div className="flex items-start gap-3.5 pt-2">

@@ -14,7 +14,7 @@ async function setUp(page: Page, key: string) {
   const user = { name: "Ngozi Ade", email: `${key}-${Date.now()}@example.com`, password: "signed-out-save-123" };
   await registerAndConfirm(page, user);
   await page.getByLabel("Business name").fill("Ngozi Cakes");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   return user;
 }
@@ -98,7 +98,7 @@ test("switching or creating a business while signed out asks you to sign in", as
   await page.goto("/onboarding");
   await page.getByLabel("Business name").fill("Second Shop");
   await signOutElsewhere(page);
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expectSignInThenBack(page, user, "/onboarding");
 
   await page.goto("/more");

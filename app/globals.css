@@ -75,6 +75,7 @@
 
 /* Only opacity and transform are ever animated, plus a short blur when an icon swaps. */
 @keyframes fade { from { opacity: 0; } }
+@keyframes tour-in { from { opacity: 0; scale: 0.96; } }
 @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
 /* A tiny pull back, then away. */
 @keyframes leave { 25% { opacity: 1; transform: translateX(-6px); } to { opacity: 0; transform: translateX(48px); } }
@@ -204,6 +205,32 @@
   }
 
   /* A folded part of a page: the arrow turns and what's inside settles in. */
+  [data-initials]::before { content: attr(data-initials); }
+  .skip-link { position: fixed; top: 8px; left: 8px; z-index: 80; translate: 0 -200%; border-radius: 999px; background: var(--green-700); color: var(--on-green); padding: 10px 18px; font-weight: 800; }
+  .skip-link:focus-visible { translate: 0 0; }
+  main:focus { outline: none; }
+  .tour { position: fixed; inset: 0; z-index: 60; }
+  .tour-shield { position: absolute; inset: 0; }
+  .tour-shield[data-dim] { background: rgb(0 0 0 / 0.55); }
+  .tour-spot { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.55), 0 0 0 3px var(--on-header); pointer-events: none; transition: top 240ms ease, left 240ms ease, width 240ms ease, height 240ms ease; }
+  .tour-card { position: fixed; top: 50%; left: 50%; width: min(360px, calc(100vw - 24px)); transform: translate(-50%, -50%); border-radius: 20px; background: var(--raised); color: var(--ink); padding: 18px 18px 16px; box-shadow: var(--float); border: 1px solid var(--line); animation: tour-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .tour-dots { display: flex; gap: 6px; padding-top: 14px; }
+  .tour-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--line); transition: width 200ms ease; }
+  .tour-dots span[data-on] { width: 18px; background: var(--green-700); }
+  @media (prefers-reduced-motion: reduce) { .tour-card { animation: none; } .tour-spot { transition: none; } }
+  .tip-button { display: inline-flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; color: var(--ink-2); transition: background-color 160ms ease, color 160ms ease; }
+  .tip-button:hover, .tip-button[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+  .tip-panel { margin-top: 6px; margin-bottom: 8px; max-width: 560px; border-radius: 14px; background: var(--soft); padding: 12px 14px 2px; animation: open 180ms ease both; }
+  .settings-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .settings-card > li + li { border-top: 1px solid var(--line); }
+  .settings-row { display: flex; min-height: 68px; width: 100%; align-items: center; gap: 14px; padding: 12px 16px; text-align: left; white-space: normal; outline-offset: -2px; transition: background-color 160ms ease; }
+  .settings-row:hover { background: var(--soft); }
+  .help-item { padding: 2px 16px 4px; }
+  .help-item + .help-item { border-top: 1px solid var(--line); }
+  .help-item .fold > summary { justify-content: space-between; color: var(--ink); min-height: 56px; }
+  .settings-panel { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 18px 16px; }
+  .settings-panel[data-tone="danger"] { border-color: var(--clay-300); }
+  @media (min-width: 640px) { .settings-panel { padding: 22px 24px; } .settings-row { padding-inline: 20px; } }
   .fold > summary { display: flex; min-height: 48px; align-items: center; gap: 8px; list-style: none; border-radius: 12px; font-weight: 800; color: var(--green-900); }
   .fold > summary::-webkit-details-marker { display: none; }
   .fold-arrow { transition: rotate 180ms ease-in-out; }
@@ -347,6 +374,8 @@
   .desk-nav-link { display: flex; min-height: 44px; align-items: center; gap: 12px; border-radius: 12px; padding-inline: 12px; font-size: 15px; font-weight: 800; color: var(--header-sub); transition: background-color 160ms ease, color 160ms ease; }
   .desk-nav-link:hover { color: var(--on-header); background: color-mix(in oklab, var(--on-header) 8%, transparent); }
   .desk-nav-link[aria-current="page"] { background: var(--header-current); color: var(--on-header-current); }
+  .desk-nav { display: flex; flex-direction: column; gap: 6px; }
+  .desk-nav-heading { padding: 14px 12px 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--header-sub); }
   .desk-you { margin-top: auto; display: flex; align-items: center; gap: 8px; border-top: 1px solid color-mix(in oklab, var(--on-header) 14%, transparent); padding-top: 14px; }
   .desk-you-badge { display: flex; width: 34px; height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--badge); color: var(--on-badge); font-size: 13px; font-weight: 900; }
   .desk-icon-button { display: flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid color-mix(in oklab, var(--on-header) 18%, transparent); color: var(--on-header); transition: background-color 160ms ease; }

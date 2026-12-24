@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { nunito } from "@/components/look/font";
 import { OfflineNotice } from "@/components/offline-notice";
 import { ThemeFollower } from "@/components/theme";
+import { SkipLink } from "@/components/ui/skip-link";
 import { themeScript } from "@/components/theme-script";
 import "./globals.css";
 
 const DESCRIPTION = "LeadMinder reminds you who to follow up with, and when. Keep every client, message and deal in one simple place.";
 
-// The green bar at the top of every page.
-export const viewport: Viewport = { themeColor: "#0F5A40" };
+// The black bar at the top of every page.
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
 
 export const metadata: Metadata = {
   openGraph: { siteName: "LeadMinder", type: "website", title: "LeadMinder", description: DESCRIPTION },
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body suppressHydrationWarning className="flex min-h-svh flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <SkipLink />
         <ThemeFollower />
         <OfflineNotice />
         {children}

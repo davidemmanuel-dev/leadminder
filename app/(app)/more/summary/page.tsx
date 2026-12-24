@@ -1,3 +1,5 @@
+import { TitleTip } from "@/components/ui/title-tip";
+import { TIPS } from "@/lib/help/tips";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TopBar } from "@/components/look/top-bar";
@@ -12,8 +14,8 @@ export const metadata: Metadata = { title: "Morning summary" };
 const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
 const INTRO = (
   <>
-    <BackLink href="/more">More</BackLink>
-    <h1 className="look-title flex min-h-11 items-center">Morning summary</h1>
+    <BackLink href="/more">Settings</BackLink>
+    <TitleTip title="Morning summary" tip={TIPS.summary} />
     <p className="look-body text-ink-2">An email each morning with who to contact today and who is late. Only you get yours. Teammates set their own.</p>
   </>
 );
@@ -24,7 +26,7 @@ export default function SummaryPage() {
       fallback={
         <>
           <TopBar current="/more" />
-          <main className={PAGE}>
+          <main id="content" className={PAGE}>
             {INTRO}
             <div className="pt-4">
               <ListSkeleton label="Loading your setting" />
@@ -44,7 +46,7 @@ async function Setting() {
   return (
     <>
       <TopBar current="/more" business={membership.workspace.name} />
-      <main className={`${PAGE} animate-slide-in`}>
+      <main id="content" className={`${PAGE} animate-slide-in`}>
         {INTRO}
         <SummaryForm key={membership.workspace.id} initial={{ enabled, sendAt }} email={user.email} preview={{ subject, names }} />
       </main>

@@ -13,7 +13,7 @@ test("make a quotation from a deal, with exact totals, send it, accept it and pr
   const stamp = Date.now();
   await registerAndConfirm(page, { name: "Femi Owner", email: `quotes-${stamp}@example.com`, password: "quotes-password-123" });
   await page.getByLabel("Business name").fill("Femi Media");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 
   // A client and a deal to quote for.

@@ -16,7 +16,7 @@ async function setUpWorkspace(page: Page, user: typeof owner, business: string) 
   await registerAndConfirm(page, user);
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill(business);
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 }
 

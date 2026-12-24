@@ -15,7 +15,7 @@ test("an owner changes the business details and logo", async ({ page }) => {
   const stamp = Date.now();
   await registerAndConfirm(page, { name: "Kemi Owner", email: `business-${stamp}@example.com`, password: "business-password-123" });
   await page.getByLabel("Business name").fill("Kemi Prints");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 
   await page.goto("/more");

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import { Suspense } from "react";
 import { z } from "zod";
 import { Page } from "@/components/look/page";
@@ -37,7 +38,7 @@ const invitationRow = z.object({
   expires_at: z.string(),
 });
 
-const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Team" };
+const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Team", tip: TIPS.team };
 
 export default function TeamPage() {
   return (

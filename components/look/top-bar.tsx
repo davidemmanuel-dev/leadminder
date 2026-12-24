@@ -30,8 +30,9 @@ export function TopBar({ business, current, search = true, children, progress }:
               <Link
                 key={href}
                 href={href}
+                data-tour={href}
                 aria-current={href === current ? "page" : undefined}
-                className="look-body flex min-h-11 items-center rounded-full px-4 font-extrabold text-header-sub hover:text-on-header aria-[current=page]:bg-header-current aria-[current=page]:text-on-header-current"
+                className="look-body flex min-h-11 items-center rounded-full px-2.5 md:px-4 font-extrabold text-header-sub hover:text-on-header aria-[current=page]:bg-header-current aria-[current=page]:text-on-header-current"
               >
                 {label}
               </Link>

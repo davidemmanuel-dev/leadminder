@@ -10,17 +10,18 @@ export function BottomMenu({ current }: { current: string }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 grid min-h-[86px] grid-cols-4 border-t border-line bg-page pb-[max(8px,env(safe-area-inset-bottom))] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid min-h-[86px] grid-cols-5 border-t border-line bg-page pb-[max(8px,env(safe-area-inset-bottom))] sm:hidden"
     >
       {TABS.map(({ href, label, icon }) => (
         <Link
           key={href}
           href={href}
+          data-tour={href}
           aria-current={href === current ? "page" : undefined}
-          className="group flex flex-col items-center justify-center gap-1 text-[13px] font-extrabold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
+          className="group flex flex-col items-center justify-center gap-1 text-[12px] font-extrabold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
         >
-          <span className="flex h-[30px] w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-green-100">
-            <Icon name={icon} className="size-[22px]" weight={icon === "more" ? 2.25 : 1.75} />
+          <span className="flex h-[30px] w-12 items-center justify-center rounded-full group-aria-[current=page]:bg-green-100">
+            <Icon name={icon} className="size-[22px]"  />
           </span>
           {label}
         </Link>
@@ -59,7 +60,7 @@ const MORE = [
 export function AddButton({ href = "/contacts/new", label = "Add a client" }: { href?: string; label?: string }) {
   const away = useOutOfTheWay();
   return (
-    <div data-away={away ? "" : undefined} className="fab quick-add fixed right-[18px] bottom-[92px] z-20 sm:right-[max(24px,calc(50%-380px))] sm:bottom-8">
+    <div role="region" aria-label="Add" data-away={away ? "" : undefined} className="fab quick-add fixed right-[18px] bottom-[92px] z-20 sm:right-[max(24px,calc(50%-380px))] sm:bottom-8">
       <ul aria-label="Add something else" className="quick-add-menu">
         {MORE.filter((item) => item.href !== href).map((item, i) => (
           <li key={item.href} style={{ "--i": i } as React.CSSProperties}>
@@ -70,7 +71,7 @@ export function AddButton({ href = "/contacts/new", label = "Add a client" }: { 
           </li>
         ))}
       </ul>
-      <Link href={href} aria-label={label} className="flex size-[58px] items-center justify-center rounded-fab bg-green-700 text-on-green shadow-lift">
+      <Link href={href} aria-label={label} data-tour="add" className="flex size-[58px] items-center justify-center rounded-fab bg-green-700 text-on-green shadow-lift">
         <Icon name="plus" className="quick-add-plus size-[26px]" />
       </Link>
     </div>

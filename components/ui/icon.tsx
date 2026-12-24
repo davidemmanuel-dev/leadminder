@@ -1,5 +1,13 @@
 import {
   BriefcaseBusiness,
+  Building2,
+  CircleHelp,
+  Compass,
+  Database,
+  FileDown,
+  Settings,
+  Sunrise,
+  X,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -56,6 +64,14 @@ const ICONS = {
   lost: CircleX,
   print: Printer,
   quote: FileText,
+  settings: Settings,
+  help: CircleHelp,
+  tour: Compass,
+  business: Building2,
+  data: Database,
+  pdf: FileDown,
+  morning: Sunrise,
+  close: X,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

@@ -17,7 +17,7 @@ const MOMENTS: [Moment, string][] = [
 export default function MomentsPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
-    <main className="mx-auto max-w-[640px] px-4 py-6 sm:px-6">
+    <main id="content" className="mx-auto max-w-[640px] px-4 py-6 sm:px-6">
       <h1 className="look-title">Special moments</h1>
       <ul className="mt-4 grid gap-8 sm:grid-cols-2">
         {MOMENTS.map(([moment, name]) => (

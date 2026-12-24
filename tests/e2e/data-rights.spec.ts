@@ -14,7 +14,7 @@ test("download the business's data, delete the business, then delete the account
   const user = { name: "Ngozi Owner", email: `data-${Date.now()}@example.com`, password: "data-password-123" };
   await registerAndConfirm(page, user);
   await page.getByLabel("Business name").fill("Ngozi Prints");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 
   // A client whose notes look like a spreadsheet formula.
@@ -23,15 +23,18 @@ test("download the business's data, delete the business, then delete the account
   await page.getByRole("button", { name: "Save client" }).click();
   await expect(page.getByText("Client added.")).toBeVisible();
 
-  // 1. Download the clients: a CSV with Ada in it.
+  // 1. Download the clients: a CSV with Ada in it, and a PDF.
   await page.goto("/more");
-  await page.getByRole("main").getByRole("link", { name: /^Your data/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Download or delete/ }).click();
   await expect(page).toHaveURL("/more/data");
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("main").getByRole("link", { name: /^Clients/ }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download clients as a spreadsheet (CSV)" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^ngozi-prints-clients-\d{4}-\d{2}-\d{2}\.csv$/);
   const csv = await readFile((await download.path())!, "utf8");
   expect(csv).toContain('"Name","Business","Phone"');
   expect(csv).toContain('"Ada Obi"');
+  const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download quotations as PDF" }).click()]);
+  expect(pdf.suggestedFilename()).toMatch(/^ngozi-prints-quotations-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect((await readFile((await pdf.path())!)).subarray(0, 5).toString()).toBe("%PDF-");
 
   // 2. Delete the business: only once its exact name is typed.
   const deleteBusiness = page.getByRole("button", { name: "Delete this business" });
@@ -44,7 +47,7 @@ test("download the business's data, delete the business, then delete the account
 
   // 3. Delete the account: typed email, then signed out, and the login no longer works.
   await page.getByLabel("Business name").fill("Second Try");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   await page.goto("/profile");
   await page.locator("summary").filter({ hasText: "Delete my account" }).click();

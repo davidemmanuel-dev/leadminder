@@ -7,7 +7,7 @@ test("Today counts down to a finished day, and phone numbers are found however t
   test.setTimeout(60_000);
   await registerAndConfirm(page, { name: "Tolu Designs", email: `progress-${Date.now()}@example.com`, password: "progress-password-123" });
   await page.getByLabel("Business name").fill("Tolu Designs");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
 
   const add = async (name: string, phone: string, toast: string) => {

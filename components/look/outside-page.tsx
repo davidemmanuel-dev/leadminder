@@ -22,7 +22,7 @@ export function OutsidePage({ home = "/", action, wide = false, children }: Outs
           {action}
         </div>
       </header>
-      <main className={`mx-auto w-full animate-fade px-4 pt-8 pb-16 sm:px-6 sm:pt-12 ${width}`}>{children}</main>
+      <main id="content" className={`mx-auto w-full animate-fade px-4 pt-8 pb-16 sm:px-6 sm:pt-12 ${width}`}>{children}</main>
     </>
   );
 }

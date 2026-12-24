@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealCard, LaneCard } from "@/components/deals/deal-card";
@@ -49,7 +50,7 @@ export default function DealsPage({ searchParams }: PageProps<"/deals">) {
       fallback={
         <>
           <TopBar current="/deals" />
-          <main className={`${PAGE} desk-page desk-pad`}>
+          <main id="content" className={`${PAGE} desk-page desk-pad`}>
             <h1 className="look-title flex min-h-11 items-center">Deals</h1>
             <ListSkeleton label="Loading your deals" avatars />
           </main>
@@ -78,16 +79,17 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The deal was deleted." />}
       <TopBar current="/deals" business={membership.workspace.name} />
       {totalDeals === 0 ? (
-        <main className={`${PAGE} animate-fade`}>
+        <main id="content" className={`${PAGE} animate-fade`}>
           <h1 className="sr-only">Deals</h1>
           <EmptyState />
         </main>
       ) : (
-        <main className="animate-fade">
+        <main id="content" className="animate-fade">
           <div className={`${PAGE} desk-page desk-pad`}>
             <div className="page-top">
               <DeskHeader
                 title="Deals"
+                tip={TIPS.deals}
                 description="Every opportunity, from first enquiry to won."
                 actions={
                   <Link href="/deals/new" className="pill pill-main hidden lg:inline-flex">

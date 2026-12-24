@@ -21,7 +21,7 @@ test("someone who signs in before setting up a business stays on Today afterward
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill("Ife Foods");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   // It used to flash and go back to the setup page.
@@ -32,11 +32,11 @@ test("someone who signs in before setting up a business stays on Today afterward
   // A second business opens straight away, without the first one's pages.
   await page.goto("/more");
   await page.getByText("Switch", { exact: true }).click();
-  await page.getByRole("link", { name: "Create a workspace" }).click();
+  await page.getByRole("link", { name: "Add another business" }).click();
   await page.getByLabel("Business name").fill("Ife Events");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
-  await page.getByRole("link", { name: "More", exact: true }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await expect(page.locator("summary").filter({ visible: true })).toContainText("Ife Events");
 });
 
@@ -53,7 +53,7 @@ test("a business created in one tab doesn't leave the other tab stuck on setup",
   const other = await context.newPage();
   await other.goto("/onboarding");
   await other.getByLabel("Business name").fill("Ife Foods");
-  await other.getByRole("button", { name: "Create workspace" }).click();
+  await other.getByRole("button", { name: "Create business" }).click();
   await expect(other.getByRole("heading", { name: /^No clients yet/ })).toBeVisible();
 
   await page.getByRole("link", { name: "LeadMinder" }).click();
@@ -66,7 +66,7 @@ test("a finished follow-up can be changed again after Undo", async ({ page, cont
   const user = { name: "Ife Cole", email: `undo-${Date.now()}@example.com`, password: "first-business-123" };
   await registerAndConfirm(page, user);
   await page.getByLabel("Business name").fill("Ife Foods");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   await page.goto("/contacts/new");
   await page.getByLabel("Full name").fill("Ada Obi");

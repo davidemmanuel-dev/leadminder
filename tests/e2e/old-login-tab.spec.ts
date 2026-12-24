@@ -18,7 +18,7 @@ test("old sign-in, register and reset tabs still work after signing in on anothe
   const user = { name: "Ngozi Ade", email: `old-tab-${Date.now()}@example.com`, password: "old-login-tab-123" };
   await registerAndConfirm(page, user);
   await page.getByLabel("Business name").fill("Ngozi Cakes");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   await context.clearCookies();
 

@@ -88,7 +88,6 @@ export function SummaryForm({ initial, email, preview }: { initial: Setting; ema
       {!setting.enabled && <p className="look-body pt-1 text-ink-2">You won&apos;t get a summary. Your Today list still works as usual.</p>}
       <Link
         href="/more/summary/email"
-        aria-label="See tomorrow's email"
         className="press mt-5 flex items-start gap-3 rounded-[20px] border-[1.5px] border-line-2 bg-surface p-4 hover:border-line-strong"
       >
         <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-green-100 text-green-900">

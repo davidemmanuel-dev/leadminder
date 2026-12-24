@@ -12,7 +12,7 @@ export default function ImportPage() {
       <Suspense fallback={<TopBar current="/contacts" />}>
         <BusinessBar />
       </Suspense>
-      <main className="mx-auto max-w-[640px] px-4 pt-2 sm:px-6">
+      <main id="content" className="mx-auto max-w-[640px] px-4 pt-2 sm:px-6">
         <ImportWizard />
       </main>
     </>

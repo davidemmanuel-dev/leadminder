@@ -17,8 +17,8 @@ export default function MessagesPage() {
       fallback={
         <>
           <TopBar current="/more" />
-          <main className={PAGE}>
-            <BackLink href="/more">More</BackLink>
+          <main id="content" className={PAGE}>
+            <BackLink href="/more">Settings</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Ready-made messages</h1>
             <ListSkeleton label="Loading your messages" />
           </main>
@@ -37,8 +37,8 @@ async function Messages() {
   return (
     <>
       <TopBar current="/more" business={name} />
-      <main className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/more">More</BackLink>
+      <main id="content" className={`${PAGE} animate-slide-in`}>
+        <BackLink href="/more">Settings</BackLink>
         <MessageList messages={messages} businessName={name} sampleName={sample ?? "Ada"} />
       </main>
     </>

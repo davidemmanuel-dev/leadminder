@@ -49,7 +49,7 @@ export function CreateWorkspaceForm({ timeZones }: { timeZones: string[] }) {
         error={errors.timezone}
       />
       <SubmitButton pending={pending} pendingLabel="Creating…">
-        Create workspace
+        Create business
       </SubmitButton>
     </form>
   );

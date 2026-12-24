@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
@@ -34,7 +35,7 @@ export default function TodayPage({ searchParams }: PageProps<"/today">) {
       fallback={
         <>
           <TopBar current="/today">&nbsp;</TopBar>
-          <main className={LIST}>
+          <main id="content" className={LIST}>
             <h1 className="sr-only">Today</h1>
             <div className="px-4 pt-3.5 sm:px-6">
               <ListSkeleton avatars />
@@ -95,7 +96,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
     <>
       {password === "updated" && <ArrivalToast params={["password"]} text="Your password has been updated." />}
       {joined && <ArrivalToast params={["joined"]} text={`Welcome! You've joined ${businessName}.`} />}
-      {left && <ArrivalToast params={["left"]} text="You've left the workspace." />}
+      {left && <ArrivalToast params={["left"]} text="You've left the business." />}
       {business_deleted && <ArrivalToast params={["business_deleted"]} text="The business was deleted." />}
       <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
@@ -108,11 +109,11 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         )}
       </TopBar>
 
-      <main className={`${LIST} desk-page`}>
+      <main id="content" className={`${LIST} desk-page`}>
         <h1 className="sr-only lg:hidden">Today</h1>
         <div className="page-top px-4 sm:px-6">
           <div className="desk-only">
-          <DeskHeader title={`${greeting(now.time)}${name ? `, ${name}` : ""}`} description={`${longDate} · ${businessName}`} />
+          <DeskHeader tip={TIPS.today} title={`${greeting(now.time)}${name ? `, ${name}` : ""}`} description={`${longDate} · ${businessName}`} />
           {!empty && (
             <div className="on-page -mt-2 flex flex-col gap-3 pb-6">
               <p className="look-body num text-ink-2">

@@ -23,11 +23,11 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await expect(ownerPage).toHaveURL("/onboarding");
   await ownerPage.getByLabel("Business name").fill("Tola Designs");
   await ownerPage.getByLabel("Currency").selectOption("USD");
-  await ownerPage.getByRole("button", { name: "Create workspace" }).click();
+  await ownerPage.getByRole("button", { name: "Create business" }).click();
   await expect(ownerPage).toHaveURL("/today");
 
   // 2. They invite a teammate and get a link to send.
-  await ownerPage.getByRole("link", { name: "More", exact: true }).click();
+  await ownerPage.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await ownerPage.getByRole("link", { name: "Team" }).click();
   await expect(ownerPage.getByText("You are an owner")).toBeVisible();
   await ownerPage.getByLabel("Email address").fill(teammate.email);

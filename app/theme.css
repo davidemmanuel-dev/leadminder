@@ -46,7 +46,7 @@
   --soft: oklch(0.9461 0 0);
   --ink: oklch(0.1448 0 0);
   --ink-2: oklch(0.4386 0 0);
-  --ink-3: oklch(0.5560 0 0);
+  --ink-3: oklch(0.4900 0 0); /* 4.5:1 on soft grey, for small text */
 
   /* Borders are see-through ink, so they suit any background. */
   --line: oklch(0.1448 0 0 / 0.1);

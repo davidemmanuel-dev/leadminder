@@ -5,7 +5,7 @@ test("the first steps are ticked off as they happen, and go away after the first
   test.setTimeout(60_000);
   await registerAndConfirm(page, { name: "Kemi Ade", email: `steps-${Date.now()}@example.com`, password: "getting-started-123" });
   await page.getByLabel("Business name").fill("Kemi Homes");
-  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
   const steps = page.getByRole("region", { name: /^Getting started/ });
 
@@ -35,7 +35,7 @@ test("the first steps are ticked off as they happen, and go away after the first
   await page.goto("/deals");
   await expect(page.getByRole("region", { name: "Overdue" })).toContainText("1");
 
-  await page.getByRole("button", { name: /^Move to another stage/ }).click();
+  await page.getByRole("button", { name: /^(Move|Other stage|Move to another stage):/ }).filter({ visible: true }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: /^Won/ }).click();
   await expect(page.getByRole("heading", { name: "You won it!" })).toBeVisible();
   await page.getByRole("button", { name: "Great" }).click();
