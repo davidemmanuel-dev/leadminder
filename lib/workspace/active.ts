@@ -8,6 +8,8 @@ export type WorkspaceSummary = {
   name: string;
   currency: string;
   timezone: string;
+  /** Where the logo is in the private "logos" bucket, if there is one. */
+  logo_path: string | null;
 };
 
 export type Membership = { role: Role; workspace: WorkspaceSummary };

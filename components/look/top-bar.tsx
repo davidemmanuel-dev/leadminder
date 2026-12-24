@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { TABS } from "@/components/look/tabs";
 import { Icon } from "@/components/ui/icon";
-import { initials } from "@/lib/format/name";
+import { BusinessBadge } from "@/components/look/business-logo";
 
 type TopBarProps = {
-  /** The business whose initials show on the right. Left out while loading. */
+  /** The business whose logo (or initials) shows on the right. Left out while loading. */
   business?: string;
   /** Address of the menu item you're under. */
   current: string;
@@ -44,9 +44,7 @@ export function TopBar({ business, current, search = true, children, progress }:
           )}
           {business && (
             <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
-              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-badge text-sm font-black text-on-badge">
-                {initials(business)}
-              </span>
+              <BusinessBadge name={business} />
             </Link>
           )}
         </div>

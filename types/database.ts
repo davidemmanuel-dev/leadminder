@@ -496,30 +496,42 @@ export type Database = {
       }
       workspaces: {
         Row: {
+          address: string | null
           created_at: string
           created_by: string | null
           currency: string
+          email: string | null
           id: string
+          logo_path: string | null
           name: string
+          phone: string | null
           timezone: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          email?: string | null
           id?: string
+          logo_path?: string | null
           name: string
+          phone?: string | null
           timezone?: string
           updated_at?: string
         }
         Update: {
+          address?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          email?: string | null
           id?: string
+          logo_path?: string | null
           name?: string
+          phone?: string | null
           timezone?: string
           updated_at?: string
         }

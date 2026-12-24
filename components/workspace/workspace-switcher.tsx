@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { initials } from "@/lib/format/name";
+import { BusinessBadge } from "@/components/look/business-logo";
 import type { Membership } from "@/lib/workspace/active";
 import { switchWorkspace } from "@/lib/workspace/actions";
 
@@ -15,9 +15,7 @@ export function WorkspaceSwitcher({ memberships, activeId, people }: WorkspaceSw
   return (
     <details className="rounded-card bg-green-50">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-badge text-[17px] font-black text-on-badge">
-          {initials(name)}
-        </span>
+        <BusinessBadge name={name} className="size-[50px] text-[17px]" />
         <span className="min-w-0 flex-1">
           <span className="sr-only">Workspace: </span>
           <span className="look-name block">{name}</span>

@@ -55,6 +55,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 - Getting started: `components/follow-ups/getting-started.tsx`, first steps under the list on Today, worked out from real data; it goes away after the first won deal.
 - WhatsApp messages and client history: `components/messages/`, `lib/messages/`, page `app/(app)/more/messages/`.
 - Import from a spreadsheet: `app/(app)/contacts/import/`; rules in `lib/contacts/import.ts`, file reading (in the browser) in `lib/contacts/read-file.ts`, Server Actions in `lib/contacts/import-actions.ts`.
+- Business settings: page `app/(app)/more/business/` (name, phone, email, address, logo, currency, time zone; owners and admins edit, members only see), reads in `lib/workspace/business.ts`, Server Actions in `lib/workspace/business-actions.ts`. The logo is in the private `logos` storage bucket, in a folder named after the workspace id, shown through short-lived links (`LogoProvider`, `BusinessBadge` in `components/look/business-logo.tsx`).
 - Morning summary email: `app/(app)/more/summary/`, `lib/summary/`, Edge Function `supabase/functions/morning-summary/` (ADR 0007). `supabase/functions/_shared/` is used by the app and the function, so it may not import app code.
 - Validation schemas: `lib/validation/auth.ts`. Friendly error mapping: `lib/auth/errors.ts`. Never show raw Supabase errors.
 

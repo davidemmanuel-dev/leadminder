@@ -79,8 +79,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Start local Supabase (database, auth and test inbox only)
-        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase (database, auth, file storage and test inbox)
+        run: npx supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Database security tests (pgTAP)
         # Applies supabase/migrations to the temporary database, then runs supabase/tests.

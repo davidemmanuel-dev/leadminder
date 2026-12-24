@@ -6,12 +6,13 @@ import {
   changeRoleSchema,
   invitationSchema,
   invitationTokenSchema,
+  businessSchema,
   workspaceSchema,
 } from "@/lib/validation/workspace";
 
 const ws = (id: string): Membership => ({
   role: "member",
-  workspace: { id, name: id, currency: "NGN", timezone: "Africa/Lagos" },
+  workspace: { id, name: id, currency: "NGN", timezone: "Africa/Lagos", logo_path: null },
 });
 
 describe("pickActiveMembership", () => {
@@ -106,5 +107,29 @@ describe("workspaceErrorMessage", () => {
       GENERIC_WORKSPACE_ERROR,
     );
     expect(workspaceErrorMessage(null)).toBe(GENERIC_WORKSPACE_ERROR);
+  });
+});
+
+describe("businessSchema", () => {
+  const base = { name: "Tolu Studio", currency: "NGN", timezone: "Africa/Lagos" };
+
+  it("stores empty contact details as nothing", () => {
+    expect(businessSchema.parse({ ...base, phone: "  ", email: "", address: "" })).toMatchObject({ phone: null, email: null, address: null });
+  });
+
+  it("keeps trimmed contact details", () => {
+    expect(businessSchema.parse({ ...base, phone: " 0803 123 4567 ", email: "hello@tolu.ng", address: "12 Allen Avenue" })).toMatchObject({
+      phone: "0803 123 4567",
+      email: "hello@tolu.ng",
+    });
+  });
+
+  it("refuses an email that isn't one", () => {
+    const result = businessSchema.safeParse({ ...base, phone: "", email: "tolu at gmail", address: "" });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses a very long address", () => {
+    expect(businessSchema.safeParse({ ...base, phone: "", email: "", address: "x".repeat(301) }).success).toBe(false);
   });
 });

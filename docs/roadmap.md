@@ -15,7 +15,7 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | Look | Black-and-white look: black side bar and figures on computers, figures on phones, Lucide icons, animations (PR #15) | Done |
 | M7 | Contact profile and activity history | History built in Step 3; the rest not started |
 | M8 | Dashboard | Started: figures on Today, Deals and Clients (PR #15) |
-| M9 | Business settings (name, contact details, address, logo, currency, time zone) | In progress on `feature/business-settings` |
+| M9 | Business settings (name, contact details, address, logo, currency, time zone) | Built on `feature/business-settings`, waiting for owner OK (migration applied locally only) |
 | M10 | Quotations | Not started |
 | M11 | CSV export and account deletion | Not started |
 | M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |

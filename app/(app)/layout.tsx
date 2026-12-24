@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
 import { SideBar } from "@/components/desk/side-bar";
+import { LogoProvider } from "@/components/look/business-logo";
+import { logoUrl } from "@/lib/workspace/business";
 import { DraftOwner } from "@/components/drafts";
 import { TopBar } from "@/components/look/top-bar";
 import { OpenPage } from "@/components/ui/open-page";
@@ -45,10 +47,13 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
     );
   }
   const { memberships, membership } = await requireWorkspace();
+  const logo = await logoUrl(membership.workspace.logo_path);
   return (
     <DraftOwner id={user.id}>
-      <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
-      <AppFrame>{children}</AppFrame>
+      <LogoProvider url={logo}>
+        <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
+        <AppFrame>{children}</AppFrame>
+      </LogoProvider>
     </DraftOwner>
   );
 }

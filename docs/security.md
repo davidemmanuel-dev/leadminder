@@ -84,6 +84,13 @@ For every application table:
 - Import: the spreadsheet is read in the browser and never uploaded. Only the matched columns are sent, and the server checks every row again.
 - Tests: `supabase/tests/06_messages.test.sql` and `07_morning_summaries.test.sql`.
 
+## Business settings and logos: how they are implemented (M9)
+
+- Migration `supabase/migrations/20261224100000_business_settings.sql` adds phone, email, address and logo to `workspaces`. Owners and admins can update them (the existing update policy); members only read them. Undo script (deletes these details): `supabase/rollbacks/20261224100000_business_settings_down.sql`.
+- Logos are in the **private** `logos` storage bucket (PNG, JPG or WebP, 1 MB at most), in a folder named after the workspace id. Members can see their own business's logo; only owners and admins can add, replace or remove it. Nobody can store a file outside their business's folder, and the saved logo path must point into the business's own folder.
+- The app shows logos only through short-lived signed links, never a public address. Server Actions take the business from `requireWorkspace()` and check the role before saving.
+- Tests: `supabase/tests/08_business_settings.test.sql` (24 checks).
+
 ## Known open items
 
 | Item | Status |
