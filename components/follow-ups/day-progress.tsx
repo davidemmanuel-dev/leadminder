@@ -2,7 +2,7 @@ import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 
 const PARTS = 12;
 
-/** How far along the day is, in short bars like WhatsApp's status. Goes in the green bar. */
+/** How far along the day is, in short bars like WhatsApp's status. Goes in the top bar. */
 export function DayProgress({ done, left }: { done: number; left: number }) {
   // Before the first one is done there is no progress to show, only work.
   if (done === 0 || left === 0) return null;
@@ -17,8 +17,8 @@ export function DayProgress({ done, left }: { done: number; left: number }) {
       </p>
       <div aria-hidden="true" className="flex flex-1 gap-1">
         {Array.from({ length: parts }, (_, part) => (
-          <span key={part} className="relative h-1 flex-1 overflow-hidden rounded-full bg-header-current">
-            <span className={`absolute inset-0 origin-left bg-header-sub transition-transform duration-240 ease-in-out ${part < filled ? "" : "scale-x-0"}`} />
+          <span key={part} className="relative h-1 flex-1 overflow-hidden rounded-full bg-header-sub/30">
+            <span className={`absolute inset-0 origin-left bg-on-header transition-transform duration-240 ease-in-out ${part < filled ? "" : "scale-x-0"}`} />
           </span>
         ))}
       </div>

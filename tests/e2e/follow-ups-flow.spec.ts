@@ -54,7 +54,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
 
   // 3. Today lists both, with what they need.
   await page.getByRole("link", { name: "Today", exact: true }).click();
-  await expect(page.getByText("2 people to reach today.")).toBeVisible();
+  await expect(page.getByText("2 people to reach today.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Add a client" })).toBeVisible();
   await expect(group("Today")).toContainText("Ada Obi");
   await expect(group("Today")).toContainText("Wants a website");
@@ -109,7 +109,7 @@ test("plan follow-ups, finish them on Today, undo, reschedule; other businesses 
   await expect(page.getByRole("button", { name: "I've reached Ada" })).toBeVisible();
   await page.goto("/today");
   await expect(group("Late")).toContainText("Send portfolio");
-  await expect(page.getByText("1 person has been waiting on you")).toBeVisible();
+  await expect(page.getByText("1 person has been waiting on you").filter({ visible: true })).toBeVisible();
   await page.goto(adaUrl);
   await page.getByRole("link", { name: "Change follow-up: Send portfolio" }).click();
   await expect(page).toHaveURL(/\/follow-ups\/.+\/edit$/);

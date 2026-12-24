@@ -27,7 +27,7 @@ export function tintOf(id: string) {
 /** Someone's initials. */
 export function PersonAvatar({ id, name, size = "normal" }: { id: string; name: string; size?: keyof typeof SIZES }) {
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-black ${SIZES[size]} ${TINT_CLASSES[tintOf(id)]}`}>
+    <span aria-hidden="true" data-avatar={size} className={`flex shrink-0 items-center justify-center rounded-full font-black ${SIZES[size]} ${TINT_CLASSES[tintOf(id)]}`}>
       {initials(name)}
     </span>
   );

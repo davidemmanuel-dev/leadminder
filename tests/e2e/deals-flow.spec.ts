@@ -100,7 +100,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(column(page, "Closest to paying").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(column(page, "Still early").getByRole("link", { name: "Logo refresh" })).toBeVisible();
   await page.getByRole("link", { name: "By stage" }).click();
-  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦251,500.50");
+  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦251,500.50");
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
 
@@ -134,7 +134,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await moveTo(page, "Wedding website", "Won");
   await page.getByRole("dialog").getByRole("button", { name: "Great" }).click();
   await expect(column(page, "Won").getByRole("link", { name: "Wedding website" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Open deals" })).toContainText("₦0");
+  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦0");
 
   await page.goto(adaUrl);
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();
@@ -143,7 +143,7 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
 
   // 8. List view, filtered by stage.
   await page.goto("/deals?stage=won");
-  await expect(page.getByText("1 deal", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").locator("p.sr-only").getByText("1 deal", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Logo refresh" })).toHaveCount(0);
 

@@ -20,7 +20,7 @@ export function BottomMenu({ current }: { current: string }) {
           className="group flex flex-col items-center justify-center gap-1 text-[13px] font-extrabold text-ink-2 -outline-offset-2 aria-[current=page]:text-green-900"
         >
           <span className="flex h-[30px] w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-green-100">
-            <Icon name={icon} className="size-[22px]" weight={icon === "more" ? 3 : 2} />
+            <Icon name={icon} className="size-[22px]" weight={icon === "more" ? 2.25 : 1.75} />
           </span>
           {label}
         </Link>
@@ -46,17 +46,33 @@ function useOutOfTheWay() {
   return away;
 }
 
-/** The + in the corner: a rounded square, so it stands apart from the round people. */
+const MORE = [
+  { href: "/contacts/new", label: "New client", icon: "clients" },
+  { href: "/deals/new", label: "New deal", icon: "deals" },
+  { href: "/contacts/import", label: "Import clients", icon: "import" },
+] as const;
+
+/**
+ * The + in the corner: a rounded square, so it stands apart from the round people.
+ * On computers, pointing at it stretches out the other things you can add.
+ */
 export function AddButton({ href = "/contacts/new", label = "Add a client" }: { href?: string; label?: string }) {
   const away = useOutOfTheWay();
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      data-away={away ? "" : undefined}
-      className="fab fixed right-[18px] bottom-[92px] z-20 flex size-[58px] items-center justify-center rounded-fab bg-plus text-on-header shadow-lift sm:right-[max(24px,calc(50%-380px))] sm:bottom-8"
-    >
-      <Icon name="plus" className="size-[26px]" />
-    </Link>
+    <div data-away={away ? "" : undefined} className="fab quick-add fixed right-[18px] bottom-[92px] z-20 sm:right-[max(24px,calc(50%-380px))] sm:bottom-8">
+      <ul aria-label="Add something else" className="quick-add-menu">
+        {MORE.filter((item) => item.href !== href).map((item, i) => (
+          <li key={item.href} style={{ "--i": i } as React.CSSProperties}>
+            <Link href={item.href} className="pill">
+              <Icon name={item.icon} className="size-4" />
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href={href} aria-label={label} className="flex size-[58px] items-center justify-center rounded-fab bg-green-700 text-on-green shadow-lift">
+        <Icon name="plus" className="quick-add-plus size-[26px]" />
+      </Link>
+    </div>
   );
 }

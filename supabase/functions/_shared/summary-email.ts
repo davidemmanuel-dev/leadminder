@@ -16,9 +16,9 @@ export type Summary = {
 };
 
 // Email programs can't use the app's tokens, so these are the light ones as plain codes.
-const C = { page: "#FFFEF9", ink: "#1D2420", ink2: "#59615B", ink3: "#686F69", soft: "#F2EFE7", line: "#E6E4DD", bar: "#1D2966", onBar: "#FFFEF9", main: "#2D489F", today: "#263A82", late: "#8E3A0C", strip: "#DCE3F8" };
+const C = { page: "#FFFFFF", ink: "#0A0A0A", ink2: "#525252", ink3: "#6B6B6B", soft: "#F2F2F1", line: "#E5E5E5", bar: "#0A0A0A", onBar: "#FFFFFF", main: "#171717", today: "#171717", late: "#8E3A0C", strip: "#B3B3B3" };
 /** The same soft colours as the round initials in the app. */
-const TINTS = [["#FCE9D9", "#8E3A0C"], ["#DDF0E6", "#0F5A40"], ["#F1E4F8", "#5E2F87"], ["#FFF1CC", "#6E4D00"]];
+const TINTS = [["#FCE9D9", "#8E3A0C"], ["#E5E5E5", "#262626"], ["#F1E4F8", "#5E2F87"], ["#FFF1CC", "#6E4D00"]];
 const FONT = "Nunito,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SMALL = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const NUM = "font-variant-numeric:tabular-nums slashed-zero";

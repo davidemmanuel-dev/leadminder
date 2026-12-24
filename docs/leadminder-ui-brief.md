@@ -5,24 +5,25 @@ Chosen by David on 23 December 2026. Replaces the earlier calm Things 3 look for
 Pictures: https://claude.ai/artifact/427eeAGPc5bYCALEx6zzhi#artboard-MixToday and #artboard-MixEmpty
 
 ## The idea
-Like a WhatsApp chat list that remembers who you owe a reply, made by a Nigerian designer, not a template. WhatsApp Business leads the feel (green header, chat-style rows, round avatars, coloured labels, bottom menu with a soft pill behind the active icon). Bumpa lends the words (plain, direct, friendly). Paystack lends the shapes (round and soft for people, steadier rectangles for money and deals). Yellow Card lends the drawings (real Nigerian people in shops, offices, markets, Ankara-style patterns; only on empty screens, first-time help and celebrations). Inspirations only: our own colours, drawings and names.
+Like a WhatsApp chat list that remembers who you owe a reply, made by a Nigerian designer, not a template. WhatsApp Business leads the feel (a strong header bar, chat-style rows, round avatars, coloured labels, bottom menu with a soft pill behind the active icon). Bumpa lends the words (plain, direct, friendly). Paystack lends the shapes (round and soft for people, steadier rectangles for money and deals). Yellow Card lends the drawings (real Nigerian people in shops, offices, markets, Ankara-style patterns; only on empty screens, first-time help and celebrations). Inspirations only: our own colours, drawings and names. The colours are black and white: light pages with a black bar and black main buttons; in dark, near-black pages with a black bar and white main buttons.
 
 ## Colours (one theme file; token: light / dark)
-header #0F5A40 / #12271F; on-header #FFFDF8 / #ECF1EE; header-sub #DDF0E6 / #C8E6D7; bg #FFFDF8 / #0F1412; surface #FFFFFF / #161C19; soft #F1EEE6 / #1F2622; selected #F3F8F4 / #1A2A22; line #ECE7DC / #26302B; line-2 #C9D3CC / #34403A; ink #1F2421 / #ECF1EE; ink-2 #59605B / #AEB8B2; ink-3 #6A716C / #8E9893; accent #1B794D / #3FBF83; on-accent #FFFDF8 / #0B1A13; accent-50 #DDF0E6 / #1C3A2D; accent-700 #0F5A40 / #7AD9AE; late #B3450F / #F28B5B; gold #F4C56A / #F4C56A.
+header #0A0A0A / #000000; on-header #FFFFFF / #F5F5F5; header-sub #A3A3A3 / #A3A3A3; header-current (menu item you are on) #262626 / #FAFAFA, its text #FFFFFF / #0A0A0A; bg #F6F6F4 / #0D0D0D; surface #FFFFFF / #171717; raised #FFFFFF / #1F1F1F; soft #EFEFEF / #262626; line ink at 10%; ink #0A0A0A / #F5F5F5; ink-2 #525252 / #C4C4C4; ink-3 #737373 / #A3A3A3; accent (main action) #171717 / #FAFAFA; on-accent #FFFFFF / #0A0A0A; accent-100 #E5E5E5 / #262626; late #B3450F / #F28B5B; gold #F4C56A / #F4C56A. Clay and gold are the only colours, kept for late, warnings and labels. In code the grey scale keeps the names green-50 to green-900 (app/theme.css).
 Label dots (always with words): New lead #C98A0B, Waiting on payment #C2511A, Paid #1B794D.
-Avatar tints (background / letters): terracotta #FCE9D9 / #8E3A0C, green #DDF0E6 / #0F5A40, purple #F1E4F8 / #5E2F87, yellow #FFF1CC / #6E4D00.
+Avatar tints (background / letters): terracotta #FCE9D9 / #8E3A0C, grey #E5E5E5 / #262626, purple #F1E4F8 / #5E2F87, yellow #FFF1CC / #6E4D00.
 
 ## Type
 Nunito for big and medium text: title 22/900, names 17/800, body 15-16/600, list headings 13/900 capitals with slight letter spacing. System font for small text (12-13). Tabular numbers with slashed zeros.
 
 ## Shapes and spacing
-Steps of 4. Page edges 16-24. Row padding 10-12 vertical, 16 sides. Avatars 50, fully round. Chips and buttons pill-shaped. + button a rounded square (radius 18). Touch targets 44+. Rows separated by space, not dividers; one line above the bottom menu only. Shadows only under green buttons, tinted green.
+Steps of 4. Page edges 16-24. Row padding 10-12 vertical, 16 sides. Avatars 50, fully round. Chips and buttons pill-shaped. + button a rounded square (radius 18). Touch targets 44+. Rows separated by space, not dividers; one line above the bottom menu only. Shadows only under main buttons, soft and neutral.
 
 ## Building blocks
-- Top bar: green, LeadMinder left, search and business avatar right, one greeting line like "Good evening, Tolu. 2 people have been waiting on you since last week."
+- Top bar on phones and tablets: black, LeadMinder left, search and business avatar right, one greeting line like "Good evening, Tolu. 2 people have been waiting on you since last week."
+- Side bar on computers (1024px and wider): black, fixed on the left, with LeadMinder, the menu with icons (labels from 1280px), search, and the business at the bottom. The page you are on gets a pill (dark grey in light, white in dark). The greeting sits on the page under it.
 - Filter chips: All, Late, Today, Coming up, with counts. Chosen chip accent-50 with accent-700 text.
-- Client row: avatar, bold name, when on the right ("2 days late" in late colour, "10:00 am" green, "Saturday" grey), what to do on line 2, label dot + label on line 3.
-- Tap a row: opens in place with WhatsApp (filled green), Call, Done. Done slides the row away with "Chidi marked done. Undo".
+- Client row: avatar, bold name, when on the right ("2 days late" in late colour, "10:00 am" in ink, "Saturday" grey), what to do on line 2, label dot + label on line 3.
+- Tap a row: opens in place with WhatsApp (filled black, white in dark), Call, Done. Done slides the row away with "Chidi marked done. Undo".
 - Group headings LATE, TODAY, COMING UP in their colours.
 - Bottom menu: Today, Clients, Deals, More.
 - Sheets slide up, paper-white, top corners 20, small handle. Toasts dark and rounded, above the menu, with Undo.
@@ -51,7 +52,7 @@ Keep all Step 3 features and tests passing. One theme file for colours. Ask befo
 ## UX laws and motion
 Layout and choices
 - Proximity and common region: group a client's name, label and next step in one row or card.
-- Similarity: the same kind of thing always looks the same (all labels are pills, all main actions are green pills).
+- Similarity: the same kind of thing always looks the same (all labels are pills, all main actions are black pills (white in dark)).
 - Hick's law and progressive disclosure: one main action per screen; extra options go in a sheet or "More".
 - Miller's law: chunk long lists (Late / Today / Coming up) and long numbers (080 1234 5678).
 - Serial position: most important item first, second most important last.
@@ -79,7 +80,7 @@ Speed and motion
 - Respect reduced motion.
 
 ## Colour and craft rules
-- 60-30-10: cream background 60%, green and ink 30%, one accent 10%, used only on the main action of each screen.
+- 60-30-10: off-white background 60%, black and ink 30%, one accent 10%, used only on the main action of each screen.
 - Shades: each colour has a 50 to 900 scale. 900 pressed buttons and dark text, 700 buttons, 500 icons, 300 borders, 100 backgrounds, 50 cards.
 - Define colours in OKLCH; mix gradients in OKLCH so they don't go grey in the middle.
 - Nested corners: inner radius = outer radius minus the padding between them.

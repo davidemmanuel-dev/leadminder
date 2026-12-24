@@ -16,11 +16,11 @@ type TopBarProps = {
   progress?: React.ReactNode;
 };
 
-/** The green bar, edge to edge. On computers it also holds the menu. */
+/** The black bar, edge to edge, on phones and tablets; on tablets it also holds the menu. Computers use the side bar (components/desk/side-bar.tsx). */
 export function TopBar({ business, current, search = true, children, progress }: TopBarProps) {
   return (
-    <header className="look-header">
-      <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 lg:max-w-[1144px] pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5">
+    <header className="look-header lg:hidden">
+      <div className={`mx-auto flex max-w-[640px] flex-col gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3.5 sm:gap-2 sm:pt-3 sm:px-6 sm:pb-5`}>
         <div className="flex min-h-11 items-center gap-1.5">
           <Link href="/today" className="look-title mr-auto flex min-h-11 items-center">
             LeadMinder
@@ -31,7 +31,7 @@ export function TopBar({ business, current, search = true, children, progress }:
                 key={href}
                 href={href}
                 aria-current={href === current ? "page" : undefined}
-                className="look-body flex min-h-11 items-center rounded-full px-4 font-extrabold text-header-sub hover:text-on-header aria-[current=page]:bg-header-current aria-[current=page]:text-on-header"
+                className="look-body flex min-h-11 items-center rounded-full px-4 font-extrabold text-header-sub hover:text-on-header aria-[current=page]:bg-header-current aria-[current=page]:text-on-header-current"
               >
                 {label}
               </Link>
