@@ -9,12 +9,13 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M2 | Authentication complete: confirm callback, login, logout, password reset, protected area, server-side validation, Playwright tests (SMTP and dashboard settings: owner action) | Done |
 | M3 | Workspace foundation: schema, RLS, membership functions, onboarding, invitations, **pgTAP isolation suite** | Done (applied to the development project on 2026-12-14) |
 | M4 | Contacts: table, RLS, isolation tests, list with search, filter and pages, add, edit, delete, call/WhatsApp/email links | Done (applied to the development project on 2026-12-14) |
-| M5 | Deals and pipeline: table, RLS, isolation tests, board and list views, add, edit, move, win/lose, delete, deals on the contact page | Built, in review (applied to the development project on 2026-12-23) |
-| M6 | Follow-ups and Today view: table, RLS, isolation tests, finish-and-plan-next with undo, history on the client page; new look (light and dark), phone navigation, plain wording | Built, in review (applied to the development project on 2026-12-23) |
-| Step 3 | New look on every screen, WhatsApp with ready-made messages, client history, import from a spreadsheet, morning summary email (design: `docs/superpowers/specs/2026-12-23-step-3-design.md`) | Built on `feature/step-3`; migrations applied to the development project on 2026-12-23; the email function and Resend account are still to do |
+| M5 | Deals and pipeline: table, RLS, isolation tests, board and list views, add, edit, move, win/lose, delete, deals on the contact page | Done (applied to the development project on 2026-12-23) |
+| M6 | Follow-ups and Today view: table, RLS, isolation tests, finish-and-plan-next with undo, history on the client page; new look (light and dark), phone navigation, plain wording | Done (applied to the development project on 2026-12-23) |
+| Step 3 | New look on every screen, WhatsApp with ready-made messages, client history, import from a spreadsheet, morning summary email (design: `docs/superpowers/specs/2026-12-23-step-3-design.md`) | Done and merged, except the morning email: its function and the Resend account (owner decision) are still to do |
+| Look | Black-and-white look: black side bar and figures on computers, figures on phones, Lucide icons, animations (PR #15) | Done |
 | M7 | Contact profile and activity history | History built in Step 3; the rest not started |
-| M8 | Dashboard | Not started |
-| M9 | Business settings (currency, time zone, logo) | Not started |
+| M8 | Dashboard | Started: figures on Today, Deals and Clients (PR #15) |
+| M9 | Business settings (name, contact details, address, logo, currency, time zone) | In progress on `feature/business-settings` |
 | M10 | Quotations | Not started |
 | M11 | CSV export and account deletion | Not started |
 | M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |
