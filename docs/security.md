@@ -106,6 +106,13 @@ For every application table:
 - People can still add only WhatsApp lines, and nobody can edit or delete a line. A line's link to a deal or quotation stays inside the same business and is cleared (the line stays) when that deal or quotation is deleted.
 - Tests: `supabase/tests/10_client_history.test.sql` (15 checks).
 
+## Data rights: downloads and deleting (M11)
+
+- **Downloads** (`app/(app)/more/data/[list]/route.ts`): CSV files of clients, deals, quotations (one line per item) and follow-ups. They are for owners and admins only, read through RLS, and always for the business the server resolved. Cells that start with `=`, `+`, `-` or `@` get a leading apostrophe so spreadsheets can't run them as formulas, and responses are `Cache-Control: private, no-store`.
+- **Deleting a business:** `public.delete_workspace(id, confirm_name)` (SECURITY DEFINER, empty search_path). Only an owner can run it, and only with the exact business name. Every business table cascades from `workspaces`; the app removes the logo through the Storage API first.
+- **Deleting an account:** `public.delete_my_account(confirm_email)` takes the caller's own email (any capitals). It is refused (`sole_owner`) while the caller is the only owner of a business that has other people (`public.account_blockers()` lists them). It deletes the businesses where the caller is the only person, then the login; in shared businesses their clients, deals and follow-ups stay, unassigned.
+- Migration `supabase/migrations/20261224160000_data_rights.sql`; tests `supabase/tests/11_data_rights.test.sql` (18 checks).
+
 ## Known open items
 
 | Item | Status |

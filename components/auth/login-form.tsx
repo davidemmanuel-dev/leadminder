@@ -14,6 +14,7 @@ const NOTICES: Record<string, { tone: "error" | "success" | "info"; text: string
   link: { tone: "error", text: "That confirmation link has expired or was already used. Sign in, or register again to get a new link." },
   confirmed: { tone: "success", text: "Your email is confirmed. Sign in to continue." },
   signed_out: { tone: "info", text: "You've been signed out." },
+  deleted: { tone: "info", text: "Your account has been deleted. Thank you for using LeadMinder." },
 };
 
 export function LoginForm() {
@@ -29,7 +30,9 @@ export function LoginForm() {
         ? NOTICES.confirmed
         : searchParams.get("signed_out")
           ? NOTICES.signed_out
-          : null;
+          : searchParams.get("deleted")
+            ? NOTICES.deleted
+            : null;
   const errors = state.fieldErrors ?? {};
 
   return (

@@ -45,7 +45,8 @@ async function MoreContent() {
     { href: "/more/messages", label: "Ready-made messages", hint: `${messages.length} ${messages.length === 1 ? "message" : "messages"} for WhatsApp` },
     { href: "/more/summary", label: "Morning summary", hint: summary.enabled ? `Email at ${clockLabel(summary.sendAt)}` : "Off" },
     { href: "/team", label: "Team", hint: "Invite people and choose what they can do" },
-    { href: "/profile", label: "Your profile", hint: "Your name and password" },
+    { href: "/profile", label: "Your profile", hint: "Your name and password, or delete your account" },
+    { href: "/more/data", label: "Your data", hint: "Download everything, or delete this business" },
   ];
   return (
     <>
