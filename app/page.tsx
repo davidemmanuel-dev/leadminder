@@ -95,7 +95,7 @@ export default function Home() {
             </ul>
           </div>
           <div className="relative">
-            <Image src={PHOTOS.hero.src} alt={PHOTOS.hero.alt} width={1200} height={1500} priority sizes="(min-width: 768px) 520px, 100vw" className="landing-photo aspect-[4/5]" />
+            <Image src={PHOTOS.hero.src} alt={PHOTOS.hero.alt} width={1200} height={1800} priority sizes="(min-width: 768px) 520px, 100vw" className="landing-photo aspect-[4/5] object-[50%_40%]" />
             <div aria-hidden="true" className="landing-float">
               <p className="small px-4 pt-3 font-extrabold text-ink-2">Today</p>
               <ul>
@@ -146,7 +146,7 @@ export default function Home() {
         {/* Who it is for, with a second real photo. */}
         <section aria-labelledby="who-heading" className="landing-band">
           <div className="mx-auto grid max-w-[1120px] items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:gap-14 md:py-24">
-            <Image src={PHOTOS.shop.src} alt={PHOTOS.shop.alt} width={1400} height={1050} sizes="(min-width: 768px) 520px, 100vw" className="landing-photo aspect-[4/3]" />
+            <Image src={PHOTOS.shop.src} alt={PHOTOS.shop.alt} width={1200} height={1800} sizes="(min-width: 768px) 480px, 100vw" className="landing-photo aspect-[4/5] object-[50%_40%]" />
             <div>
               <p className="landing-kicker">Made for you</p>
               <h2 id="who-heading" className="landing-heading">For the shop, the salon, the tailor and the agent.</h2>
@@ -175,6 +175,7 @@ export default function Home() {
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <Image src={PHOTOS.phone.src} alt={PHOTOS.phone.alt} width={498} height={750} sizes="(min-width: 640px) 280px, 100vw" className="landing-photo aspect-[4/5] sm:row-span-2 sm:aspect-auto sm:h-full" />
             <div className="landing-card">
               <h3 className="look-name text-[19px]">Android</h3>
               <ol className="look-body mt-3 flex list-decimal flex-col gap-2 pl-5 text-ink-2">
@@ -199,7 +200,6 @@ export default function Home() {
                 </li>
               </ol>
             </div>
-            <Image src={PHOTOS.phone.src} alt={PHOTOS.phone.alt} width={1400} height={800} sizes="(min-width: 768px) 560px, 100vw" className="landing-photo aspect-[7/4] sm:col-span-2" />
           </div>
         </section>
 
@@ -234,12 +234,7 @@ export default function Home() {
 
       <footer className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 py-8 text-sm text-ink-2 sm:flex-row sm:justify-between sm:px-6">
         <p>© LeadMinder</p>
-        <p>
-          Photos from{" "}
-          <a href="https://unsplash.com" className="link" rel="noopener">
-            Unsplash
-          </a>
-        </p>
+        <p>Made for small businesses in Nigeria and beyond.</p>
       </footer>
     </>
   );
