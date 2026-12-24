@@ -66,3 +66,25 @@ export const changeRoleSchema = z.object({
 
 /** Invitation tokens are 64 lower-case hex characters. */
 export const invitationTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** Empty means "not given": stored as null. */
+const optionalText = (max: number, tooLong: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, tooLong)
+    .transform((value) => value || null);
+
+/** Everything on the Business page except the logo. */
+export const businessSchema = workspaceSchema.extend({
+  phone: optionalText(40, "Use no more than 40 characters."),
+  email: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.email("Enter an email like hello@yourbusiness.com.").max(254, "Use no more than 254 characters.").nullable()),
+  address: optionalText(300, "Use no more than 300 characters."),
+});
+
+export const LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
+export const LOGO_MAX_BYTES = 1024 * 1024;

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // Without a connection, taps and saves wait and carry on later instead of failing.
     useOffline: true,
+    // Room for a 1 MB logo plus the form's own bytes (Business page).
+    serverActions: { bodySizeLimit: "1100kb" },
   },
   cacheComponents: true,
   partialPrefetching: true,

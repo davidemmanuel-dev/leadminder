@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SideNav } from "@/components/desk/side-nav";
+import { BusinessBadge } from "@/components/look/business-logo";
 import { ThemeSwitch } from "@/components/theme";
 import { Icon } from "@/components/ui/icon";
 import { initials } from "@/lib/format/name";
@@ -22,6 +23,7 @@ export function SideBar({ name, memberships, activeId }: SideBarProps) {
       </Link>
       <details className="desk-switcher">
         <summary>
+          <BusinessBadge name={business} className="size-7 text-[11px]" />
           <span className="sr-only">Business: </span>
           <span className="min-w-0 flex-1 truncate">{business}</span>
           <Icon name="down" className="fold-arrow size-4 shrink-0" />
