@@ -5,7 +5,10 @@ import { ProfileForm } from "@/components/auth/profile-form";
 import { Page } from "@/components/look/page";
 import { PersonAvatar } from "@/components/look/person";
 import { Section } from "@/components/look/section";
+import { Fold } from "@/components/ui/fold";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
+import { ConfirmDelete } from "@/components/workspace/confirm-delete";
+import { deleteAccount } from "@/lib/workspace/data-actions";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { changePassword } from "./actions";
 
@@ -44,6 +47,18 @@ async function Profile() {
       <Section id="password" title="Change password">
         <NewPasswordForm action={changePassword} submitLabel="Change password" askCurrent />
       </Section>
+      <div className="pt-8 pb-4">
+        <Fold label="Delete my account">
+          <div className="rounded-card border-[1.5px] border-clay-300 p-4">
+            <p className="look-body pb-1">This deletes your login and your name. You can&apos;t get it back.</p>
+            <p className="look-body pb-4 text-ink-2">
+              Businesses where you are the only person are deleted too. In shared businesses, your clients, deals and follow-ups stay with your team.
+              If you are the only owner of a shared business, make someone else an owner first.
+            </p>
+            <ConfirmDelete action={deleteAccount} name="confirmEmail" expected={user.email} label={`Type ${user.email} to confirm`} button="Delete my account" anyCase />
+          </div>
+        </Fold>
+      </div>
     </Page>
   );
 }

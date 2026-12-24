@@ -739,6 +739,18 @@ export type Database = {
           total_value: string
         }[]
       }
+      account_blockers: {
+        Args: never
+        Returns: {
+          name: string
+          workspace_id: string
+        }[]
+      }
+      delete_my_account: { Args: { confirm_email: string }; Returns: undefined }
+      delete_workspace: {
+        Args: { confirm_name: string; target_workspace_id: string }
+        Returns: undefined
+      }
       deal_stage_totals: {
         Args: { target_workspace_id: string }
         Returns: {

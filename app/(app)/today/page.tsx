@@ -50,7 +50,7 @@ export default function TodayPage({ searchParams }: PageProps<"/today">) {
 
 async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchParams">) {
   const { user, membership } = await requireWorkspace("/today");
-  const { password, joined, left, done, next, who } = await searchParams;
+  const { password, joined, left, done, next, who, business_deleted } = await searchParams;
   const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
   const now = nowIn(timezone);
   const everyone = who === "everyone";
@@ -96,6 +96,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
       {password === "updated" && <ArrivalToast params={["password"]} text="Your password has been updated." />}
       {joined && <ArrivalToast params={["joined"]} text={`Welcome! You've joined ${businessName}.`} />}
       {left && <ArrivalToast params={["left"]} text="You've left the workspace." />}
+      {business_deleted && <ArrivalToast params={["business_deleted"]} text="The business was deleted." />}
       <DoneToast workspaceId={workspaceId} doneId={done} nextId={next} now={now} />
 
       <TopBar current="/today" business={businessName} progress={<DayProgress done={doneToday} left={dueTotal} />}>

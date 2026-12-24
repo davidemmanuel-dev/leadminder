@@ -13,11 +13,11 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M6 | Follow-ups and Today view: table, RLS, isolation tests, finish-and-plan-next with undo, history on the client page; new look (light and dark), phone navigation, plain wording | Done (applied to the development project on 2026-12-23) |
 | Step 3 | New look on every screen, WhatsApp with ready-made messages, client history, import from a spreadsheet, morning summary email (design: `docs/superpowers/specs/2026-12-23-step-3-design.md`) | Done and merged, except the morning email: its function and the Resend account (owner decision) are still to do |
 | Look | Black-and-white look: black side bar and figures on computers, figures on phones, Lucide icons, animations (PR #15) | Done |
-| M7 | Contact profile and activity history | Built on `feature/client-history`, waiting for owner OK (migration applied locally only) |
+| M7 | Contact profile and activity history | Done (applied to the development project on 2026-12-24) |
 | M8 | Dashboard | Started: figures on Today, Deals and Clients (PR #15) |
 | M9 | Business settings (name, contact details, address, logo, currency, time zone) | Done (applied to the development project on 2026-12-24) |
 | M10 | Quotations | Done (applied to the development project on 2026-12-24) |
-| M11 | CSV export and account deletion | Not started |
+| M11 | CSV export, account deletion and business deletion | Built on `feature/data-rights`, waiting for owner OK (migration applied locally only) |
 | M12 | Polish: accessibility, mobile, loading and error states, performance | Not started |
 | M13 | Launch readiness: production project, backups, monitoring, legal, pricing | Not started |
 
