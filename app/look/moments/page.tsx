@@ -28,7 +28,7 @@ export default function MomentsPage() {
         ))}
       </ul>
       <ThemePicker />
-      <Link href="/look" className="link inline-flex min-h-11 items-center">Back to the sketches</Link>
+      <Link href="/look" className="link inline-flex min-h-11 items-center">Back to the colours</Link>
     </main>
   );
 }

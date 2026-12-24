@@ -1,0 +1,77 @@
+/* Sketches only. The chosen set moves to app/theme.css. */
+
+/* A: bottle green, warmer cream, and a strip of Ankara under the bar. */
+[data-colour="a"] {
+  --green-50: oklch(0.968 0.012 165);
+  --green-100: oklch(0.925 0.032 168);
+  --green-300: oklch(0.8 0.06 168);
+  --green-500: oklch(0.56 0.09 167);
+  --green-700: oklch(0.43 0.082 167);
+  --green-900: oklch(0.345 0.064 169);
+  --page: oklch(0.984 0.014 86);
+  --surface: oklch(0.997 0.004 86);
+  --raised: oklch(0.997 0.004 86);
+  --soft: oklch(0.936 0.022 86);
+  --header: oklch(0.31 0.057 170);
+  --header-sub: oklch(0.925 0.032 100);
+  --header-current: oklch(0.41 0.066 169);
+  --plus: oklch(0.31 0.057 170);
+  --lift: 0 4px 10px oklch(0.31 0.057 170 / 0.28);
+}
+:root[data-theme="dark"] [data-colour="a"] {
+  --green-50: oklch(0.262 0.026 170);
+  --green-100: oklch(0.315 0.042 170);
+  --green-300: oklch(0.44 0.055 169);
+  --green-500: oklch(0.62 0.095 167);
+  --green-700: oklch(0.73 0.115 166);
+  --green-900: oklch(0.82 0.095 167);
+  --page: oklch(0.18 0.012 172);
+  --surface: oklch(0.215 0.014 171);
+  --raised: oklch(0.243 0.015 171);
+  --soft: oklch(0.28 0.016 171);
+  --header: oklch(0.24 0.034 171);
+  --header-current: oklch(0.36 0.05 170);
+  --plus: oklch(0.41 0.066 169);
+  --lift: 0 0 transparent;
+}
+
+/* B: indigo, like adire cloth. Only WhatsApp stays green. */
+[data-colour="b"] {
+  --green-50: oklch(0.972 0.01 268);
+  --green-100: oklch(0.932 0.03 268);
+  --green-300: oklch(0.81 0.065 268);
+  --green-500: oklch(0.58 0.13 267);
+  --green-700: oklch(0.45 0.145 267);
+  --green-900: oklch(0.37 0.125 268);
+  --header: oklch(0.32 0.105 269);
+  --header-sub: oklch(0.93 0.03 268);
+  --header-current: oklch(0.43 0.125 268);
+  --plus: oklch(0.32 0.105 269);
+  --lift: 0 4px 10px oklch(0.32 0.105 269 / 0.28);
+}
+:root[data-theme="dark"] [data-colour="b"] {
+  --green-50: oklch(0.262 0.032 270);
+  --green-100: oklch(0.325 0.055 269);
+  --green-300: oklch(0.45 0.085 268);
+  --green-500: oklch(0.65 0.12 267);
+  --green-700: oklch(0.75 0.105 267);
+  --green-900: oklch(0.83 0.08 267);
+  --on-green: oklch(0.2 0.04 270);
+  --page: oklch(0.18 0.014 272);
+  --surface: oklch(0.215 0.017 271);
+  --raised: oklch(0.243 0.019 271);
+  --soft: oklch(0.28 0.02 271);
+  --header: oklch(0.255 0.055 270);
+  --header-sub: oklch(0.9 0.03 268);
+  --header-current: oklch(0.375 0.08 269);
+  --plus: oklch(0.44 0.1 268);
+  --lift: 0 0 transparent;
+}
+[data-colour="b"] [data-whatsapp] { background: oklch(0.5117 0.1102 157.6); color: oklch(0.9942 0.0069 88.6); }
+:root[data-theme="dark"] [data-colour="b"] [data-whatsapp] { background: oklch(0.7196 0.1426 158.9); color: oklch(0.2015 0.0252 162.8); }
+
+:is([data-colour="a"], [data-colour="b"]) .look-header { padding-bottom: 8px; background-repeat: repeat-x; background-position: center bottom; background-size: 32px 8px; }
+/* Quieter at night. */
+:root[data-theme="dark"] [data-colour] { --dim: oklch(0.2 0.02 200 / 0.5); }
+[data-colour="a"] .look-header { background-image: linear-gradient(var(--dim, transparent), var(--dim, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath fill='%23F4C56A' d='M0 0h48v12H0z'/%3E%3Cpath fill='%23C2511A' d='M0 12 12 0l12 12zM24 12 36 0l12 12z'/%3E%3Cpath fill='%230B3B2E' d='M6 12l6-6 6 6zM36 4l4 4-4 4-4-4z'/%3E%3Ccircle cx='24' cy='4' r='2' fill='%230B3B2E'/%3E%3Ccircle cx='0' cy='4' r='2' fill='%230B3B2E'/%3E%3Ccircle cx='48' cy='4' r='2' fill='%230B3B2E'/%3E%3C/svg%3E"); }
+[data-colour="b"] .look-header { background-image: linear-gradient(var(--dim, transparent), var(--dim, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath fill='%23DCE3F8' d='M0 0h48v12H0z'/%3E%3Cg fill='none' stroke='%23253A8C' stroke-width='1.8'%3E%3Ccircle cx='12' cy='6' r='4'/%3E%3Cpath d='M27 2l4 4-4 4M33 2l4 4-4 4M39 2l4 4-4 4'/%3E%3C/g%3E%3Ccircle cx='12' cy='6' r='1.4' fill='%23253A8C'/%3E%3Ccircle cx='2' cy='6' r='1.2' fill='%23253A8C'/%3E%3Ccircle cx='22' cy='6' r='1.2' fill='%23253A8C'/%3E%3C/svg%3E"); }
