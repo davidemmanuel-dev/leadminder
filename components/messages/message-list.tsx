@@ -32,7 +32,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
           <h1 className="sr-only">Ready-made messages</h1>
           <section className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 text-center">
             <ShopDrawing />
-            <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">No messages yet</h2>
+            <h2 className="mt-1 look-headline text-balance">No messages yet</h2>
             <p className="look-body max-w-[300px] text-ink-2">Save the things you type to clients again and again, like a quote or a payment reminder.</p>
             <button type="button" onClick={() => setEditing("new")} className="pill pill-main pill-big mt-1.5 w-full">
               New message

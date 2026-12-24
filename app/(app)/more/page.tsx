@@ -53,7 +53,7 @@ async function SettingsContent() {
           <PersonAvatar id={user.id} name={user.fullName || user.email} />
           <span className="min-w-0 flex-1">
             <span className="look-name block wrap-anywhere">{user.fullName || "Add your name"}</span>
-            <span className="look-body block text-ink-2 wrap-anywhere">Your profile, password and look</span>
+            <span className="look-body block text-ink-2 wrap-anywhere">Your profile, password, look and text size</span>
           </span>
           <Icon name="forward" className="size-[18px] shrink-0 text-ink-3" />
         </Link>

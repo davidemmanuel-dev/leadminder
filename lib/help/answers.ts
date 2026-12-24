@@ -68,6 +68,11 @@ export const ANSWERS: { group: string; items: { q: string; a: string; link?: { h
         link: { href: "/more/data", label: "Go to Your data" },
       },
       {
+        q: "Can I make the writing bigger?",
+        a: "Yes. Go to Settings, then your profile, and choose a text size: Small, Normal, Large or Largest. It is kept on this phone or computer.",
+        link: { href: "/profile", label: "Choose a text size" },
+      },
+      {
         q: "Is my data private?",
         a: "Yes. Only people in your business can see its clients, deals and quotations. Each business is kept apart from every other.",
       },

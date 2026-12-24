@@ -6,6 +6,7 @@ import { useActionState, useEffect } from "react";
 import { signIn } from "@/app/(auth)/actions";
 import { keepDraftFor } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
@@ -52,9 +53,8 @@ export function LoginForm() {
         defaultValue={state.values?.email}
         error={errors.email}
       />
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         label="Password"
         autoComplete="current-password"
         required

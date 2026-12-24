@@ -16,7 +16,7 @@ export function OutsidePage({ home = "/", action, wide = false, children }: Outs
     <>
       <header className="look-header">
         <div className={`mx-auto flex min-h-[68px] items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${width}`}>
-          <Link href={home} className="look-title flex min-h-11 items-center">
+          <Link href={home} className="brand-mark flex min-h-11 items-center">
             LeadMinder
           </Link>
           {action}

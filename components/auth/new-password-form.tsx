@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { type FormState, initialFormState } from "@/lib/auth/form-state";
@@ -24,18 +24,16 @@ export function NewPasswordForm({ action, submitLabel, askCurrent = false }: New
         <FormAlert tone={state.status === "error" ? "error" : "success"}>{state.message}</FormAlert>
       )}
       {askCurrent && (
-        <Field
+        <PasswordField
           name="currentPassword"
-          type="password"
           label="Current password"
           autoComplete="current-password"
           required
           error={errors.currentPassword}
         />
       )}
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         label="New password"
         autoComplete="new-password"
         required
@@ -43,9 +41,8 @@ export function NewPasswordForm({ action, submitLabel, askCurrent = false }: New
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         error={errors.password}
       />
-      <Field
+      <PasswordField
         name="confirmPassword"
-        type="password"
         label="Confirm new password"
         autoComplete="new-password"
         required

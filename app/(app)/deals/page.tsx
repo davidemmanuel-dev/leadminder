@@ -273,7 +273,7 @@ function EmptyState() {
   return (
     <section data-empty className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 pt-2 text-center">
       <ShopDrawing />
-      <h2 className="mt-1 text-[26px] leading-[1.15] font-black tracking-[-0.3px] text-balance">No deals yet</h2>
+      <h2 className="mt-1 look-headline text-balance">No deals yet</h2>
       <p className="look-body max-w-[300px] text-ink-2">A deal is something you hope to sell, like a flat or a wedding website. Add one to see what you could earn.</p>
       <Link href="/deals/new" className="pill pill-main pill-big mt-1.5 w-full">
         Add your first deal
