@@ -4,17 +4,20 @@ import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
 import { DayCleared, DayProgress } from "@/components/follow-ups/day-progress";
 import { DoneToast } from "@/components/follow-ups/done-toast";
+import { GettingStarted } from "@/components/follow-ups/getting-started";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
 import { TopBar } from "@/components/look/top-bar";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { callingCodeForCurrency } from "@/lib/contacts/links";
 import { hasContacts, listTeammates } from "@/lib/contacts/queries";
+import { getStageTotals } from "@/lib/deals/queries";
 import { countDoneToday, listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
 import { greeting, waitingSince } from "@/lib/format/greeting";
 import { listMessages } from "@/lib/messages/queries";
+import { STAGES } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { dueState } from "@/supabase/functions/_shared/due";
 
@@ -48,11 +51,12 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
   const now = nowIn(timezone);
   const everyone = who === "everyone";
-  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday] = await Promise.all([
+  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals] = await Promise.all([
     listOpenFollowUps(workspaceId, now.today, everyone ? undefined : user.id),
     listTeammates(workspaceId),
     listMessages(workspaceId),
     countDoneToday(workspaceId, timezone, everyone ? undefined : user.id),
+    getStageTotals(workspaceId),
   ]);
   const late = due.filter((f) => dueState(f, now) === "late");
   const today = due.filter((f) => dueState(f, now) === "today");
@@ -115,6 +119,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />
             )}
+            {deals.won.count === 0 && <GettingStarted hasDeal={STAGES.some((stage) => deals[stage].count > 0)} hasTeam={teammates.length > 1} />}
           </>
         )}
       </main>
