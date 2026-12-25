@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { ChoiceField } from "@/components/ui/choice-field";
+import { REPEAT_LABELS, REPEATS } from "@/lib/validation/follow-up";
 import { useDraft } from "@/components/drafts";
 import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
@@ -16,7 +18,7 @@ const QUICK_DAYS = NEXT_CHOICES.map(({ value, label }) => ({ days: Number(value)
 
 type FollowUpFormProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
-  defaults: Partial<Record<"title" | "dueOn" | "dueTime" | "notes" | "assigneeId", string>>;
+  defaults: Partial<Record<"title" | "dueOn" | "dueTime" | "notes" | "assigneeId" | "repeatEvery", string>>;
   /** Fixed values sent along: the follow-up's id, or the client and deal it is for. */
   hidden: Record<string, string>;
   teammates: { id: string; name: string }[];
@@ -43,6 +45,13 @@ export function FollowUpForm({ action, defaults, hidden, teammates, today, submi
         <DateField name="dueOn" label="Date" required today={today} quick={QUICK_DAYS} defaultValue={value("dueOn")} error={errors.dueOn} />
         <Field name="dueTime" type="time" label="Time (optional)" defaultValue={value("dueTime")} error={errors.dueTime} />
       </div>
+      <ChoiceField
+        name="repeatEvery"
+        label="Repeat"
+        options={[{ value: "", label: "Doesn't repeat" }, ...REPEATS.map((value) => ({ value, label: REPEAT_LABELS[value], hint: "When you mark it done, the next one is added by itself." }))]}
+        defaultValue={value("repeatEvery")}
+        error={errors.repeatEvery}
+      />
       <TextareaField name="notes" label="What to remember (optional)" rows={3} maxLength={2000} defaultValue={value("notes")} error={errors.notes} />
       {teammates.length > 1 ? (
         <SelectField

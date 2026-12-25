@@ -62,6 +62,7 @@ async function EditFollowUp({ params }: Pick<PageProps<"/follow-ups/[id]/edit">,
           dueTime: followUp.due_time ?? "",
           notes: followUp.notes ?? "",
           assigneeId: followUp.assignee_id ?? "",
+          repeatEvery: followUp.repeat_every ?? "",
         }}
         hidden={{ followUpId: followUp.id }}
         teammates={teammates}

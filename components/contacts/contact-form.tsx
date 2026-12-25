@@ -20,14 +20,14 @@ import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import type { ClientField } from "@/lib/clients/fields";
 import { firstName } from "@/lib/format/name";
 import { groupPhone } from "@/lib/format/typing";
-import { LIFECYCLE_DOTS, LIFECYCLE_LABELS, LIFECYCLES } from "@/lib/validation/contact";
+import { LIFECYCLE_DOTS, LIFECYCLE_LABELS, LIFECYCLES, MONTHS } from "@/lib/validation/contact";
 import { NEXT_CHOICES } from "@/lib/validation/follow-up";
 import { addDays, shortDay } from "@/supabase/functions/_shared/due";
 
 type ContactFormProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   /** Current values when editing. */
-  defaults?: Partial<Record<"fullName" | "email" | "phone" | "companyName" | "source" | "lifecycle" | "notes" | "ownerId", string>>;
+  defaults?: Partial<Record<"fullName" | "email" | "phone" | "companyName" | "source" | "lifecycle" | "notes" | "ownerId" | "birthdayMonth" | "birthdayDay", string>>;
   contactId?: string;
   teammates: { id: string; name: string }[];
   submitLabel: string;
@@ -43,6 +43,8 @@ type ContactFormProps = {
 };
 
 const FIRST_CHOICES = [{ value: "0", label: "Today" }, ...NEXT_CHOICES, { value: "none", label: "Not now" }];
+const monthOptions = [{ value: "", label: "Month" }, ...MONTHS.map((label, index) => ({ value: String(index + 1), label }))];
+const dayOptions = [{ value: "", label: "Day" }, ...Array.from({ length: 31 }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))];
 const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LABELS[value], dot: LIFECYCLE_DOTS[value] }));
 
 /** Like saving a contact on a phone: the card fills in as you type. */
@@ -64,13 +66,24 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
   // After a refused save, the boxes keep what was typed; otherwise the saved answers.
   const answers = Object.fromEntries(fields.map((field) => [`detail-${field.id}`, state.values?.[`detail-${field.id}`] ?? (typeof details[field.id] === "string" ? (details[field.id] as string) : "")]));
   const typedTags = state.values?.tags !== undefined ? state.values.tags.split("\n").filter(Boolean) : tags;
+  const birthday = (
+    <fieldset>
+      <legend className="field-label">Birthday (optional)</legend>
+      <p className="small pb-2 text-ink-2">No year needed. On the day, they show on your Today list so you can send a happy birthday.</p>
+      <div className="grid grid-cols-[2fr_1fr] gap-3">
+        <SelectField key={`birthdayMonth-${value("birthdayMonth")}`} name="birthdayMonth" label="Month" options={monthOptions} defaultValue={value("birthdayMonth")} error={errors.birthdayMonth} />
+        <SelectField key={`birthdayDay-${value("birthdayDay")}`} name="birthdayDay" label="Day" options={dayOptions} defaultValue={value("birthdayDay")} error={errors.birthdayDay} />
+      </div>
+    </fieldset>
+  );
   const extras = (
     <>
+      {birthday}
       <TagsField defaultValue={typedTags} suggestions={tagSuggestions} error={errors.tags} />
       <DetailFields fields={fields} values={answers} errors={errors} />
     </>
   );
-  const extrasError = Boolean(errors.tags || Object.keys(errors).some((key) => key.startsWith("detail-")));
+  const extrasError = Boolean(errors.tags || errors.birthdayMonth || errors.birthdayDay || Object.keys(errors).some((key) => key.startsWith("detail-")));
   const owner =
     teammates.length > 1 ? (
       <SelectField name="ownerId" label="Looked after by" options={teammateOptions("Nobody yet", teammates)} defaultValue={value("ownerId")} error={errors.ownerId} />

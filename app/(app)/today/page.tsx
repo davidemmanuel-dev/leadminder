@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
 import { DayCleared, DayProgress } from "@/components/follow-ups/day-progress";
 import { DoneToast } from "@/components/follow-ups/done-toast";
+import { Birthdays } from "@/components/follow-ups/birthdays";
 import { GettingStarted } from "@/components/follow-ups/getting-started";
+import { listBirthdays } from "@/lib/birthdays/queries";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
 import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
 import { TopBar } from "@/components/look/top-bar";
@@ -65,6 +67,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
     countLateDeals(workspaceId, now.today),
     countContacts(workspaceId, undefined),
   ]);
+  const birthdays = await listBirthdays(workspaceId, now.today);
   const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
   const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", currency);
   const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(Date.parse(now.today));
@@ -148,6 +151,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
           <NoClients />
         ) : (
           <div data-tour="today-list">
+            <Birthdays people={birthdays} callingCode={callingCodeForCurrency(currency)} business={businessName} />
             {dueTotal === 0 && <DayCleared done={doneToday} name={everyone ? null : name} />}
             {dueTotal + upcomingTotal > 0 && (
               <TodayList key={everyone ? "everyone" : "mine"} total={dueTotal + upcomingTotal} groups={groups} now={now} messages={messages} callingCode={callingCodeForCurrency(currency)} />

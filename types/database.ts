@@ -132,6 +132,8 @@ export type Database = {
       }
       contacts: {
         Row: {
+          birthday_day: number | null
+          birthday_month: number | null
           company_name: string | null
           created_at: string
           created_by: string | null
@@ -150,6 +152,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          birthday_day?: number | null
+          birthday_month?: number | null
           company_name?: string | null
           created_at?: string
           created_by?: string | null
@@ -167,6 +171,8 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          birthday_day?: number | null
+          birthday_month?: number | null
           company_name?: string | null
           created_at?: string
           created_by?: string | null
@@ -295,6 +301,7 @@ export type Database = {
           id: string
           notes: string | null
           outcome: string | null
+          repeat_every: string | null
           title: string
           updated_at: string
           workspace_id: string
@@ -314,6 +321,7 @@ export type Database = {
           id?: string
           notes?: string | null
           outcome?: string | null
+          repeat_every?: string | null
           title: string
           updated_at?: string
           workspace_id: string
@@ -332,6 +340,7 @@ export type Database = {
           id?: string
           notes?: string | null
           outcome?: string | null
+          repeat_every?: string | null
           title?: string
           updated_at?: string
           workspace_id?: string

@@ -30,7 +30,19 @@ const optionalText = (max: number, label: string) =>
     z.string().trim().max(max, `${label} must be ${max} characters or fewer.`).optional(),
   );
 
-export const contactSchema = z.object({
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** Days in each month; February has 29 so a 29 February birthday can be kept. */
+const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+const optionalWhole = (max: number) =>
+  z.preprocess((v) => (blankToUndefined(v) === undefined ? undefined : Number(v)), z.number().int().min(1).max(max).optional());
+
+/** "12 March", for a birthday. */
+export function birthdayLabel(month: number, day: number) {
+  return `${day} ${MONTHS[month - 1]}`;
+}
+
+const contactObject = z.object({
   fullName: z
     .string({ error: "Enter the client's name." })
     .trim()
@@ -52,6 +64,17 @@ export const contactSchema = z.object({
   lifecycle: z.enum(LIFECYCLES, { error: "Choose a status." }),
   notes: optionalText(5000, "Notes"),
   ownerId: z.preprocess(blankToUndefined, z.uuid({ error: "Choose a teammate from the list." }).optional()),
+  // Birthday without a year: people often don't want to give it.
+  birthdayMonth: optionalWhole(12),
+  birthdayDay: optionalWhole(31),
+});
+
+export const contactSchema = contactObject.superRefine((input, ctx) => {
+  const { birthdayMonth: month, birthdayDay: day } = input;
+  if (month === undefined && day === undefined) return;
+  if (month === undefined) ctx.addIssue({ code: "custom", path: ["birthdayMonth"], message: "Choose the month too." });
+  else if (day === undefined) ctx.addIssue({ code: "custom", path: ["birthdayDay"], message: "Choose the day too." });
+  else if (day > MONTH_DAYS[month - 1]) ctx.addIssue({ code: "custom", path: ["birthdayDay"], message: `${MONTHS[month - 1]} has only ${MONTH_DAYS[month - 1]} days.` });
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
@@ -65,6 +88,8 @@ export const CONTACT_FIELDS = [
   "lifecycle",
   "notes",
   "ownerId",
+  "birthdayMonth",
+  "birthdayDay",
 ] as const;
 
 /** Shape of the database row's editable columns. */
@@ -78,6 +103,8 @@ export function toContactRow(input: ContactInput) {
     lifecycle: input.lifecycle,
     notes: input.notes ?? null,
     owner_id: input.ownerId ?? null,
+    birthday_month: input.birthdayMonth ?? null,
+    birthday_day: input.birthdayDay ?? null,
   };
 }
 

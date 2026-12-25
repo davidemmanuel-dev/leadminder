@@ -114,6 +114,10 @@ export async function completeFollowUp(_prev: FormState, formData: FormData): Pr
 
   const { membership } = await requireWorkspace(returnPath(formData.get("from")));
   const supabase = await createClient();
+  // "Stop repeating": the follow-up stops repeating first, so finishing it adds nothing new.
+  if (parsed.data.next === "stop") {
+    await supabase.from("follow_ups").update({ repeat_every: null }).eq("id", parsed.data.followUpId).eq("workspace_id", membership.workspace.id);
+  }
   const { data: nextId, error } = await supabase.rpc("complete_follow_up", {
     target_follow_up_id: parsed.data.followUpId,
     next_due_on: nextDueOn(parsed.data, todayIn(membership.workspace.timezone)),

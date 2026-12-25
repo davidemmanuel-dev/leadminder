@@ -22,6 +22,16 @@ const optionalText = z.preprocess(
 );
 const date = z.string({ error: "Choose a date." }).refine(isIsoDate, "Choose a date.");
 
+/** How often a follow-up comes back. Finishing one adds the next (complete_follow_up). */
+export const REPEATS = ["week", "2weeks", "month", "3months"] as const;
+export type Repeat = (typeof REPEATS)[number];
+export const REPEAT_LABELS: Record<Repeat, string> = { week: "Every week", "2weeks": "Every 2 weeks", month: "Every month", "3months": "Every 3 months" };
+/** Short words for lists, like "Repeats monthly". */
+export const REPEAT_SHORT: Record<Repeat, string> = { week: "weekly", "2weeks": "every 2 weeks", month: "monthly", "3months": "every 3 months" };
+export function isRepeat(value: unknown): value is Repeat {
+  return typeof value === "string" && (REPEATS as readonly string[]).includes(value);
+}
+
 const editable = {
   title: z
     .string({ error: "Say what it's about." })
@@ -35,6 +45,7 @@ const editable = {
   ),
   notes: optionalText,
   assigneeId: z.preprocess(blankToUndefined, z.uuid({ error: "Choose a teammate from the list." }).optional()),
+  repeatEvery: z.preprocess(blankToUndefined, z.enum(REPEATS, { error: "Choose how often it repeats." }).optional()),
 };
 
 export const updateFollowUpSchema = z.object(editable);
@@ -44,7 +55,7 @@ export const newFollowUpSchema = z.object({
   dealId: z.preprocess(blankToUndefined, z.uuid().optional()),
 });
 
-export const FOLLOW_UP_FIELDS = ["title", "dueOn", "dueTime", "notes", "assigneeId", "contactId", "dealId"] as const;
+export const FOLLOW_UP_FIELDS = ["title", "dueOn", "dueTime", "notes", "assigneeId", "repeatEvery", "contactId", "dealId"] as const;
 
 /** Shape of the database row's editable columns. */
 export function toFollowUpRow(input: z.infer<typeof updateFollowUpSchema>) {
@@ -54,6 +65,7 @@ export function toFollowUpRow(input: z.infer<typeof updateFollowUpSchema>) {
     due_time: input.dueTime ?? null,
     notes: input.notes ?? null,
     assignee_id: input.assigneeId ?? null,
+    repeat_every: input.repeatEvery ?? null,
   };
 }
 
@@ -62,7 +74,8 @@ export const completeSchema = z
   .object({
     followUpId: z.uuid(),
     outcome: optionalText,
-    next: z.enum(["1", "3", "7", "date", "none"], { error: "Choose when to follow up next." }),
+    // "repeat": the next one as usual; "stop": no more, and it stops repeating.
+    next: z.enum(["1", "3", "7", "date", "none", "repeat", "stop"], { error: "Choose when to follow up next." }),
     nextDate: z.preprocess(blankToUndefined, z.string().optional()),
   })
   .superRefine((input, ctx) => {
@@ -72,7 +85,7 @@ export const completeSchema = z
   });
 
 export function nextDueOn(input: z.infer<typeof completeSchema>, today: string): string | undefined {
-  if (input.next === "none") return undefined;
+  if (input.next === "none" || input.next === "repeat" || input.next === "stop") return undefined;
   return input.next === "date" ? input.nextDate : addDays(today, Number(input.next));
 }
 
