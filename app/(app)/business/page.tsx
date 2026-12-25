@@ -51,6 +51,7 @@ async function BusinessHub() {
 
         <SettingsGroup id="reports" title="How it's going">
           <SettingsRow href="/reports" icon="reports" label="Reports" hint="Money won, new clients and where they come from" />
+          <SettingsRow href="/team/results" icon="results" label="Team results" hint="Who is bringing in the sales, and a monthly leaderboard" />
         </SettingsGroup>
 
         <SettingsGroup id="selling" title="What you sell and say">

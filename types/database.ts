@@ -962,6 +962,10 @@ export type Database = {
         Args: { email?: string; form_slug: string; full_name: string; need?: string; phone: string }
         Returns: undefined
       }
+      team_results: {
+        Args: { period: string; target_workspace_id: string }
+        Returns: Json
+      }
       workspace_report: {
         Args: { period: string; target_workspace_id: string }
         Returns: Json

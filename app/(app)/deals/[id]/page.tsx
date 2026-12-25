@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PassTo } from "@/components/team/pass-to";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -60,11 +63,13 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
   if (!deal) notFound();
 
   const { saved } = await searchParams;
-  const [teammates, followUps, quotations] = await Promise.all([
+  const [teammates, followUps, quotations, tier] = await Promise.all([
     listTeammates(workspaceId),
     listContactFollowUps(workspaceId, deal.contact.id),
     listQuotations(workspaceId, { dealId: deal.id }),
+    getTier(workspaceId),
   ]);
+  const canPass = teammates.length > 1 && hasFeature(tier, "team_results");
   const now = nowIn(timeZone);
   const soonest = followUps.open.at(0);
   // Someone waiting comes before moving the deal on.
@@ -155,6 +160,11 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
         </Section>
 
         <Section id="details" title="Details">
+          {canPass && (
+            <div className="pb-3">
+              <PassTo kind="deal" id={deal.id} title={deal.title} ownerId={deal.owner_id} teammates={teammates} />
+            </div>
+          )}
           <Facts
             facts={[
               { label: "Service", value: deal.service },

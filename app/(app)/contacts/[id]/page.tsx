@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PassTo } from "@/components/team/pass-to";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { isBirthday } from "@/lib/birthdays/dates";
 import { birthdayLabel } from "@/lib/validation/contact";
 import { listClientFields } from "@/lib/clients/field-queries";
@@ -79,7 +82,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
 
   const { saved, done, next } = await searchParams;
   const now = nowIn(timezone);
-  const [teammates, deals, followUps, activity, messages, isFirst, fields] = await Promise.all([
+  const [teammates, deals, followUps, activity, messages, isFirst, fields, tier] = await Promise.all([
     listTeammates(workspaceId),
     listContactDeals(workspaceId, contact.id),
     listContactFollowUps(workspaceId, contact.id),
@@ -87,7 +90,9 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
     listMessages(workspaceId),
     saved === "created" && isOnlyContact(workspaceId),
     listClientFields(workspaceId),
+    getTier(workspaceId),
   ]);
+  const canPass = teammates.length > 1 && hasFeature(tier, "team_results");
   const quotations = await listQuotations(workspaceId, { contactId: contact.id });
   const first = firstName(contact.full_name);
   const day = (timestamp: string) => shortDay(todayIn(timezone, new Date(timestamp)), now.today);
@@ -158,9 +163,12 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
               </ul>
             )}
           </div>
-          <Link href={`/contacts/${contact.id}/edit`} className="pill">
-            Edit
-          </Link>
+          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+            {canPass && <PassTo kind="contact" id={contact.id} title={contact.full_name} ownerId={contact.owner_id} teammates={teammates} />}
+            <Link href={`/contacts/${contact.id}/edit`} className="pill">
+              Edit
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-4">

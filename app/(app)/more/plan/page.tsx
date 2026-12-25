@@ -22,7 +22,7 @@ const TIER_NAMES: Record<Tier, string> = { free: "Free", pro: "Pro", max: "Max" 
 const PERKS: Record<Tier, string[]> = {
   free: [`${FREE_CLIENTS} clients`, `${FREE_PEOPLE} person`, "Clients, deals, follow-ups and quotations", "Spreadsheet downloads"],
   pro: ["As many clients as you like", `Up to ${PLANS.pro.people} people`, "Everything in Free", "Reports", "Morning summary email"],
-  max: ["As many clients as you like", `Up to ${PLANS.max.people} people`, "Everything in Pro", "A client form link for Instagram and WhatsApp", "Your logo on quotations", "PDF downloads of your lists"],
+  max: ["As many clients as you like", `Up to ${PLANS.max.people} people`, "Everything in Pro", "A client form link for Instagram and WhatsApp", "Team results and passing work to a teammate", "Your logo on quotations", "PDF downloads of your lists"],
 };
 
 export default function PlanPage({ searchParams }: PageProps<"/more/plan">) {
