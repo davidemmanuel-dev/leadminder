@@ -16,6 +16,8 @@ const membershipRow = z.object({
     currency: z.string(),
     timezone: z.string(),
     logo_path: z.string().nullable(),
+    business_type: z.string(),
+    stage_names: z.record(z.string(), z.unknown()),
   }),
 });
 
@@ -27,7 +29,7 @@ export const getMemberships = cache(async (userId: string): Promise<Membership[]
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspace_members")
-    .select("role, workspace:workspaces(id, name, currency, timezone, logo_path)")
+    .select("role, workspace:workspaces(id, name, currency, timezone, logo_path, business_type, stage_names)")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 

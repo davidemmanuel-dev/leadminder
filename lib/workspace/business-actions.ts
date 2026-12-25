@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/lib/auth/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { readFields, toFieldErrors } from "@/lib/validation/auth";
-import { businessSchema, LOGO_MAX_BYTES, LOGO_TYPES, looksLike } from "@/lib/validation/workspace";
+import { RENAMABLE_STAGES } from "@/lib/business/types";
+import { businessSchema, businessWordsSchema, LOGO_MAX_BYTES, LOGO_TYPES, looksLike } from "@/lib/validation/workspace";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 const FIELDS = ["name", "currency", "timezone", "phone", "email", "address"] as const;
@@ -78,3 +79,26 @@ export async function removeLogo(): Promise<FormState> {
   return { status: "success", message: "Logo removed." };
 }
 
+
+/** Business type and the business's own stage names (Settings > Business type and stages). */
+export async function saveBusinessWords(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = readFields(formData, ["businessType", ...RENAMABLE_STAGES] as const);
+  const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, value ?? ""]));
+  const workspaceId = await editableBusiness();
+  if (!workspaceId) return { ...NOT_ALLOWED, values };
+
+  const parsed = businessWordsSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
+
+  const stageNames = Object.fromEntries(RENAMABLE_STAGES.flatMap((stage) => (parsed.data[stage] ? [[stage, parsed.data[stage]]] : [])));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("workspaces")
+    .update({ business_type: parsed.data.businessType, stage_names: stageNames })
+    .eq("id", workspaceId)
+    .select("id");
+  if (error || data.length === 0) return { status: "error", message: "We couldn't save that. Check your connection and try again.", values };
+
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Stage names saved.", values };
+}

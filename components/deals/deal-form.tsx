@@ -14,7 +14,8 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
-import { STAGE_OPTIONS } from "@/lib/deals/stages";
+import { stageOptions } from "@/lib/deals/stage-names";
+import { useStageLabels } from "@/components/deals/stage-names";
 
 type DealField = "title" | "contactId" | "service" | "value" | "expectedCloseDate" | "stage" | "lostReason" | "ownerId";
 
@@ -50,7 +51,7 @@ export function DealForm({ action, defaults = {}, dealId, contacts, recentIds, t
 
   const details = (
     <div className="space-y-5">
-      <SelectField name="stage" label="Stage" options={STAGE_OPTIONS} value={stage} onChange={(event) => setStage(event.target.value)} error={errors.stage} />
+      <SelectField name="stage" label="Stage" options={stageOptions(useStageLabels())} value={stage} onChange={(event) => setStage(event.target.value)} error={errors.stage} />
       {stage === "lost" && (
         <TextareaField
           name="lostReason"

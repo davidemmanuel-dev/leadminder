@@ -20,7 +20,8 @@ import { deleteDeal } from "@/lib/deals/actions";
 import { getDeal } from "@/lib/deals/queries";
 import { listContactFollowUps } from "@/lib/follow-ups/queries";
 import { formatDateOnly, nowIn } from "@/lib/format/date";
-import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
+import { isOpenStage, nextStage } from "@/lib/validation/deal";
+import { stageLabels } from "@/lib/deals/stage-names";
 import { QuotationList } from "@/components/quotations/quotation-parts";
 import { createQuotation } from "@/lib/quotations/actions";
 import { listQuotations } from "@/lib/quotations/queries";
@@ -54,6 +55,7 @@ async function DealDetails({ params, searchParams }: Pick<PageProps<"/deals/[id]
   const { id } = await params;
   const { membership } = await requireWorkspace(`/deals/${id}`);
   const { id: workspaceId, name: businessName, timezone: timeZone } = membership.workspace;
+  const STAGE_LABELS = stageLabels(membership.workspace.stage_names);
   const deal = await getDeal(workspaceId, id);
   if (!deal) notFound();
 

@@ -33,7 +33,8 @@ test("save a ready-made message, use it on WhatsApp, and find it in the client's
 
   // 1. Write one, with the name button and a live preview.
   await page.goto("/more/messages");
-  await expect(page.getByRole("heading", { name: "No messages yet" })).toBeVisible();
+  // New businesses start with a few ready-made messages for their kind of business.
+  await expect(page.getByText("Checking in").first()).toBeVisible();
   await page.getByRole("button", { name: "New message" }).click();
   const editor = page.getByRole("dialog");
   await editor.getByRole("button", { name: "Save" }).click();
@@ -74,7 +75,8 @@ test("save a ready-made message, use it on WhatsApp, and find it in the client's
   await page.getByRole("button", { name: "Delete this message" }).click();
   await expect(page.getByText(/It goes for everyone at Chika Prints/)).toBeVisible();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "No messages yet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Quote ready/ })).toHaveCount(0);
+  await expect(page.getByText("Checking in").first()).toBeVisible();
 });
 
 test("import a spreadsheet, with problems and duplicates explained", async ({ page }) => {

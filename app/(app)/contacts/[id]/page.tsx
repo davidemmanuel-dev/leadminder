@@ -27,7 +27,7 @@ import { nowIn, todayIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
 import { formatPhone } from "@/lib/format/phone";
 import { listContactActivity, listMessages } from "@/lib/messages/queries";
-import { STAGE_LABELS } from "@/lib/validation/deal";
+import { stageLabels } from "@/lib/deals/stage-names";
 import { activityLabel, SYSTEM_KINDS } from "@/lib/validation/message";
 import { QuotationList } from "@/components/quotations/quotation-parts";
 import { createQuotation } from "@/lib/quotations/actions";
@@ -69,6 +69,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
   const { id } = await params;
   const { membership } = await requireWorkspace(`/contacts/${id}`);
   const { id: workspaceId, name: businessName, currency, timezone } = membership.workspace;
+  const STAGE_LABELS = stageLabels(membership.workspace.stage_names);
   const contact = await getContact(workspaceId, id);
   if (!contact) notFound();
 

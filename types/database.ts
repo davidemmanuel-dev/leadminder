@@ -645,6 +645,7 @@ export type Database = {
       workspaces: {
         Row: {
           address: string | null
+          business_type: string
           created_at: string
           created_by: string | null
           currency: string
@@ -653,12 +654,14 @@ export type Database = {
           logo_path: string | null
           name: string
           phone: string | null
+          stage_names: Json
           timezone: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           address?: string | null
+          business_type?: string
           created_at?: string
           created_by?: string | null
           currency?: string
@@ -667,11 +670,13 @@ export type Database = {
           logo_path?: string | null
           name: string
           phone?: string | null
+          stage_names?: Json
           timezone?: string
           updated_at?: string
         }
         Update: {
           address?: string | null
+          business_type?: string
           created_at?: string
           created_by?: string | null
           currency?: string
@@ -680,6 +685,7 @@ export type Database = {
           logo_path?: string | null
           name?: string
           phone?: string | null
+          stage_names?: Json
           timezone?: string
           updated_at?: string
         }

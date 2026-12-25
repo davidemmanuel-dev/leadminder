@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
 import { SideBar } from "@/components/desk/side-bar";
 import { LogoProvider } from "@/components/look/business-logo";
+import { StageNamesProvider } from "@/components/deals/stage-names";
+import { stageLabels } from "@/lib/deals/stage-names";
+import { sourceSuggestions } from "@/lib/business/types";
 import { logoUrl } from "@/lib/workspace/business";
 import { DraftOwner } from "@/components/drafts";
 import { TopBar } from "@/components/look/top-bar";
@@ -55,10 +58,12 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
   return (
     <DraftOwner id={user.id}>
       <LogoProvider url={logo}>
+        <StageNamesProvider labels={stageLabels(membership.workspace.stage_names)} sources={sourceSuggestions(membership.workspace.business_type)}>
         <SideBar name={user.fullName || user.email} memberships={memberships} activeId={membership.workspace.id} />
         <AppFrame>{children}</AppFrame>
         <Tour userId={user.id} toured={user.touredApp} />
         {user.acceptedTerms !== TERMS_VERSION && <TermsNotice />}
+        </StageNamesProvider>
       </LogoProvider>
     </DraftOwner>
   );

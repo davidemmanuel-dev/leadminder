@@ -19,7 +19,7 @@ test("an owner changes the business details and logo", async ({ page }) => {
   await expect(page).toHaveURL("/today");
 
   await page.goto("/more");
-  await page.getByRole("main").getByRole("link", { name: /^Business/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Business details/ }).click();
   await expect(page).toHaveURL("/more/business");
   await expect(page.getByRole("heading", { name: "Business", exact: true }).filter({ visible: true })).toBeVisible();
 
