@@ -59,7 +59,7 @@ export function TermsNotice() {
   return (
     <section aria-label="Terms and Privacy Policy" className="legal-notice" data-terms-notice="">
       <div className="look-body">
-        <p className="font-semibold text-ink">We have published our Terms of Service and Privacy Policy.</p>
+        <p className="font-semibold text-ink">We have updated our Terms of Service and Privacy Policy, now that LeadMinder has paid plans.</p>
         <p className="text-ink-2">
           Please read the{" "}
           <Link href="/terms" target="_blank" className="link">

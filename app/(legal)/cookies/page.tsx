@@ -71,9 +71,21 @@ export default function CookiesPage() {
 
       <h2>No tracking, no ads</h2>
       <p>
-        LeadMinder has no advertising, analytics or social media cookies, and no other company places cookies through it. If we ever want to add any, we
-        will ask for your permission first, and you will be able to say no.
+        LeadMinder has no advertising, analytics or social media cookies. If we ever want to add any, we will ask for your permission first, and you
+        will be able to say no.
       </p>
+
+      <h2>Other companies</h2>
+      <ul>
+        <li>
+          <strong>The robot check</strong> on sign-up, sign-in, password reset and client forms comes from Cloudflare (Turnstile). It may save a
+          short-lived item in your browser while it checks that you are a person. It is not used for tracking or ads.
+        </li>
+        <li>
+          <strong>Paying</strong> for a plan or a quotation opens Paystack&apos;s own page. Paystack may use its own cookies there, under its own
+          policy.
+        </li>
+      </ul>
 
       <h2>Your choices</h2>
       <p>

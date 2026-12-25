@@ -7,9 +7,10 @@ import { PHOTOS } from "@/components/landing/photos";
 import { PersonSummary, type PersonSummaryProps } from "@/components/look/person";
 import { Fold } from "@/components/ui/fold";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { FREE_CLIENTS, FREE_PEOPLE, PLANS } from "@/supabase/functions/_shared/billing";
 
 const HOME_DESCRIPTION =
-  "The simple CRM for small businesses in Nigeria that sell on WhatsApp. LeadMinder reminds you who to follow up with each morning, and keeps every client, deal and quotation in one place. Free.";
+  "The simple CRM for small businesses in Nigeria that sell on WhatsApp. LeadMinder reminds you who to follow up with each morning, and keeps every client, deal and quotation in one place. Free to start.";
 
 export const metadata: Metadata = publicPage({ title: "LeadMinder: never forget a customer again", absolute: true, description: HOME_DESCRIPTION, path: "/" });
 
@@ -34,7 +35,7 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
 ];
 
 const QUESTIONS = [
-  { q: "How much does it cost?", a: "LeadMinder is free while we are getting started. We will tell you well before anything changes." },
+  { q: "How much does it cost?", a: `Free for ${FREE_PEOPLE} person with up to ${FREE_CLIENTS} clients, for as long as you like. Pro is ₦${PLANS.pro.price.month.toLocaleString("en-NG")} a month for unlimited clients, ${PLANS.pro.people} people, Reports and the morning email. Max is ₦${PLANS.max.price.month.toLocaleString("en-NG")} a month for ${PLANS.max.people} people, your logo on quotations, PDF downloads, a client form and Pay now. Pay yearly and get 2 months free. Cancel any time.` },
   { q: "Do I need the Play Store or App Store?", a: "No. It works in your phone's browser, and you can add it to your home screen so it opens like any other app." },
   { q: "Will it work on my phone?", a: "Yes, on any recent Android phone or iPhone, and on computers too. Your list is the same everywhere you sign in." },
   { q: "Is my client list private?", a: "Yes. Only the people in your business can see your clients, deals and quotations, and you can download or delete everything at any time." },
