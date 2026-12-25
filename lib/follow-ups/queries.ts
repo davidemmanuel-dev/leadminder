@@ -15,6 +15,7 @@ const followUpRow = z.object({
   due_on: z.string(),
   // Postgres sends 09:00:00; the app works in hours and minutes.
   due_time: z.string().transform((t) => t.slice(0, 5)).nullable(),
+  repeat_every: z.string().nullable(),
   assignee_id: z.string().nullable(),
   done: z.boolean(),
   outcome: z.string().nullable(),
@@ -33,7 +34,7 @@ const followUpRow = z.object({
 export type FollowUp = z.infer<typeof followUpRow>;
 
 const COLUMNS =
-  "id, title, notes, due_on, due_time, assignee_id, done, outcome, completed_at, " +
+  "id, title, notes, due_on, due_time, repeat_every, assignee_id, done, outcome, completed_at, " +
   "contact:contacts!inner(id, full_name, phone, email, notes, lifecycle), deal:deals(id, title)";
 
 /**

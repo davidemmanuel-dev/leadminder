@@ -1,5 +1,6 @@
 "use client";
 
+import { isRepeat, REPEAT_SHORT } from "@/lib/validation/follow-up";
 import { useEffect, useState } from "react";
 import { useReopen } from "@/components/drafts";
 import { DoneForm } from "@/components/follow-ups/done-form";
@@ -128,7 +129,7 @@ function Row({ item, due, open, onOpen, leaving, now, messages, callingCode }: R
       when={whenLabel(item, now)}
       due={due}
       label={contact.lifecycle}
-      note={assignee && `for ${assignee}`}
+      note={[isRepeat(item.repeat_every) && `repeats ${REPEAT_SHORT[item.repeat_every]}`, assignee && `for ${assignee}`].filter(Boolean).join(" · ") || null}
       open={open && !leaving}
       onToggle={() => onOpen(!open)}
       leaving={leaving}
@@ -139,7 +140,7 @@ function Row({ item, due, open, onOpen, leaving, now, messages, callingCode }: R
           Call
         </a>
       )}
-      <DoneForm followUpId={id} name={contact.full_name} from="/today" today={now.today} />
+      <DoneForm followUpId={id} name={contact.full_name} from="/today" today={now.today} repeat={item.repeat_every} dueOn={item.due_on} />
     </ClientRow>
   );
 }

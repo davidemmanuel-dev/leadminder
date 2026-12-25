@@ -6,7 +6,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { initialFormState } from "@/lib/auth/form-state";
 import { completeFollowUp } from "@/lib/follow-ups/actions";
 import { firstName } from "@/lib/format/name";
-import { NEXT_CHOICES } from "@/lib/validation/follow-up";
+import { nextRepeat } from "@/lib/follow-ups/repeat";
+import { isRepeat, NEXT_CHOICES, REPEAT_SHORT, type Repeat } from "@/lib/validation/follow-up";
 import { addDays, shortDay } from "@/supabase/functions/_shared/due";
 
 type DoneFormProps = {
@@ -18,10 +19,13 @@ type DoneFormProps = {
   today: string;
   /** "Done" in a list, or the full sentence for the follow-up due now on a client's page. */
   look?: "pill" | "sentence";
+  /** A repeating follow-up: how often, and when it was due (to work out the next one). */
+  repeat?: string | null;
+  dueOn?: string;
 };
 
 /** "Done", then a short question: when should we remind you again? */
-export function DoneForm({ followUpId, name, from, today, look = "pill" }: DoneFormProps) {
+export function DoneForm({ followUpId, name, from, today, look = "pill", repeat = null, dueOn }: DoneFormProps) {
   const [open, setOpen] = useState(false);
   const first = firstName(name);
   const draftName = `done-${look}-${followUpId}`;
@@ -39,6 +43,7 @@ export function DoneForm({ followUpId, name, from, today, look = "pill" }: DoneF
           from={from}
           today={today}
           draftName={draftName}
+          repeatsOn={isRepeat(repeat) && dueOn ? { every: repeat, next: nextRepeat(dueOn, repeat, today) } : null}
           onClose={() => {
             forgetDraft();
             setOpen(false);
@@ -49,9 +54,9 @@ export function DoneForm({ followUpId, name, from, today, look = "pill" }: DoneF
   );
 }
 
-type DoneSheetProps = { followUpId: string; first: string; from: string; today: string; draftName: string; onClose: () => void };
+type DoneSheetProps = { followUpId: string; first: string; from: string; today: string; draftName: string; repeatsOn: { every: Repeat; next: string | null } | null; onClose: () => void };
 
-function DoneSheet({ followUpId, first, from, today, draftName, onClose }: DoneSheetProps) {
+function DoneSheet({ followUpId, first, from, today, draftName, repeatsOn, onClose }: DoneSheetProps) {
   const [state, formAction, pending] = useActionState(completeFollowUp, initialFormState);
   const draft = useDraft(draftName);
   const id = useId();
@@ -73,14 +78,20 @@ function DoneSheet({ followUpId, first, from, today, draftName, onClose }: DoneS
             {state.message}
           </p>
         )}
+        {repeatsOn?.next && (
+          <button type="submit" name="next" value="repeat" disabled={pending} className={row}>
+            <span className="text-[17px] font-semibold">As usual ({REPEAT_SHORT[repeatsOn.every]})</span>
+            <span className="num text-sm text-ink-3">{shortDay(repeatsOn.next, today)}</span>
+          </button>
+        )}
         {NEXT_CHOICES.map(({ value, label }) => (
           <button key={value} type="submit" name="next" value={value} disabled={pending} className={row}>
             <span className="text-[17px] font-semibold">{label}</span>
             <span className="num text-sm text-ink-3">{shortDay(addDays(today, Number(value)), today)}</span>
           </button>
         ))}
-        <button type="submit" name="next" value="none" disabled={pending} className={row}>
-          <span className="text-[17px] font-semibold">No more reminders</span>
+        <button type="submit" name="next" value={repeatsOn ? "stop" : "none"} disabled={pending} className={row}>
+          <span className="text-[17px] font-semibold">{repeatsOn ? "Stop repeating" : "No more reminders"}</span>
         </button>
         <div className="mt-2 flex items-end gap-2">
           <div className="min-w-0 flex-1">

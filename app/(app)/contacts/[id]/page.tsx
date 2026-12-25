@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { isBirthday } from "@/lib/birthdays/dates";
+import { birthdayLabel } from "@/lib/validation/contact";
 import { listClientFields } from "@/lib/clients/field-queries";
 import { shownAnswer } from "@/lib/clients/fields";
 import Link from "next/link";
@@ -138,6 +140,12 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h1 className="look-title wrap-anywhere">{contact.full_name}</h1>
             <PersonLabel label={contact.lifecycle} note={contact.company_name} />
+            {contact.birthday_month && contact.birthday_day && (
+              <p className="small flex items-center gap-1.5 text-ink-2">
+                <Icon name="birthday" className="size-4" />
+                {isBirthday(contact.birthday_month, contact.birthday_day, now.today) ? <strong className="font-bold text-ink">Birthday today!</strong> : `Birthday ${birthdayLabel(contact.birthday_month, contact.birthday_day)}`}
+              </p>
+            )}
             {contact.tags.length > 0 && (
               <ul aria-label="Tags" className="flex flex-wrap gap-1.5 pt-1">
                 {contact.tags.map((tag) => (

@@ -50,6 +50,8 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
           lifecycle: contact.lifecycle,
           notes: contact.notes ?? "",
           ownerId: contact.owner_id ?? "",
+          birthdayMonth: contact.birthday_month ? String(contact.birthday_month) : "",
+          birthdayDay: contact.birthday_day ? String(contact.birthday_day) : "",
         }}
         fields={fields}
         details={contact.details}

@@ -18,13 +18,15 @@ const contactRow = z.object({
   owner_id: z.string().nullable(),
   tags: z.array(z.string()),
   details: z.record(z.string(), z.unknown()),
+  birthday_month: z.number().nullable(),
+  birthday_day: z.number().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 });
 
 export type Contact = z.infer<typeof contactRow>;
 
-const COLUMNS = "id, full_name, email, phone, company_name, source, lifecycle, notes, owner_id, tags, details, created_at, updated_at";
+const COLUMNS = "id, full_name, email, phone, company_name, source, lifecycle, notes, owner_id, tags, details, birthday_month, birthday_day, created_at, updated_at";
 
 /** The search as a database condition, or null when there is nothing to search for. */
 function matching(q: ContactFilters["q"]) {
