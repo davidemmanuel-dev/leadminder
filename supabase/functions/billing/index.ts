@@ -170,8 +170,12 @@ async function handlePay(admin: SupabaseClient, body: Record<string, unknown>) {
 
 /** An owner or admin on Max adds or changes the bank account their customers pay into. */
 async function handlePayout(admin: SupabaseClient, workspaceId: string, body: Record<string, unknown>) {
-  const { data: billing } = await admin.from("workspace_billing").select("plan, paid_until").eq("workspace_id", workspaceId).maybeSingle();
-  if (!(billing?.plan === "max" && billing.paid_until && new Date(billing.paid_until) > new Date())) return reply(403, { error: "plan_feature" });
+  const { data: billing, error: billingError } = await admin.from("workspace_billing").select("plan, paid_until").eq("workspace_id", workspaceId).maybeSingle();
+  if (billingError) throw new Error(`Could not read the plan (${billingError.code}: ${billingError.message})`);
+  if (!(billing?.plan === "max" && billing.paid_until && new Date(billing.paid_until) > new Date())) {
+    console.warn(`Refused ${String(body.action)}: plan ${billing?.plan ?? "none"}, paid until ${billing?.paid_until ?? "none"}`);
+    return reply(403, { error: "plan_feature" });
+  }
   if (body.action === "banks") {
     const banks = (await paystack("/bank?country=nigeria&currency=NGN&perPage=200")) as unknown as { name: string; code: string; active?: boolean }[];
     return reply(200, { banks: banks.filter((bank) => bank.active !== false).map((bank) => ({ name: bank.name, code: bank.code })) });
@@ -214,8 +218,12 @@ async function handleUser(admin: SupabaseClient, request: Request) {
   const { action, workspaceId, plan, period } = body as { action?: string; workspaceId?: unknown; plan?: "pro" | "max"; period?: "month" | "year" };
   if (typeof workspaceId !== "string" || !["checkout", "manage", "banks", "payout"].includes(String(action))) return reply(400, { error: "bad_request" });
 
-  const { data: member } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
-  if (!member || !["owner", "admin"].includes(member.role)) return reply(403, { error: "not_authorized" });
+  const { data: member, error: memberError } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
+  if (memberError) throw new Error(`Could not read the membership (${memberError.code}: ${memberError.message})`);
+  if (!member || !["owner", "admin"].includes(member.role)) {
+    console.warn(`Refused ${String(action)}: role ${member?.role ?? "none"}`);
+    return reply(403, { error: "not_authorized" });
+  }
   if (action === "banks" || action === "payout") return handlePayout(admin, workspaceId, body);
   const { data: billing } = await admin
     .from("workspace_billing")
