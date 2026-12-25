@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { WorkspaceSwitcher } from "@/components/workspace/workspace-switcher";
 import { listTeammates } from "@/lib/contacts/queries";
-import { listMessages } from "@/lib/messages/queries";
 import { getSummarySetting } from "@/lib/summary/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { clockLabel } from "@/supabase/functions/_shared/due";
@@ -40,7 +39,7 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const { user, memberships, membership } = await requireWorkspace("/more");
   const { id, name: businessName } = membership.workspace;
-  const [teammates, messages, summary] = await Promise.all([listTeammates(id), listMessages(id), getSummarySetting(id, user.id)]);
+  const [teammates, summary] = await Promise.all([listTeammates(id), getSummarySetting(id, user.id)]);
   const people = teammates.length;
   return (
     <>
@@ -63,21 +62,8 @@ async function SettingsContent() {
         </div>
 
         <SettingsGroup id="business" title="Your business">
-          <SettingsRow href="/more/business" icon="business" label="Business details" hint="Name, phone, logo, currency and time zone" />
-          <SettingsRow href="/more/stages" icon="pipeline" label="Business type and stages" hint="Your kind of business and your own deal stage names" />
-          <SettingsRow href="/team" icon="team" label="Team" hint={people === 1 ? "Just you. Invite people to help" : `${people} people. Invite or change roles`} />
+          <SettingsRow href="/business" icon="business" label="Business" hint="Products, messages, client details, stages and team" />
           <SettingsRow href="/more/summary" icon="morning" label="Morning summary" hint={summary.enabled ? `An email at ${clockLabel(summary.sendAt)}` : "Off. A short email of the day's work"} />
-        </SettingsGroup>
-
-        <SettingsGroup id="tools" title="Selling tools">
-          <SettingsRow
-            href="/more/messages"
-            icon="whatsapp"
-            label="Ready-made messages"
-            hint={`${messages.length} ${messages.length === 1 ? "message" : "messages"} to send on WhatsApp in one tap`}
-          />
-          <SettingsRow href="/more/fields" icon="clients" label="Client details" hint="Extra things to keep for every client" />
-          <SettingsRow href="/more/prices" icon="quote" label="Products and services" hint="Your price list, to add to quotations in one tap" />
           <SettingsRow href="/contacts/import" icon="import" label="Add many clients" hint="From your phone, a pasted list or a spreadsheet" />
         </SettingsGroup>
 

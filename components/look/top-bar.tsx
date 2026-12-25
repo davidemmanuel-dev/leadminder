@@ -44,7 +44,7 @@ export function TopBar({ business, current, search = true, children, progress }:
             </Link>
           )}
           {business && (
-            <Link href="/more" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
+            <Link href="/business" aria-label={`${business}, your business`} className="-mr-1 flex size-11 items-center justify-center rounded-full">
               <BusinessBadge name={business} />
             </Link>
           )}

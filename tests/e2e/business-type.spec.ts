@@ -29,7 +29,7 @@ test("a tailor gets matching words, then renames a stage", async ({ page }) => {
   await expect(page).toHaveURL(/\/contacts\/[0-9a-f-]{36}/);
 
   // The stage names: the tailor's starter words, which the owner can change.
-  await page.goto("/more");
+  await page.goto("/business");
   await page.getByRole("main").getByRole("link", { name: /^Business type and stages/ }).click();
   await expect(page).toHaveURL("/more/stages");
   await expect(page.getByLabel("Stage 3")).toHaveValue("Measurements taken");

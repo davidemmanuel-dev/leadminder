@@ -38,7 +38,7 @@ const invitationRow = z.object({
   expires_at: z.string(),
 });
 
-const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Team", tip: TIPS.team };
+const PAGE = { current: "/more", back: { href: "/business", label: "Business" }, title: "Team", tip: TIPS.team };
 
 export default function TeamPage() {
   return (

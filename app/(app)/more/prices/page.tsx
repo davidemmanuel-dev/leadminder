@@ -18,7 +18,7 @@ export default function PricesPage() {
         <>
           <TopBar current="/more" />
           <main id="content" className={PAGE}>
-            <BackLink href="/more">Settings</BackLink>
+            <BackLink href="/business">Business</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Products and services</h1>
             <ListSkeleton label="Loading your price list" />
           </main>
@@ -38,7 +38,7 @@ async function Prices() {
     <>
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/more">Settings</BackLink>
+        <BackLink href="/business">Business</BackLink>
         <PriceList items={items} currency={currency} businessName={name} canEdit={membership.role !== "member"} />
       </main>
     </>

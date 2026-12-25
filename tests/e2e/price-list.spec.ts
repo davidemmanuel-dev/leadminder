@@ -16,7 +16,7 @@ test("save prices once, then add them to a quotation in one tap", async ({ page 
   await expect(page).toHaveURL("/today");
 
   // 1. Settings > Products and services starts empty.
-  await page.goto("/more");
+  await page.goto("/business");
   await page.getByRole("main").getByRole("link", { name: /^Products and services/ }).click();
   await expect(page).toHaveURL("/more/prices");
   await expect(page.getByRole("heading", { name: "No prices yet" })).toBeVisible();
