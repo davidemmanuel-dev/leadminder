@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { updatePassword } from "@/app/(auth)/actions";
@@ -8,7 +9,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { getCurrentUser } from "@/lib/auth/user";
 
-export const metadata: Metadata = { title: "Choose a new password" };
+export const metadata: Metadata = { title: "Choose a new password", ...PRIVATE_PAGE };
 
 export default function ResetPasswordPage() {
   return (

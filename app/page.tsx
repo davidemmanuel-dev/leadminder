@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { homeStructuredData, publicPage } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { InstallButton } from "@/components/landing/install-button";
@@ -7,9 +8,10 @@ import { PersonSummary, type PersonSummaryProps } from "@/components/look/person
 import { Fold } from "@/components/ui/fold";
 import { Icon, type IconName } from "@/components/ui/icon";
 
-export const metadata: Metadata = {
-  title: { absolute: "LeadMinder: never forget a customer again" },
-};
+const HOME_DESCRIPTION =
+  "The simple CRM for small businesses in Nigeria that sell on WhatsApp. LeadMinder reminds you who to follow up with each morning, and keeps every client, deal and quotation in one place. Free.";
+
+export const metadata: Metadata = publicPage({ title: "LeadMinder: never forget a customer again", absolute: true, description: HOME_DESCRIPTION, path: "/" });
 
 const EXAMPLE: PersonSummaryProps[] = [
   { id: "a", name: "Chidi Okafor", what: "Send the quote for the 3-bedroom in Lekki", when: "2 days late", due: "late", label: "lead" },
@@ -41,6 +43,8 @@ const QUESTIONS = [
 export default function Home() {
   return (
     <>
+      {/* What Google reads about LeadMinder as a product. Only our own fixed text goes in here. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData(HOME_DESCRIPTION)).replace(/</g, "\\u003c") }} />
       <main id="content" className="landing">
         {/* The whole first screen is the photo, with the promise written on it. */}
         <section aria-labelledby="hero-heading" className="hero">
@@ -75,7 +79,7 @@ export default function Home() {
           </div>
 
           <div className="hero-text">
-            <p className="hero-kicker">For small businesses that sell on WhatsApp</p>
+            <p className="hero-kicker">For small businesses in Nigeria that sell on WhatsApp</p>
             <h1 id="hero-heading" className="hero-title">
               Never forget a customer <em>again.</em>
             </h1>
@@ -143,6 +147,9 @@ export default function Home() {
             <h2 id="who-heading" className="landing-heading text-on-header">
               For the shop, the salon, the tailor <em>and the agent.</em>
             </h2>
+            <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed text-on-header">
+              Made for WhatsApp sellers and small businesses across Nigeria: shops, salons, fashion designers, real estate agents and service providers.
+            </p>
             <ul className="mt-8 flex flex-col gap-3">
               {["Never lose a customer in a long WhatsApp list", "Know what every client asked for, and when", "Send a proper quotation, not a screenshot"].map((point) => (
                 <li key={point} className="flex items-start gap-3 text-[17px] font-semibold text-on-header">

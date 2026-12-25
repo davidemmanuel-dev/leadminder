@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Cookies" };
+export const metadata: Metadata = publicPage({ title: "Cookies", description: "LeadMinder uses only the essential cookies that keep you signed in. No tracking and no ads.", path: "/cookies" });
 
 // Every cookie and browser setting LeadMinder uses. Keep this list in step with the code:
 // lib/workspace/active.ts, components/theme-script.ts, components/tour/, components/drafts.tsx,
