@@ -8,6 +8,8 @@ import { listClientFields } from "@/lib/clients/field-queries";
 import { listTeammates } from "@/lib/contacts/queries";
 import { listMessages } from "@/lib/messages/queries";
 import { listPriceItems } from "@/lib/price-list/queries";
+import { getSummarySetting } from "@/lib/summary/queries";
+import { clockLabel } from "@/supabase/functions/_shared/due";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Business" };
@@ -38,9 +40,9 @@ export default function BusinessHubPage() {
 }
 
 async function BusinessHub() {
-  const { membership } = await requireWorkspace("/business");
+  const { user, membership } = await requireWorkspace("/business");
   const { id, name } = membership.workspace;
-  const [prices, messages, fields, teammates, plan] = await Promise.all([listPriceItems(id), listMessages(id), listClientFields(id), listTeammates(id), getPlan(id)]);
+  const [prices, messages, fields, teammates, plan, summary] = await Promise.all([listPriceItems(id), listMessages(id), listClientFields(id), listTeammates(id), getPlan(id), getSummarySetting(id, user.id)]);
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   return (
     <>
@@ -52,6 +54,7 @@ async function BusinessHub() {
         <SettingsGroup id="reports" title="How it's going">
           <SettingsRow href="/reports" icon="reports" label="Reports" hint="Money won, new clients and where they come from" />
           <SettingsRow href="/team/results" icon="results" label="Team results" hint="Who is bringing in the sales, and a monthly leaderboard" />
+          <SettingsRow href="/more/summary" icon="morning" label="Morning summary" hint={summary.enabled ? `An email at ${clockLabel(summary.sendAt)}` : "Off. A short email of the day's work"} />
         </SettingsGroup>
 
         <SettingsGroup id="selling" title="What you sell and say">

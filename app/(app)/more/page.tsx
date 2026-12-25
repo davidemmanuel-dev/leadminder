@@ -11,9 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { WorkspaceSwitcher } from "@/components/workspace/workspace-switcher";
 import { listTeammates } from "@/lib/contacts/queries";
-import { getSummarySetting } from "@/lib/summary/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
-import { clockLabel } from "@/supabase/functions/_shared/due";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -41,14 +39,14 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const { user, memberships, membership } = await requireWorkspace("/more");
   const { id, name: businessName } = membership.workspace;
-  const [teammates, summary, tier] = await Promise.all([listTeammates(id), getSummarySetting(id, user.id), getTier(id)]);
+  const [teammates, tier] = await Promise.all([listTeammates(id), getTier(id)]);
   const people = teammates.length;
   return (
     <>
       <TopBar current="/more" business={businessName} />
       <main id="content" className={`${PAGE} animate-fade`}>
         {TITLE}
-        <p className="look-body text-ink-2">Set up your business, your team and your tools. You only need to do this once.</p>
+        <p className="look-body text-ink-2">Your profile, your data, help and the legal pages. Your business and its tools are on the Business page.</p>
 
         <Link href="/profile" className="settings-card settings-row mt-5">
           <PersonAvatar id={user.id} name={user.fullName || user.email} />
@@ -62,12 +60,6 @@ async function SettingsContent() {
         <div className="pt-4">
           <WorkspaceSwitcher memberships={memberships} activeId={id} people={people} />
         </div>
-
-        <SettingsGroup id="business" title="Your business">
-          <SettingsRow href="/business" icon="business" label="Business" hint="Products, messages, client details, stages and team" />
-          <SettingsRow href="/more/summary" icon="morning" label="Morning summary" hint={summary.enabled ? `An email at ${clockLabel(summary.sendAt)}` : "Off. A short email of the day's work"} />
-          <SettingsRow href="/contacts/import" icon="import" label="Add many clients" hint="From your phone, a pasted list or a spreadsheet" />
-        </SettingsGroup>
 
         <SettingsGroup id="data" title="Your data">
           <SettingsRow href="/more/data" icon="data" label="Download or delete" hint="Get your lists as PDF or spreadsheet files" />
