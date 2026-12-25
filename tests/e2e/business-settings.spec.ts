@@ -17,6 +17,8 @@ test("an owner changes the business details and logo", async ({ page }) => {
   await page.getByLabel("Business name").fill("Kemi Prints");
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
+  // Pages behind sign-in are never listed by search engines.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   await page.goto("/more");
   await page.getByRole("main").getByRole("link", { name: /^Business details/ }).click();

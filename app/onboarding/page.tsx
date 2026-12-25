@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/seo";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,7 +14,7 @@ import { invitationTokenSchema, timeZoneOptions } from "@/lib/validation/workspa
 import { PENDING_INVITE_COOKIE } from "@/lib/workspace/active";
 import { getMemberships } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Set up your business" };
+export const metadata: Metadata = { title: "Set up your business", ...PRIVATE_PAGE };
 
 export default function OnboardingPage() {
   return (

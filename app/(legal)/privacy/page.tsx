@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import Link from "next/link";
 import { ContactLine, LegalPage } from "@/components/legal/legal-page";
 import { LEGAL } from "@/lib/legal/info";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = publicPage({ title: "Privacy Policy", description: "What LeadMinder keeps about you and your clients, why, where it is stored, and your rights under Nigeria's Data Protection Act (NDPA 2023).", path: "/privacy" });
 
 // Written for the Nigeria Data Protection Act 2023 (NDPA), and for the UK and EU GDPR
 // for people there. Keep it in step with what the app really does (docs/security.md).

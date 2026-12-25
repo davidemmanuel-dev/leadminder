@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/seo";
 import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
 import { SideBar } from "@/components/desk/side-bar";
@@ -33,6 +35,9 @@ const WAITING = (
  * /onboarding. proxy.ts redirects earlier as a convenience,
  * but this check (and database security) is what actually protects the pages.
  */
+/** Everything behind sign-in stays out of search results. */
+export const metadata: Metadata = PRIVATE_PAGE;
+
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-svh overflow-x-clip">

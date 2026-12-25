@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import Link from "next/link";
 import { ContactLine, LegalPage } from "@/components/legal/legal-page";
 import { LEGAL } from "@/lib/legal/info";
 
-export const metadata: Metadata = { title: "Terms of Service" };
+export const metadata: Metadata = publicPage({ title: "Terms of Service", description: "The agreement for using LeadMinder: who can use it, your data, fair use, and what each side is responsible for.", path: "/terms" });
 
 export default function TermsPage() {
   return (
