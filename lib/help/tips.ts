@@ -12,6 +12,7 @@ export const TIPS = {
   prices: "Save what you sell once, with its price. On a quotation, tap Add from price list and it goes in with the price filled in.",
   summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",
   plan: "The free plan is for one person with up to 50 clients. The paid plan has no client limit and room for 5 people. If you stop paying, nothing is deleted; you just can't add more.",
+  reports: "How your business is doing: money from deals you won, how many deals you win, new clients and where they come from. Pick a period at the top to compare.",
   data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",
 } as const;
 
