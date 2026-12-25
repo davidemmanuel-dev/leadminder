@@ -663,6 +663,12 @@ export type Database = {
           },
         ]
       }
+      client_forms: {
+        Row: { ask_email: boolean; created_at: string; enabled: boolean; intro: string | null; slug: string; updated_at: string; workspace_id: string }
+        Insert: { ask_email?: boolean; created_at?: string; enabled?: boolean; intro?: string | null; slug: string; updated_at?: string; workspace_id: string }
+        Update: { ask_email?: boolean; created_at?: string; enabled?: boolean; intro?: string | null; slug?: string; updated_at?: string; workspace_id?: string }
+        Relationships: []
+      }
       workspace_billing: {
         Row: {
           billing_period: string | null
@@ -947,6 +953,14 @@ export type Database = {
           role: string
           user_id: string
         }[]
+      }
+      client_form_page: {
+        Args: { form_slug: string }
+        Returns: { ask_email: boolean; business: string; intro: string | null }[]
+      }
+      submit_client_form: {
+        Args: { email?: string; form_slug: string; full_name: string; need?: string; phone: string }
+        Returns: undefined
       }
       workspace_report: {
         Args: { period: string; target_workspace_id: string }

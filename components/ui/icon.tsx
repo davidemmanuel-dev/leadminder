@@ -2,6 +2,7 @@ import {
   BriefcaseBusiness,
   Cake,
   ChartColumn,
+  ClipboardList,
   CreditCard,
   Building2,
   CircleHelp,
@@ -84,6 +85,7 @@ const ICONS = {
   birthday: Cake,
   plan: CreditCard,
   reports: ChartColumn,
+  form: ClipboardList,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
