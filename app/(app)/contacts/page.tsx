@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NoClients } from "@/components/contacts/no-clients";
 import { SearchBox } from "@/components/contacts/search-box";
+import { ChipMenu } from "@/components/look/chip-menu";
 import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
 import { PersonSummary, ROW } from "@/components/look/person";
 import { TopBar } from "@/components/look/top-bar";
@@ -118,7 +119,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
             <div className="px-4 pt-3 sm:px-6">
               <SearchBox q={filters.q} status={filters.status} />
             </div>
-            <nav aria-label="Filter by label" className="chip-row">
+            <nav aria-label="Filter by label" className="chip-row chip-row-wrap">
               {CHIPS.map(({ label, status }) => (
                 <Link
                   key={label}
@@ -131,7 +132,23 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
               ))}
             </nav>
             {tags.length > 0 && (
-              <nav aria-label="Filter by tag" className="chip-row pt-0">
+              <>
+              <div className="px-4 pb-1 sm:px-6">
+                <ChipMenu
+                  name="Tag"
+                  none="Any tag"
+                  items={[
+                    { key: "any", href: contactsHref({ q: filters.q, status: filters.status }), current: !filters.tag, label: "Any tag" },
+                    ...tags.slice(0, 20).map((tag) => ({
+                      key: tag,
+                      href: contactsHref({ q: filters.q, status: filters.status, tag }),
+                      current: filters.tag?.toLowerCase() === tag.toLowerCase(),
+                      label: `# ${tag}`,
+                    })),
+                  ]}
+                />
+              </div>
+              <nav aria-label="Filter by tag" className="chip-row desk-chips pt-0">
                 {tags.slice(0, 20).map((tag) => {
                   const chosen = filters.tag?.toLowerCase() === tag.toLowerCase();
                   return (
@@ -148,6 +165,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                   );
                 })}
               </nav>
+              </>
             )}
 
             {/* The chips already show the numbers; this says them aloud after a search. */}

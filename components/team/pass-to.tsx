@@ -11,8 +11,20 @@ import { passTo } from "@/lib/team/actions";
 type Props = { kind: "contact" | "deal"; id: string; title: string; ownerId: string | null; teammates: { id: string; name: string }[] };
 
 /** "Pass to": hand a client or a deal to someone else in the team. */
-export function PassTo({ kind, id, title, ownerId, teammates }: Props) {
+export function PassTo(props: Props) {
   const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="pill">
+        Pass to
+      </button>
+      {open && <PassToSheet {...props} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** The sheet to choose the teammate, also opened from a client's "More" sheet on phones. */
+export function PassToSheet({ kind, id, title, ownerId, teammates, onClose }: Props & { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -21,7 +33,7 @@ export function PassTo({ kind, id, title, ownerId, teammates }: Props) {
       try {
         const result = await passTo({ kind, id, ownerId: person.id });
         if (result.status === "error") return setError(result.message ?? "Something went wrong.");
-        setOpen(false);
+        onClose();
         showToast(`${title} passed to ${person.name}.`);
       } catch (problem) {
         unstable_rethrow(problem);
@@ -31,12 +43,7 @@ export function PassTo({ kind, id, title, ownerId, teammates }: Props) {
   }
 
   return (
-    <>
-      <button type="button" onClick={() => { setError(null); setOpen(true); }} className="pill">
-        Pass to
-      </button>
-      {open && (
-        <Sheet label={`Pass ${title} to`} onClose={() => setOpen(false)}>
+        <Sheet label={`Pass ${title} to`} onClose={onClose}>
           <h2 className="look-name pb-1">Pass {title} to</h2>
           <p className="look-body pb-3 text-ink-2">{kind === "contact" ? "Their open follow-ups go too, so they show on that person's Today list." : "They look after the deal from now on."}</p>
           {error && <FormAlert tone="error">{error}</FormAlert>}
@@ -57,7 +64,5 @@ export function PassTo({ kind, id, title, ownerId, teammates }: Props) {
             ))}
           </ul>
         </Sheet>
-      )}
-    </>
   );
 }

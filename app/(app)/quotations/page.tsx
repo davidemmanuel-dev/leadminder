@@ -1,3 +1,4 @@
+import { ChipMenu } from "@/components/look/chip-menu";
 import type { Metadata } from "next";
 import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
@@ -59,7 +60,18 @@ async function QuotationsContent({ searchParams }: Pick<PageProps<"/quotations">
             }
           />
         </div>
-        <nav aria-label="Filter by status" className="chip-row -mx-4 sm:-mx-6">
+        <div className="pt-3.5">
+          <ChipMenu
+            name="Status"
+            items={[undefined, ...QUOTATION_STATUSES].map((status) => ({
+              key: status ?? "all",
+              href: status ? `/quotations?status=${status}` : "/quotations",
+              current: chosen === status,
+              label: status ? STATUS_LABELS[status] : "All",
+            }))}
+          />
+        </div>
+        <nav aria-label="Filter by status" className="chip-row desk-chips -mx-4 sm:-mx-6">
           {[undefined, ...QUOTATION_STATUSES].map((status) => (
             <Link
               key={status ?? "all"}

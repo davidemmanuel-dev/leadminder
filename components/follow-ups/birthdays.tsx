@@ -25,8 +25,10 @@ export function Birthdays({ people, callingCode, business }: { people: BirthdayC
                 {person.full_name}
               </Link>
               {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" aria-label={`Send ${person.full_name} a happy birthday on WhatsApp`} className="pill">
-                  Say happy birthday
+                <a href={link} target="_blank" rel="noopener noreferrer" aria-label={`Wish happy birthday to ${person.full_name} on WhatsApp`} className="pill shrink-0">
+                  <Icon name="whatsapp" className="size-4" />
+                  <span className="sm:hidden">Wish</span>
+                  <span className="hidden sm:inline">Wish happy birthday</span>
                 </a>
               )}
             </li>
