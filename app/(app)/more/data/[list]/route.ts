@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { exportFileName, toCsv } from "@/lib/export/csv";
 import { makePdf } from "@/lib/export/pdf";
 import { pdfView, type Sheet } from "@/lib/export/pdf-views";
@@ -127,6 +129,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/more/data/[l
 
   const { membership } = await requireWorkspace("/more/data");
   if (membership.role === "member") return new NextResponse("Only owners and admins can download the business's data.", { status: 403 });
+  // PDFs are on Max; spreadsheets are always free (your data is yours).
+  if (asPdf && !hasFeature(await getTier(membership.workspace.id), "pdf")) return NextResponse.redirect(new URL("/more/plan", request.url), 303);
 
   const supabase = await createClient();
   const { id, name, timezone, logo_path } = membership.workspace;

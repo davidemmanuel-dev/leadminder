@@ -1,11 +1,15 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isTier, type Tier } from "@/supabase/functions/_shared/billing";
 
 const planRow = z.object({
+  tier: z.enum(["free", "pro", "max"]),
   paid: z.boolean(),
   paid_until: z.string().nullable(),
   cancelled: z.boolean(),
+  billing_period: z.enum(["month", "year"]).nullable(),
+  gift: z.boolean(),
   clients: z.number(),
   client_limit: z.number().nullable(),
   people: z.number(),
@@ -25,4 +29,11 @@ export async function getPlan(workspaceId: string): Promise<Plan> {
 /** How many more clients fit, or null when there is no limit. */
 export function clientRoom(plan: Plan) {
   return plan.client_limit === null ? null : Math.max(0, plan.client_limit - plan.clients);
+}
+
+/** The plan the business is on right now (members can read it), without the counting. */
+export async function getTier(workspaceId: string): Promise<Tier> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("workspace_billing").select("plan, paid_until").eq("workspace_id", workspaceId).maybeSingle();
+  return data?.paid_until && new Date(data.paid_until) > new Date() && isTier(data.plan) ? data.plan : "free";
 }

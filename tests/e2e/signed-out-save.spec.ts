@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { setPlan } from "./database";
 import { registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
@@ -68,6 +69,8 @@ test("saving a new client or your name while signed out asks you to sign in", as
 
 test("saving a message, a setting or an import while signed out asks you to sign in", async ({ page }) => {
   const user = await setUp(page, "out-direct");
+  // The morning email setting is on Pro and Max.
+  setPlan(user.email, "pro");
 
   await page.goto("/more/messages");
   await page.getByRole("button", { name: "New message" }).click();

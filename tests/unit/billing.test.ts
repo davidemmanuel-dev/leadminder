@@ -1,23 +1,49 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { isPaystackSignature, paidUntilAfter, PLAN_PRICE_KOBO, readBillingEvent } from "@/supabase/functions/_shared/billing";
+import { hasFeature, isPaystackSignature, paidUntilAfter, planOfCode, priceKobo, readBillingEvent, type PlanCodes } from "@/supabase/functions/_shared/billing";
 
 const SECRET = "sk_test_example";
 const sign = (body: string, key = SECRET) => createHmac("sha512", key).update(body).digest("hex");
 const WS = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+const CODES: PlanCodes = { pro_month: "PLN_pm", pro_year: "PLN_py", max_month: "PLN_mm", max_year: "PLN_my" };
 
 const charge = (data: Record<string, unknown> = {}) => ({
   event: "charge.success",
   data: {
     status: "success",
     currency: "NGN",
-    amount: PLAN_PRICE_KOBO,
+    amount: priceKobo("pro", "month"),
     paid_at: "2027-01-31T10:00:00.000Z",
     customer: { customer_code: "CUS_1" },
-    plan: { plan_code: "PLN_ours" },
+    plan: { plan_code: "PLN_pm" },
     metadata: { workspace_id: WS },
     ...data,
   },
+});
+
+describe("plans", () => {
+  it("prices a year as 10 months", () => {
+    expect(priceKobo("pro", "month")).toBe(800000);
+    expect(priceKobo("pro", "year")).toBe(8000000);
+    expect(priceKobo("max", "month")).toBe(2000000);
+    expect(priceKobo("max", "year")).toBe(20000000);
+  });
+
+  it("gives each plan its features", () => {
+    expect(hasFeature("free", "reports")).toBe(false);
+    expect(hasFeature("pro", "reports")).toBe(true);
+    expect(hasFeature("pro", "summary")).toBe(true);
+    expect(hasFeature("pro", "pdf")).toBe(false);
+    expect(hasFeature("pro", "quote_logo")).toBe(false);
+    expect(hasFeature("max", "pdf")).toBe(true);
+    expect(hasFeature("max", "reports")).toBe(true);
+  });
+
+  it("knows which plan a Paystack code is", () => {
+    expect(planOfCode("PLN_my", CODES)).toEqual({ plan: "max", period: "year" });
+    expect(planOfCode("PLN_other", CODES)).toBeNull();
+    expect(planOfCode(null, CODES)).toBeNull();
+  });
 });
 
 describe("Paystack signature", () => {
@@ -32,32 +58,35 @@ describe("Paystack signature", () => {
 });
 
 describe("paid until", () => {
-  it("is a month later plus 3 days, on the last day of a shorter month", () => {
+  it("is a month or a year later plus 3 days, on the last day of a shorter month", () => {
     expect(paidUntilAfter("2027-01-15T10:00:00.000Z")).toBe("2027-02-18T10:00:00.000Z");
     expect(paidUntilAfter("2027-01-31T10:00:00.000Z")).toBe("2027-03-03T10:00:00.000Z");
+    expect(paidUntilAfter("2027-01-15T10:00:00.000Z", "year")).toBe("2028-01-18T10:00:00.000Z");
   });
 });
 
 describe("reading Paystack events", () => {
-  it("a payment for our plan pays for the business", () => {
-    expect(readBillingEvent(charge(), "PLN_ours")).toEqual({ kind: "paid", workspaceId: WS, customerCode: "CUS_1", paidUntil: "2027-03-03T10:00:00.000Z" });
-    expect(readBillingEvent(charge({ metadata: JSON.stringify({ workspace_id: WS }) }), "PLN_ours")).toMatchObject({ workspaceId: WS });
-    expect(readBillingEvent(charge({ metadata: {} }), "PLN_ours")).toMatchObject({ kind: "paid", workspaceId: null });
+  it("a payment for one of our plans pays for that plan", () => {
+    expect(readBillingEvent(charge(), CODES)).toEqual({ kind: "paid", workspaceId: WS, customerCode: "CUS_1", plan: "pro", period: "month", paidUntil: "2027-03-03T10:00:00.000Z" });
+    expect(readBillingEvent(charge({ plan: { plan_code: "PLN_my" }, amount: priceKobo("max", "year") }), CODES)).toMatchObject({ plan: "max", period: "year" });
+    expect(readBillingEvent(charge({ metadata: JSON.stringify({ workspace_id: WS }) }), CODES)).toMatchObject({ workspaceId: WS });
+    expect(readBillingEvent(charge({ metadata: {} }), CODES)).toMatchObject({ kind: "paid", workspaceId: null });
   });
 
-  it("ignores other plans, smaller amounts, other currencies and failures", () => {
-    expect(readBillingEvent(charge({ plan: { plan_code: "PLN_other" } }), "PLN_ours").kind).toBe("ignore");
-    expect(readBillingEvent(charge({ amount: 100 }), "PLN_ours").kind).toBe("ignore");
-    expect(readBillingEvent(charge({ currency: "USD" }), "PLN_ours").kind).toBe("ignore");
-    expect(readBillingEvent(charge({ status: "failed" }), "PLN_ours").kind).toBe("ignore");
-    expect(readBillingEvent(charge({ metadata: { workspace_id: "not-a-uuid" } }), "PLN_ours")).toMatchObject({ workspaceId: null });
-    expect(readBillingEvent({ event: "invoice.payment_failed", data: {} }, "PLN_ours").kind).toBe("ignore");
-    expect(readBillingEvent(null, "PLN_ours").kind).toBe("ignore");
+  it("ignores other plans, too little money, other currencies and failures", () => {
+    expect(readBillingEvent(charge({ plan: { plan_code: "PLN_other" } }), CODES).kind).toBe("ignore");
+    expect(readBillingEvent(charge({ plan: { plan_code: "PLN_mm" } }), CODES).kind).toBe("ignore");
+    expect(readBillingEvent(charge({ amount: 100 }), CODES).kind).toBe("ignore");
+    expect(readBillingEvent(charge({ currency: "USD" }), CODES).kind).toBe("ignore");
+    expect(readBillingEvent(charge({ status: "failed" }), CODES).kind).toBe("ignore");
+    expect(readBillingEvent(charge({ metadata: { workspace_id: "not-a-uuid" } }), CODES)).toMatchObject({ workspaceId: null });
+    expect(readBillingEvent({ event: "invoice.payment_failed", data: {} }, CODES).kind).toBe("ignore");
+    expect(readBillingEvent(null, CODES).kind).toBe("ignore");
   });
 
   it("keeps the subscription, and notices a cancellation", () => {
-    const created = { event: "subscription.create", data: { subscription_code: "SUB_1", email_token: "tok", customer: { customer_code: "CUS_1" }, plan: { plan_code: "PLN_ours" } } };
-    expect(readBillingEvent(created, "PLN_ours")).toEqual({ kind: "subscribed", customerCode: "CUS_1", subscriptionCode: "SUB_1", emailToken: "tok" });
-    expect(readBillingEvent({ event: "subscription.not_renew", data: { subscription_code: "SUB_1" } }, "PLN_ours")).toEqual({ kind: "cancelled", subscriptionCode: "SUB_1" });
+    const created = { event: "subscription.create", data: { subscription_code: "SUB_1", email_token: "tok", customer: { customer_code: "CUS_1" }, plan: { plan_code: "PLN_mm" } } };
+    expect(readBillingEvent(created, CODES)).toEqual({ kind: "subscribed", customerCode: "CUS_1", subscriptionCode: "SUB_1", emailToken: "tok", plan: "max" });
+    expect(readBillingEvent({ event: "subscription.not_renew", data: { subscription_code: "SUB_1" } }, CODES)).toEqual({ kind: "cancelled", subscriptionCode: "SUB_1" });
   });
 });

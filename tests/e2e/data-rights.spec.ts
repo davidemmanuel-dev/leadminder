@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { setPlan } from "./database";
 import { expect, test } from "@playwright/test";
 import { registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
@@ -16,6 +17,8 @@ test("download the business's data, delete the business, then delete the account
   await page.getByLabel("Business name").fill("Ngozi Prints");
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
+  // PDF downloads are on Max (plans.spec.ts checks the lock).
+  setPlan(user.email, "max");
 
   // A client whose notes look like a spreadsheet formula.
   await page.goto("/contacts/new");

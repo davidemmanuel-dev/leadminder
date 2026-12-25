@@ -665,7 +665,10 @@ export type Database = {
       }
       workspace_billing: {
         Row: {
+          billing_period: string | null
           cancelled: boolean
+          gift: boolean
+          plan: string
           paid_until: string | null
           paystack_customer_code: string | null
           paystack_email_token: string | null
@@ -674,7 +677,10 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          billing_period?: string | null
           cancelled?: boolean
+          gift?: boolean
+          plan?: string
           paid_until?: string | null
           paystack_customer_code?: string | null
           paystack_email_token?: string | null
@@ -683,7 +689,10 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          billing_period?: string | null
           cancelled?: boolean
+          gift?: boolean
+          plan?: string
           paid_until?: string | null
           paystack_customer_code?: string | null
           paystack_email_token?: string | null
@@ -946,7 +955,10 @@ export type Database = {
       workspace_plan: {
         Args: { target_workspace_id: string }
         Returns: {
+          billing_period: string | null
           cancelled: boolean
+          gift: boolean
+          tier: string
           client_limit: number | null
           clients: number
           member_limit: number

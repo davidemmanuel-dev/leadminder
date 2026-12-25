@@ -22,6 +22,10 @@ insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) value
 insert into public.workspaces (id, name) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Alpha Studio'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Bravo Agency');
+-- The morning email is on Pro and Max (free businesses are checked in 18_plan_tiers).
+insert into public.workspace_billing (workspace_id, plan, paid_until) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'pro', now() + interval '1 month'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'pro', now() + interval '1 month');
 insert into public.workspace_members (workspace_id, user_id, role) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'owner'),
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555', 'member'),

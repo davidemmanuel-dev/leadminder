@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { setPlan } from "./database";
 import { registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
@@ -149,6 +150,8 @@ test("paste a list of names and numbers, with no spreadsheet", async ({ page }) 
 test("turn on the morning summary and see tomorrow's email", async ({ page }) => {
   const me = user("summary");
   await setUpWorkspace(page, me, "Chika Mornings");
+  // The morning email is on Pro and Max (plans.spec.ts checks the lock).
+  setPlan(me.email, "pro");
   await page.goto("/contacts/new");
   await page.getByLabel("Full name").fill("Ada Obi");
   await page.getByRole("group", { name: "When should you follow up?" }).getByText("Today", { exact: true }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { setPaid } from "./database";
+import { setPlan } from "./database";
 import { alert, pressAndConfirm, registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
@@ -26,8 +26,8 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   await ownerPage.getByLabel("Currency").selectOption("USD");
   await ownerPage.getByRole("button", { name: "Create business" }).click();
   await expect(ownerPage).toHaveURL("/today");
-  // Teams need the paid plan (plans.spec.ts checks the free plan's limit).
-  setPaid(owner.email);
+  // Teams need Pro or Max (plans.spec.ts checks the free plan's limit).
+  setPlan(owner.email, "pro");
 
   // 2. They invite a teammate and get a link to send.
   await ownerPage.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
