@@ -7,6 +7,7 @@ import { signIn } from "@/app/(auth)/actions";
 import { keepDraftFor } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
+import { Captcha } from "@/components/auth/captcha";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
@@ -68,6 +69,7 @@ export function LoginForm() {
           Forgot your password?
         </Link>
       </div>
+      <Captcha resetKey={state} />
       <SubmitButton pending={pending} pendingLabel="Signing in…">
         Sign in
       </SubmitButton>

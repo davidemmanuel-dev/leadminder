@@ -57,6 +57,21 @@ test.describe("route protection", () => {
 });
 
 test.describe("public pages", () => {
+  test("the health check says the app, sign-in and database are up, and shows no data", async ({ request }) => {
+    const response = await request.get("/api/health");
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({ ok: true, auth: true, database: true });
+    expect(Object.keys(body).sort()).toEqual(["auth", "checkedAt", "database", "ok"]);
+  });
+
+  test("search engines get the public pages only", async ({ request }) => {
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toContain("Disallow: /contacts");
+    expect(robots).toContain("Sitemap: https://leadminder.com.ng/sitemap.xml");
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://leadminder.com.ng/privacy</loc>");
+  });
+
   test("home page links to sign up and sign in", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Create your free account" }).first().click();

@@ -9,6 +9,9 @@ describe("browser protections", () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("connect-src 'self' https://abc.supabase.co wss://abc.supabase.co");
+    // The robot check on the sign-in pages may load and show its box.
+    expect(csp).toMatch(/script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/challenges\.cloudflare\.com/);
     expect(csp).not.toContain("unsafe-eval");
     const names = securityHeaders("https://abc.supabase.co").map((h) => h.key);
     expect(names).toEqual(expect.arrayContaining(["Strict-Transport-Security", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]));

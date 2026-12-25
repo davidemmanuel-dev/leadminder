@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
     "We've sent several emails recently. Please wait a few minutes before trying again.",
   over_request_rate_limit: "Too many attempts. Please wait a few minutes and try again.",
   email_address_invalid: "We can't send email to that address. Please use a different one.",
+  captcha_failed: "The security check didn't finish. Wait a moment, then try again.",
   signup_disabled: "New sign-ups are currently closed.",
   otp_expired: "That link has expired or was already used. Please request a new one.",
   session_not_found: "Your session has ended. Please sign in again.",
