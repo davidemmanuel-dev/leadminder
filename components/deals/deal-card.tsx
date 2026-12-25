@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StageName } from "@/components/deals/stage-names";
 import { MoveButton, MoveTo, type MovableDeal } from "@/components/deals/move-deal";
 import { Steps } from "@/components/deals/steps";
 import { PersonAvatar } from "@/components/look/person";
@@ -6,7 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import type { Deal } from "@/lib/deals/queries";
 import { formatDateOnly } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
-import { isOpenStage, nextStage, STAGE_LABELS } from "@/lib/validation/deal";
+import { isOpenStage, nextStage } from "@/lib/validation/deal";
 
 export const priceOf = (deal: Deal) => (deal.value ? formatMoney(deal.value, deal.currency) : null);
 
@@ -80,8 +81,8 @@ export function LaneCard({ deal, today }: DealCardProps) {
       <Extra deal={deal} today={today} />
       <div className="relative z-[1] flex gap-2 pt-3">
         {next && (
-          <MoveTo deal={movable(deal)} stage={next} label={`Move ${deal.title} to ${STAGE_LABELS[next]}`} className="pill min-w-0 flex-1">
-            {STAGE_LABELS[next]}
+          <MoveTo deal={movable(deal)} stage={next} nameStage className="pill min-w-0 flex-1">
+            <StageName stage={next} />
             <Icon name="forward" className="size-4" />
           </MoveTo>
         )}

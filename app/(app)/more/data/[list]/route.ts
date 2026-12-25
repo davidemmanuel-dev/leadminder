@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { exportFileName, toCsv } from "@/lib/export/csv";
 import { makePdf } from "@/lib/export/pdf";
 import { pdfView, type Sheet } from "@/lib/export/pdf-views";
+import { stageLabels } from "@/lib/deals/stage-names";
 import { formatDateOnly, todayIn } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspace } from "@/lib/workspace/current";
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/more/data/[l
     if (!asPdf) {
       return new NextResponse(toCsv(rows.header, rows.rows), { headers: fileHeaders("text/csv; charset=utf-8", exportFileName(name, list, today, "csv")) });
     }
-    const pdf = await makePdf({ business: name, title: TITLES[list], noun: NOUNS[list], date: formatDateOnly(today), logo: await logoBytes(supabase, logo_path), ...pdfView(list, rows, timezone) });
+    const pdf = await makePdf({ business: name, title: TITLES[list], noun: NOUNS[list], date: formatDateOnly(today), logo: await logoBytes(supabase, logo_path), ...pdfView(list, rows, timezone, stageLabels(membership.workspace.stage_names)) });
     return new NextResponse(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: "application/pdf" }), { headers: fileHeaders("application/pdf", exportFileName(name, list, today, "pdf")) });
   } catch {
     return new NextResponse("We couldn't make the file. Please try again.", { status: 500 });

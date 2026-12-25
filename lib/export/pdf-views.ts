@@ -10,7 +10,7 @@ import type { PdfColumn } from "@/lib/export/pdf";
 export type Sheet = { header: string[]; rows: (string | number | null)[][] };
 type Cell = string | number | null | undefined;
 type Get = (name: string) => Cell;
-type View = { columns: (PdfColumn & { value: (get: Get, timeZone: string) => string })[]; oneLineEach?: string };
+type View = { columns: (PdfColumn & { value: (get: Get, timeZone: string, stages: Record<Stage, string>) => string })[]; oneLineEach?: string };
 
 const text = (name: string) => (get: Get) => String(get(name) ?? "");
 
@@ -46,7 +46,7 @@ const VIEWS: Record<string, View> = {
       { label: "Deal", width: 3, value: text("Deal") },
       { label: "Client", width: 2.4, value: text("Client") },
       { label: "Value", width: 1.9, align: "right", value: money("Value", "Currency") },
-      { label: "Stage", width: 1.6, value: (get) => STAGE_LABELS[get("Stage") as Stage] ?? String(get("Stage") ?? "") },
+      { label: "Stage", width: 1.6, value: (get, _timeZone, stages) => stages[get("Stage") as Stage] ?? String(get("Stage") ?? "") },
       { label: "Expected close", width: 1.6, value: date("Expected close") },
       { label: "Looked after by", width: 2, value: text("Looked after by") },
     ],
@@ -78,7 +78,8 @@ const VIEWS: Record<string, View> = {
 };
 
 /** The columns and lines of a list's PDF, from the same rows as its CSV. */
-export function pdfView(list: string, sheet: Sheet, timeZone: string) {
+/** `stages`: the business's own stage names (lib/deals/stage-names.ts). */
+export function pdfView(list: string, sheet: Sheet, timeZone: string, stages: Record<Stage, string> = STAGE_LABELS) {
   const view = VIEWS[list];
   if (!view) throw new Error(`No PDF view for ${list}`);
   const index = new Map(sheet.header.map((name, i) => [name, i]));
@@ -91,7 +92,7 @@ export function pdfView(list: string, sheet: Sheet, timeZone: string) {
       if (seen.has(key)) continue;
       seen.add(key);
     }
-    rows.push(view.columns.map((column) => column.value(get, timeZone)));
+    rows.push(view.columns.map((column) => column.value(get, timeZone, stages)));
   }
   return { columns: view.columns.map(({ label, width, align }) => ({ label, width, align })), rows };
 }

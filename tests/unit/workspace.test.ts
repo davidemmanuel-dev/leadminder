@@ -12,7 +12,7 @@ import {
 
 const ws = (id: string): Membership => ({
   role: "member",
-  workspace: { id, name: id, currency: "NGN", timezone: "Africa/Lagos", logo_path: null },
+  workspace: { id, name: id, currency: "NGN", timezone: "Africa/Lagos", logo_path: null, business_type: "other", stage_names: {} },
 });
 
 describe("pickActiveMembership", () => {

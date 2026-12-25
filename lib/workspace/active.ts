@@ -10,6 +10,9 @@ export type WorkspaceSummary = {
   timezone: string;
   /** Where the logo is in the private "logos" bucket, if there is one. */
   logo_path: string | null;
+  /** What kind of business (lib/business/types.ts) and its own deal stage names. */
+  business_type: string;
+  stage_names: Record<string, unknown>;
 };
 
 export type Membership = { role: Role; workspace: WorkspaceSummary };

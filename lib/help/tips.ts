@@ -6,6 +6,7 @@ export const TIPS = {
   quotations: "A quotation lists what you will sell and the price, before the client pays. Make one from a deal or a client, then print it or save it as a PDF to send.",
   team: "Invite the people who sell with you. Owners and admins can change settings; members can work with clients and deals.",
   business: "These details go on your quotations and emails, so clients know who they are from.",
+  stages: "Rename the steps a deal goes through so they match how your business works. The board, deal pages and downloads all use your names.",
   messages: "Write the messages you send often, like a price list or a thank-you. Then send one on WhatsApp from any client in one tap.",
   prices: "Save what you sell once, with its price. On a quotation, tap Add from price list and it goes in with the price filled in.",
   summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",

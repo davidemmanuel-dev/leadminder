@@ -1,5 +1,6 @@
 import { STEP_COUNT, stepsTaken } from "@/lib/deals/stages";
-import { STAGE_LABELS, type Stage } from "@/lib/validation/deal";
+import { StageName } from "@/components/deals/stage-names";
+import type { Stage } from "@/lib/validation/deal";
 
 /** How far a deal has come, in short bars like WhatsApp's status, always with its words. */
 export function Steps({ stage }: { stage: Stage }) {
@@ -14,7 +15,7 @@ export function Steps({ stage }: { stage: Stage }) {
         ))}
       </span>
       <span className="num text-[13px] font-extrabold text-ink-2">
-        {STAGE_LABELS[stage]}
+        <StageName stage={stage} />
         {left > 0 && (
           <span className="font-semibold">
             {" "}

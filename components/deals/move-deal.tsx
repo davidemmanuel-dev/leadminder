@@ -9,8 +9,10 @@ import { SheetRow } from "@/components/ui/sheet-row";
 import { showToast } from "@/components/ui/toast";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { moveDeal } from "@/lib/deals/actions";
-import { STAGE_HINTS, STAGE_OPTIONS } from "@/lib/deals/stages";
-import { STAGE_LABELS, type Stage } from "@/lib/validation/deal";
+import { STAGE_HINTS } from "@/lib/deals/stages";
+import { stageOptions } from "@/lib/deals/stage-names";
+import { useStageLabels } from "@/components/deals/stage-names";
+import type { Stage } from "@/lib/validation/deal";
 
 export type MovableDeal = { id: string; title: string; stage: Stage; lostReason: string | null; client: string; amount: string | null };
 
@@ -36,17 +38,18 @@ async function move(deal: MovableDeal, stage: Stage, reason: string | null, clos
   const undo = () => send(deal.id, deal.stage, deal.lostReason, result.values?.clientWas);
   close?.();
   if (stage === "won") showWin({ title: deal.title, amount: deal.amount, client: deal.client, undo });
-  else showToast(result.message ?? `Moved to ${STAGE_LABELS[stage]}.`, undo);
+  else showToast(result.message ?? "Moved.", undo);
   return null;
 }
 
 /** One tap to a certain stage. */
-export function MoveTo({ deal, stage, children, className = "pill", label }: { deal: MovableDeal; stage: Stage; children: React.ReactNode; className?: string; label?: string }) {
+export function MoveTo({ deal, stage, children, className = "pill", label, nameStage = false }: { deal: MovableDeal; stage: Stage; children: React.ReactNode; className?: string; label?: string; /** Say "Move {deal} to {stage}" to screen readers. */ nameStage?: boolean }) {
   const [pending, startTransition] = useTransition();
+  const labels = useStageLabels();
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={label ?? (nameStage ? `Move ${deal.title} to ${labels[stage]}` : undefined)}
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
@@ -84,6 +87,7 @@ export function MoveButton({ deal, children, className = "pill" }: { deal: Movab
 const REASONS = ["No budget", "Chose someone else", "Stopped replying", "Wrong time"];
 
 function MoveSheet({ deal, onClose }: { deal: MovableDeal; onClose: () => void }) {
+  const labels = useStageLabels();
   const [losing, setLosing] = useState(false);
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -144,7 +148,7 @@ function MoveSheet({ deal, onClose }: { deal: MovableDeal; onClose: () => void }
       <h2 className="look-title pb-2 wrap-anywhere">Move {deal.title}</h2>
       {alert}
       <div className="-mx-3 flex flex-col gap-0.5">
-        {STAGE_OPTIONS.map(({ value, label, dot }) => (
+        {stageOptions(labels).map(({ value, label, dot }) => (
           <SheetRow
             key={value}
             lead={<Dot colour={dot} />}

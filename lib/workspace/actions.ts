@@ -6,16 +6,17 @@ import type { FormState } from "@/lib/auth/form-state";
 import { requireUser } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
 import { readFields, toFieldErrors } from "@/lib/validation/auth";
-import { idSchema, invitationTokenSchema, workspaceSchema } from "@/lib/validation/workspace";
+import { BUSINESS_PRESETS } from "@/lib/business/types";
+import { idSchema, invitationTokenSchema, newWorkspaceSchema } from "@/lib/validation/workspace";
 import { ACTIVE_WORKSPACE_COOKIE, PENDING_INVITE_COOKIE } from "./active";
 import { activeWorkspaceCookieOptions } from "./current";
 import { workspaceErrorMessage } from "./errors";
 
 /** Creates a business workspace with the caller as owner. The form then opens it (thenOpen). */
 export async function createWorkspace(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = readFields(formData, ["name", "currency", "timezone"] as const);
-  const values = { name: raw.name ?? "", currency: raw.currency ?? "", timezone: raw.timezone ?? "" };
-  const parsed = workspaceSchema.safeParse(raw);
+  const raw = readFields(formData, ["name", "currency", "timezone", "businessType"] as const);
+  const values = { name: raw.name ?? "", currency: raw.currency ?? "", timezone: raw.timezone ?? "", businessType: raw.businessType ?? "" };
+  const parsed = newWorkspaceSchema.safeParse({ ...raw, businessType: raw.businessType || undefined });
   if (!parsed.success) {
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
   }
@@ -34,6 +35,12 @@ export async function createWorkspace(_prev: FormState, formData: FormData): Pro
     }
     return { status: "error", message: workspaceErrorMessage(error), values };
   }
+
+  // Starter words for this kind of business. The business is made already, so a hiccup here
+  // only means LeadMinder's usual words: the owner can still change them in Settings.
+  const preset = BUSINESS_PRESETS[parsed.data.businessType];
+  await supabase.from("workspaces").update({ business_type: parsed.data.businessType, stage_names: preset.stageNames }).eq("id", data);
+  await supabase.from("message_templates").insert(preset.messages.map((message) => ({ workspace_id: data, ...message })));
 
   (await cookies()).set(ACTIVE_WORKSPACE_COOKIE, data, activeWorkspaceCookieOptions);
   return { status: "success" };
