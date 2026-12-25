@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StageName } from "@/components/deals/stage-names";
 import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -132,6 +133,7 @@ function MoreInList({ stage, total }: { stage: Stage; total: StageTotal }) {
   if ((stage !== "won" && stage !== "lost") || total.count <= BOARD_CLOSED_LIMIT) return null;
   return (
     <Link href={dealsHref({ stage })} className="link inline-flex min-h-11 items-center text-[15px]">
+      {/* Only for Won and Lost, whose names never change. */}
       See all {total.count} {STAGE_LABELS[stage].toLowerCase()} deals
     </Link>
   );
@@ -192,7 +194,7 @@ async function Lanes({ workspaceId, totals, today }: BoardProps) {
               <div className="flex items-center gap-2 px-2 pt-1.5">
                 <Dot colour={STAGE_DOTS[stage]} />
                 <h2 id={headingId} className="look-name num">
-                  {STAGE_LABELS[stage]} ({total.count})
+                  <StageName stage={stage} /> ({total.count})
                 </h2>
                 <span className="small num ml-auto text-right font-bold text-ink-2">{stageValue(total)}</span>
               </div>
@@ -225,7 +227,13 @@ function StageChips({ chosen, totals, totalDeals }: StageChipsProps) {
     <nav aria-label="Filter by stage" className="chip-row -mx-4 sm:-mx-6">
       {[undefined, ...STAGES].map((stage) => (
         <Link key={stage ?? "all"} href={dealsHref({ stage })} aria-current={chosen === stage ? "page" : undefined} className="look-chip num inline-flex items-center">
-          {stage ? `${STAGE_LABELS[stage]} ${totals[stage].count}` : `All ${totalDeals}`}
+          {stage ? (
+            <>
+              <StageName stage={stage} /> {totals[stage].count}
+            </>
+          ) : (
+            `All ${totalDeals}`
+          )}
         </Link>
       ))}
     </nav>

@@ -1,3 +1,4 @@
+import { BUSINESS_TYPES, RENAMABLE_STAGES, STAGE_NAME_MAX } from "@/lib/business/types";
 import { z } from "zod";
 import { emailSchema } from "@/lib/validation/auth";
 
@@ -52,6 +53,11 @@ export const workspaceSchema = z.object({
     .refine(isKnownTimeZone, "Choose a time zone from the list."),
 });
 
+/** Making a business: its settings plus what kind of business it is (lib/business/types.ts). */
+export const newWorkspaceSchema = workspaceSchema.extend({
+  businessType: z.enum(BUSINESS_TYPES, { error: "Choose the kind of business." }).default("other"),
+});
+
 export const invitationSchema = z.object({
   email: emailSchema,
   role: z.enum(["admin", "member"], { error: "Choose a role." }),
@@ -97,3 +103,29 @@ export function looksLike(head: Uint8Array, ext: string) {
   if (ext === "webp") return starts(0x52, 0x49, 0x46, 0x46) && head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50;
   return false;
 }
+
+/** The kind of business and its own names for the five open stages. A blank name means LeadMinder's. */
+const stageName = z
+  .string()
+  .trim()
+  .max(STAGE_NAME_MAX, `Use no more than ${STAGE_NAME_MAX} characters.`)
+  .optional()
+  .transform((value) => value || undefined);
+
+export const businessWordsSchema = z
+  .object({
+    businessType: z.enum(BUSINESS_TYPES, { error: "Choose the kind of business." }),
+    ...Object.fromEntries(RENAMABLE_STAGES.map((stage) => [stage, stageName])) as Record<(typeof RENAMABLE_STAGES)[number], typeof stageName>,
+  })
+  .superRefine((data, ctx) => {
+    // Two stages with the same name would be confusing on the board.
+    const seen = new Map<string, string>();
+    for (const stage of RENAMABLE_STAGES) {
+      const name = data[stage]?.toLowerCase();
+      if (!name) continue;
+      if (seen.has(name) || name === "won" || name === "lost") {
+        ctx.addIssue({ code: "custom", path: [stage], message: "Each stage needs its own name." });
+      }
+      seen.set(name, stage);
+    }
+  });

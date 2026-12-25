@@ -6,7 +6,8 @@ import { z } from "zod";
 import type { FormState } from "@/lib/auth/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { toFieldErrors } from "@/lib/validation/auth";
-import { DEAL_FIELDS, dealSchema, moveDealSchema, STAGE_LABELS, toDealRow } from "@/lib/validation/deal";
+import { stageLabels } from "@/lib/deals/stage-names";
+import { DEAL_FIELDS, dealSchema, moveDealSchema, toDealRow } from "@/lib/validation/deal";
 import { requireWorkspace } from "@/lib/workspace/current";
 
 // Deals always go into, and are changed only within, the workspace the server
@@ -129,6 +130,7 @@ export async function moveDeal(_prev: FormState, formData: FormData): Promise<Fo
   const putBack = clientWas && stage !== "won" ? await undoCustomer(supabase, membership.workspace.id, data[0].contact_id, clientWas) : false;
 
   refresh();
+  const STAGE_LABELS = stageLabels(membership.workspace.stage_names);
   if (putBack && clientWas) return { status: "success", message: `Back to ${STAGE_LABELS[stage]}. The client is ${clientWas === "lead" ? "a new lead" : "inactive"} again.` };
   return { status: "success", values: before ? { clientWas: before } : undefined, message: `“${data[0].title}” moved to ${STAGE_LABELS[parsed.data.stage]}.` };
 }

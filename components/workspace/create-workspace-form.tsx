@@ -2,15 +2,18 @@
 
 import { useActionState } from "react";
 import { useDraft } from "@/components/drafts";
+import { ChoiceField } from "@/components/ui/choice-field";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
+import { BUSINESS_PRESETS, BUSINESS_TYPES } from "@/lib/business/types";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from "@/lib/validation/workspace";
 import { createWorkspace } from "@/lib/workspace/actions";
 import { thenOpen } from "./enter-workspace";
 
+const businessOptions = BUSINESS_TYPES.map((type) => ({ value: type, label: BUSINESS_PRESETS[type].label, hint: BUSINESS_PRESETS[type].hint }));
 const currencyOptions = CURRENCY_OPTIONS.map((c) => ({ value: c.code, label: c.label }));
 const createAndOpen = thenOpen(createWorkspace, "/today");
 
@@ -31,6 +34,13 @@ export function CreateWorkspaceForm({ timeZones }: { timeZones: string[] }) {
         maxLength={100}
         defaultValue={state.values?.name}
         error={errors.name}
+      />
+      <ChoiceField
+        name="businessType"
+        label="What kind of business?"
+        options={businessOptions}
+        defaultValue={state.values?.businessType || ""}
+        error={errors.businessType}
       />
       <SelectField
         name="currency"

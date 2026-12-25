@@ -22,6 +22,7 @@ export const STAGE_DOTS: Record<Stage, string> = {
   lost: "var(--clay-300)",
 };
 
+/** LeadMinder's own stage names; a business's own come from stageOptions() in lib/deals/stage-names.ts. */
 export const STAGE_OPTIONS = STAGES.map((value) => ({ value, label: STAGE_LABELS[value], dot: STAGE_DOTS[value] }));
 
 /** From first hello to won: how many steps there are, and how many this deal has taken. */

@@ -64,6 +64,7 @@ async function SettingsContent() {
 
         <SettingsGroup id="business" title="Your business">
           <SettingsRow href="/more/business" icon="business" label="Business details" hint="Name, phone, logo, currency and time zone" />
+          <SettingsRow href="/more/stages" icon="pipeline" label="Business type and stages" hint="Your kind of business and your own deal stage names" />
           <SettingsRow href="/team" icon="team" label="Team" hint={people === 1 ? "Just you. Invite people to help" : `${people} people. Invite or change roles`} />
           <SettingsRow href="/more/summary" icon="morning" label="Morning summary" hint={summary.enabled ? `An email at ${clockLabel(summary.sendAt)}` : "Off. A short email of the day's work"} />
         </SettingsGroup>
