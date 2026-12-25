@@ -88,11 +88,54 @@ export type Database = {
           },
         ]
       }
+      client_fields: {
+        Row: {
+          choices: string[]
+          created_at: string
+          id: string
+          kind: string
+          label: string
+          position: number
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choices?: string[]
+          created_at?: string
+          id?: string
+          kind: string
+          label: string
+          position?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          choices?: string[]
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string
+          position?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_fields_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           company_name: string | null
           created_at: string
           created_by: string | null
+          details: Json
           email: string | null
           full_name: string
           id: string
@@ -101,6 +144,7 @@ export type Database = {
           owner_id: string | null
           phone: string | null
           source: string | null
+          tags: string[]
           updated_at: string
           workspace_id: string
         }
@@ -109,6 +153,7 @@ export type Database = {
           company_name?: string | null
           created_at?: string
           created_by?: string | null
+          details?: Json
           email?: string | null
           full_name: string
           id?: string
@@ -117,6 +162,7 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           source?: string | null
+          tags?: string[]
           updated_at?: string
           workspace_id: string
         }
@@ -124,6 +170,7 @@ export type Database = {
           company_name?: string | null
           created_at?: string
           created_by?: string | null
+          details?: Json
           email?: string | null
           full_name?: string
           id?: string
@@ -132,6 +179,7 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           source?: string | null
+          tags?: string[]
           updated_at?: string
           workspace_id?: string
         }

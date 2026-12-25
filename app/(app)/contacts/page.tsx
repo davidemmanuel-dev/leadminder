@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTags } from "@/lib/clients/field-queries";
 import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -36,6 +37,7 @@ function contactsHref(filters: Partial<ContactFilters>) {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.status) params.set("status", filters.status);
+  if (filters.tag) params.set("tag", filters.tag);
   if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   const query = params.toString();
   return query ? `/contacts?${query}` : "/contacts";
@@ -66,13 +68,13 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
   const { id: workspaceId, name: businessName, timezone, currency } = membership.workspace;
   const callingCode = callingCodeForCurrency(currency);
   const raw = await searchParams;
-  const filters = contactFiltersSchema.parse({ q: first(raw.q), status: first(raw.status), page: first(raw.page) });
-  const [{ contacts, total }, counts] = await Promise.all([listContacts(workspaceId, filters), countContacts(workspaceId, filters.q)]);
+  const filters = contactFiltersSchema.parse({ q: first(raw.q), status: first(raw.status), tag: first(raw.tag), page: first(raw.page) });
+  const [{ contacts, total }, counts, tags] = await Promise.all([listContacts(workspaceId, filters), countContacts(workspaceId, filters.q), listTags(workspaceId)]);
   // The figures on top count everyone, even while searching.
   const totals = filters.q ? await countContacts(workspaceId, undefined) : counts;
   const nextFollowUps = await listNextFollowUps(workspaceId, contacts.map((c) => c.id));
   const now = nowIn(timezone);
-  const isFiltered = Boolean(filters.q || filters.status);
+  const isFiltered = Boolean(filters.q || filters.status || filters.tag);
   const empty = total === 0 && !isFiltered;
   // Just imported: everyone added from that moment on is briefly highlighted.
   const importedAt = Date.parse(first(raw.imported) ?? "");
@@ -120,7 +122,7 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
               {CHIPS.map(({ label, status }) => (
                 <Link
                   key={label}
-                  href={contactsHref({ q: filters.q, status })}
+                  href={contactsHref({ q: filters.q, status, tag: filters.tag })}
                   aria-current={filters.status === status ? "page" : undefined}
                   className="look-chip num inline-flex items-center"
                 >
@@ -128,6 +130,25 @@ async function ContactsContent({ searchParams }: Pick<PageProps<"/contacts">, "s
                 </Link>
               ))}
             </nav>
+            {tags.length > 0 && (
+              <nav aria-label="Filter by tag" className="chip-row pt-0">
+                {tags.slice(0, 20).map((tag) => {
+                  const chosen = filters.tag?.toLowerCase() === tag.toLowerCase();
+                  return (
+                    <Link
+                      key={tag}
+                      href={contactsHref({ q: filters.q, status: filters.status, tag: chosen ? undefined : tag })}
+                      aria-current={chosen ? "page" : undefined}
+                      aria-label={chosen ? `Tag ${tag}, chosen. Tap to show every tag` : `Only clients tagged ${tag}`}
+                      className="look-chip inline-flex items-center gap-1.5"
+                    >
+                      # {tag}
+                      {chosen && <Icon name="close" className="size-3.5" />}
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
 
             {/* The chips already show the numbers; this says them aloud after a search. */}
             <p className="sr-only" aria-live="polite">

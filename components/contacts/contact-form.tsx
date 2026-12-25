@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { DetailFields } from "@/components/clients/detail-fields";
+import { TagsField } from "@/components/clients/tags-field";
 import { SourceField } from "@/components/contacts/source-field";
 import { useDraft } from "@/components/drafts";
 import { PersonAvatar } from "@/components/look/person";
@@ -15,6 +17,7 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
 import { useTyped } from "@/components/ui/use-typed";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
+import type { ClientField } from "@/lib/clients/fields";
 import { firstName } from "@/lib/format/name";
 import { groupPhone } from "@/lib/format/typing";
 import { LIFECYCLE_DOTS, LIFECYCLE_LABELS, LIFECYCLES } from "@/lib/validation/contact";
@@ -31,13 +34,19 @@ type ContactFormProps = {
   cancelHref: string;
   /** The business's date, when adding someone new: asks when to follow up, and tucks away the optional details. */
   newOn?: string;
+  /** The business's extra details (Settings > Client details), and the client's answers. */
+  fields?: ClientField[];
+  details?: Record<string, unknown>;
+  /** The client's tags, and the tags already used in the business. */
+  tags?: string[];
+  tagSuggestions?: string[];
 };
 
 const FIRST_CHOICES = [{ value: "0", label: "Today" }, ...NEXT_CHOICES, { value: "none", label: "Not now" }];
 const lifecycleOptions = LIFECYCLES.map((value) => ({ value, label: LIFECYCLE_LABELS[value], dot: LIFECYCLE_DOTS[value] }));
 
 /** Like saving a contact on a phone: the card fills in as you type. */
-export function ContactForm({ action, defaults = {}, contactId, teammates, submitLabel, cancelHref, newOn }: ContactFormProps) {
+export function ContactForm({ action, defaults = {}, contactId, teammates, submitLabel, cancelHref, newOn, fields = [], details = {}, tags = [], tagSuggestions = [] }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const draft = useDraft("client");
   const errors = state.fieldErrors ?? {};
@@ -52,6 +61,16 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
   const source = <SourceField defaultValue={value("source")} error={errors.source} />;
   const status = <ChoiceField name="lifecycle" label="Status" options={lifecycleOptions} defaultValue={value("lifecycle") || "lead"} error={errors.lifecycle} />;
   const company = <Field name="companyName" label="Company (optional)" autoComplete="off" maxLength={200} defaultValue={value("companyName")} error={errors.companyName} />;
+  // After a refused save, the boxes keep what was typed; otherwise the saved answers.
+  const answers = Object.fromEntries(fields.map((field) => [`detail-${field.id}`, state.values?.[`detail-${field.id}`] ?? (typeof details[field.id] === "string" ? (details[field.id] as string) : "")]));
+  const typedTags = state.values?.tags !== undefined ? state.values.tags.split("\n").filter(Boolean) : tags;
+  const extras = (
+    <>
+      <TagsField defaultValue={typedTags} suggestions={tagSuggestions} error={errors.tags} />
+      <DetailFields fields={fields} values={answers} errors={errors} />
+    </>
+  );
+  const extrasError = Boolean(errors.tags || Object.keys(errors).some((key) => key.startsWith("detail-")));
   const owner =
     teammates.length > 1 ? (
       <SelectField name="ownerId" label="Looked after by" options={teammateOptions("Nobody yet", teammates)} defaultValue={value("ownerId")} error={errors.ownerId} />
@@ -138,12 +157,13 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
         <>
           <ChoiceField name="followUp" label="When should you follow up?" options={FIRST_CHOICES} defaultValue={firstFollowUp} onChoose={setFollowUp} />
           {source}
-          <Fold label="More details (optional)" open={Boolean(errors.email || errors.companyName || errors.ownerId || errors.lifecycle)}>
+          <Fold label="More details (optional)" open={Boolean(errors.email || errors.companyName || errors.ownerId || errors.lifecycle || extrasError)}>
             <div className="space-y-5">
               {email}
               {company}
               {status}
               {owner}
+              {extras}
             </div>
           </Fold>
           <SaveBar pending={pending} submitLabel={submitLabel}>
@@ -165,6 +185,7 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
             {company}
           </div>
           {owner}
+          {extras}
           <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
         </>
       )}
