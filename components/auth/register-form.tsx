@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { resendConfirmation, signUp } from "@/app/(auth)/actions";
+import { resendConfirmation, signUp, verifySignupCode } from "@/app/(auth)/actions";
+import { CodeInput } from "@/components/auth/code-input";
+import { ResendCode } from "@/components/auth/resend-code";
+import { SpamTip } from "@/components/auth/spam-tip";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -71,31 +74,30 @@ export function RegisterForm() {
   );
 }
 
+/** After sign-up: the 6-digit code from the email confirms the address and signs them in. */
 function CheckYourEmail({ message, email }: { message: string; email: string }) {
-  const [state, formAction, pending] = useActionState(resendConfirmation, initialFormState);
+  const [state, formAction, pending] = useActionState(verifySignupCode, initialFormState);
   return (
     <div className="space-y-5">
       <FormAlert tone="success">
         <p className="font-extrabold">Check your email</p>
         <p className="mt-1">{message}</p>
       </FormAlert>
-      <p className="look-body text-ink-2">
-        Can&apos;t find it? Check your spam folder, or send it again.
-      </p>
-      <form action={formAction} className="space-y-3">
+      <form action={formAction} className="space-y-5" noValidate>
+        {state.status === "error" && state.message && <FormAlert tone="error">{state.message}</FormAlert>}
         <input type="hidden" name="email" value={email} />
-        {state.message && (
-          <FormAlert tone={state.status === "error" ? "error" : "info"}>{state.message}</FormAlert>
-        )}
-        <SubmitButton pending={pending} pendingLabel="Sending…" variant="secondary">
-          Resend confirmation email
+        <CodeInput error={state.fieldErrors?.code} />
+        <SubmitButton pending={pending} pendingLabel="Checking…">
+          Confirm my email
         </SubmitButton>
       </form>
+      <SpamTip />
+      <ResendCode email={email} action={resendConfirmation} />
       <p className="look-body text-center text-ink-2">
-        Confirmed already?{" "}
-        <Link href="/login" className="link inline-flex min-h-11 items-center">
-          Sign in
-        </Link>
+        Wrong email?{" "}
+        <a href="/register" className="link inline-flex min-h-11 items-center">
+          Start again
+        </a>
       </p>
     </div>
   );

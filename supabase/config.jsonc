@@ -270,7 +270,8 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      // LeadMinder: 5 minutes (CODE_MINUTES in lib/validation/auth.ts). Set the same in the hosted project.
+      "otp_expiry": 300,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -283,8 +284,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // No custom templates: the hosted project can only use Supabase's default emails until it has
-      // custom SMTP, so local and CI tests use the same ones. See docs/setup.md.
+      // Sign-up and reset emails carry a 6-digit code, not a link. Paste the same files into the hosted
+      // project (Authentication > Emails > Templates); that needs custom SMTP. See docs/email-codes.md.
+      "template": {
+        "confirmation": {
+          "subject": "Your LeadMinder code to confirm your email",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Your LeadMinder code to reset your password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

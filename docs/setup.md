@@ -121,7 +121,7 @@ Once SMTP is set up, these templates add LeadMinder wording and links that work 
 
 ### 4. Email delivery (SMTP)
 
-The built-in sender is for testing: it is heavily rate-limited and may only deliver to your own team's addresses. Before anyone else signs up, configure a custom SMTP provider (Authentication → Emails → SMTP Settings). This needs an account with an email provider, which the owner chooses.
+The built-in sender is for testing: it is heavily rate-limited and may only deliver to your own team's addresses. Before anyone else signs up, configure a custom SMTP provider (Authentication → Emails → SMTP Settings). LeadMinder uses Resend; the full steps, DNS records and code email templates are in `docs/email-codes.md`.
 
 ### 5. Morning summary email (needs owner approval first)
 

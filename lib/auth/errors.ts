@@ -5,7 +5,7 @@ export const GENERIC_AUTH_ERROR = "Something went wrong on our side. Please try 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "That email and password don't match. Check them and try again.",
   email_not_confirmed:
-    "Please confirm your email address first. Check your inbox for the link we sent you.",
+    "Please confirm your email address first. Create your account again with the same email and we'll send you a new code.",
   weak_password:
     "That password is too easy to guess. Try a longer one, mixing words, numbers or symbols.",
   same_password: "Your new password must be different from your current one.",
@@ -23,6 +23,9 @@ const MESSAGES: Record<string, string> = {
  * Turns a Supabase Auth error into a message that is safe and helpful to show.
  * Raw error text is never shown, because it can be technical or reveal details.
  */
+/** A wrong, used or expired code. Supabase answers the same for each, and for unknown emails too. */
+export const WRONG_CODE = "That code is wrong or has expired. Check the latest email, or send a new code.";
+
 export function authErrorMessage(error: AuthErrorLike): string {
   if (!error) return GENERIC_AUTH_ERROR;
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code];
