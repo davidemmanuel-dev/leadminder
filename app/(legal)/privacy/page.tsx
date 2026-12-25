@@ -43,10 +43,14 @@ export default function PrivacyPage() {
       <h3>About your business</h3>
       <ul>
         <li>Its name, phone number, email, address, logo, currency and time zone, and who is on your team and in which role.</li>
+        <li>Its plan and until when it is paid. If you pay for a plan, Paystack gives us a customer and subscription reference. Your card or bank details go to Paystack and never reach us.</li>
+        <li>If you use Pay now: the bank, the account name and the last 4 digits of the account your customers pay into. The full account number goes to Paystack, which keeps it.</li>
       </ul>
       <h3>What you put into LeadMinder</h3>
       <ul>
-        <li>Clients and leads (names, phone numbers, emails, notes), follow-ups, deals, quotations, ready-made messages, and the history LeadMinder keeps of changes.</li>
+        <li>Clients and leads (names, phone numbers, emails, notes, tags, birthdays without the year, extra details), follow-ups, deals, quotations, products and prices, ready-made messages, and the history LeadMinder keeps of changes.</li>
+        <li>What people send through your business&apos;s client form (their name, phone number, the email if you ask for it, and their message). For this, your business is the controller, as for your other clients.</li>
+        <li>When a customer pays a quotation with Pay now: the email they give, and Paystack&apos;s payment reference and date. Their card or bank details go only to Paystack.</li>
       </ul>
       <h3>Collected automatically</h3>
       <ul>
@@ -94,6 +98,14 @@ export default function PrivacyPage() {
           You can turn the morning summary off at any time.
         </li>
         <li>
+          <strong>Payments</strong> (your plan, and Pay now if you use it): because they are needed for our agreement with you. Payment records are kept as
+          long as the law on accounts and tax requires.
+        </li>
+        <li>
+          <strong>The robot check</strong> on sign-up, sign-in, password reset and client forms: because we have a legitimate interest in stopping fake
+          accounts and spam.
+        </li>
+        <li>
           <strong>Google sign-in</strong>, if you use it: with your consent, which you can withdraw by removing LeadMinder from your Google account.
         </li>
       </ul>
@@ -112,7 +124,15 @@ export default function PrivacyPage() {
           <strong>Google</strong>, only if you choose to sign in with Google.
         </li>
         <li>
-          <strong>An email service</strong> that sends account and summary emails.
+          <strong>Resend</strong> sends account, invitation and morning summary emails.
+        </li>
+        <li>
+          <strong>Paystack</strong> (Nigeria) takes payments for plans, and payments your customers make with Pay now, and checks the bank account you
+          add. Paystack handles card and bank details under its own privacy policy.
+        </li>
+        <li>
+          <strong>Cloudflare</strong> runs the robot check (Turnstile). It looks at signals from your browser to tell people from robots, and is not
+          used to track you.
         </li>
       </ul>
       <p>
@@ -123,8 +143,9 @@ export default function PrivacyPage() {
 
       <h2>Sending information outside Nigeria</h2>
       <p>
-        Our providers store information in the European Union. The EU&apos;s data protection law gives a level of protection comparable to Nigerian law,
-        and our providers commit to standard data protection terms. We will only move information to other countries with similar safeguards, as the
+        Your information is stored in the European Union, whose data protection law gives a level of protection comparable to Nigerian law. Paystack
+        keeps payment details in Nigeria. Resend (emails) and Cloudflare (the robot check) may handle the little they need in the United States and
+        other countries, and all our providers commit to standard data protection terms. We will only move information to other countries with similar safeguards, as the
         Nigeria Data Protection Act requires.
       </p>
 
