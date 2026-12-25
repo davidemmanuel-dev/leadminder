@@ -12,7 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { summaryEmail, type Summary } from "../_shared/summary-email.ts";
 
 /** Where the button in the email leads, unless APP_URL says otherwise. Not a secret. */
-const LIVE_SITE = "https://leadminder.vercel.app";
+const LIVE_SITE = "https://leadminder.com.ng";
 
 type Payload = Summary & { workspaceId: string; userId: string; email: string };
 
