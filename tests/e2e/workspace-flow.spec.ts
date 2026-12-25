@@ -30,8 +30,8 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
   setPlan(owner.email, "pro");
 
   // 2. They invite a teammate and get a link to send.
-  await ownerPage.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
-  await ownerPage.getByRole("main").getByRole("link", { name: /^Business/ }).click();
+  // Business (reached from the business badge) lists Team; Settings holds personal things only.
+  await ownerPage.goto("/business");
   await ownerPage.getByRole("main").getByRole("link", { name: /^Team (Just you|\d+ people)/ }).click();
   await expect(ownerPage.getByText("You are an owner")).toBeVisible();
   await ownerPage.getByLabel("Email address").fill(teammate.email);
