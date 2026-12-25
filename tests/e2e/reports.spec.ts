@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setPlan } from "./database";
 import { choose, registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
@@ -9,10 +10,16 @@ if (process.env.CI && !hasLocalSupabase) {
 test.skip(!hasLocalSupabase, "Needs the local Supabase stack (MAILPIT_URL)");
 
 test("Reports shows money won, deals, new clients and where they come from", async ({ page }) => {
-  await registerAndConfirm(page, { name: "Funmi Owner", email: `reports-${Date.now()}@example.com`, password: "reports-password-123" });
+  const email = `reports-${Date.now()}@example.com`;
+  await registerAndConfirm(page, { name: "Funmi Owner", email, password: "reports-password-123" });
   await page.getByLabel("Business name").fill("Funmi Bakes");
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
+
+  // Reports are on Pro and Max: Free sees what they do and the way to the plans.
+  await page.goto("/reports");
+  await expect(page.getByRole("heading", { name: "See how your business is doing" })).toBeVisible();
+  setPlan(email, "pro");
 
   // An empty business: nothing yet, said plainly.
   await page.goto("/reports");

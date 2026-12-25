@@ -1,5 +1,7 @@
 "use server";
 
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { FormState } from "@/lib/auth/form-state";
@@ -18,6 +20,7 @@ export async function saveSummarySetting(input: { enabled: boolean; sendAt: stri
   const { enabled, sendAt } = parsed.data;
   const { user, membership } = await requireWorkspace("/more/summary");
   const { id: workspaceId, timezone } = membership.workspace;
+  if (enabled && !hasFeature(await getTier(workspaceId), "summary")) return { status: "error", message: "The morning email is on Pro and Max. See the Plan page." };
   const supabase = await createClient();
 
   // Update first, then add: the database lets people change only these two columns.
@@ -44,6 +47,7 @@ export async function saveSummarySetting(input: { enabled: boolean; sendAt: stri
 /** Emails the person their summary as it is right now. */
 export async function sendTestSummary(): Promise<FormState> {
   const { user, membership } = await requireWorkspace("/more/summary");
+  if (!hasFeature(await getTier(membership.workspace.id), "summary")) return { status: "error", message: "The morning email is on Pro and Max. See the Plan page." };
   const supabase = await createClient();
   const { error } = await supabase.functions.invoke("morning-summary", { body: { workspaceId: membership.workspace.id } });
   if (!error) return { status: "success", message: `Test summary sent to ${user.email}.` };

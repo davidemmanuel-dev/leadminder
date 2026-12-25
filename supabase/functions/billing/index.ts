@@ -7,10 +7,11 @@
 // - by the app, with the signed-in user's own token, to start paying ("checkout") or to change
 //   the card or cancel ("manage"). Only owners and admins of that business may.
 //
-// Secrets (docs/payments.md): PAYSTACK_SECRET_KEY, PAYSTACK_PLAN_CODE. APP_URL is optional.
+// Secrets (docs/payments.md): PAYSTACK_SECRET_KEY and the four plan codes PAYSTACK_PLAN_PRO_MONTH,
+// PAYSTACK_PLAN_PRO_YEAR, PAYSTACK_PLAN_MAX_MONTH, PAYSTACK_PLAN_MAX_YEAR. APP_URL is optional.
 // PAYSTACK_API_URL is only for trying it out locally against a stand-in.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { isPaystackSignature, PLAN_PRICE_KOBO, readBillingEvent } from "../_shared/billing.ts";
+import { isPaystackSignature, priceKobo, readBillingEvent, type PlanCodes } from "../_shared/billing.ts";
 
 const LIVE_SITE = "https://leadminder.com.ng";
 
@@ -20,6 +21,12 @@ const env = (name: string) => {
   return value;
 };
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status });
+const planCodes = (): PlanCodes => ({
+  pro_month: Deno.env.get("PAYSTACK_PLAN_PRO_MONTH"),
+  pro_year: Deno.env.get("PAYSTACK_PLAN_PRO_YEAR"),
+  max_month: Deno.env.get("PAYSTACK_PLAN_MAX_MONTH"),
+  max_year: Deno.env.get("PAYSTACK_PLAN_MAX_YEAR"),
+});
 
 async function paystack(path: string, init: RequestInit = {}) {
   const response = await fetch(`${Deno.env.get("PAYSTACK_API_URL") ?? "https://api.paystack.co"}${path}`, {
@@ -34,7 +41,7 @@ async function paystack(path: string, init: RequestInit = {}) {
 }
 
 async function handleEvent(admin: SupabaseClient, raw: string) {
-  const update = readBillingEvent(JSON.parse(raw), env("PAYSTACK_PLAN_CODE"));
+  const update = readBillingEvent(JSON.parse(raw), planCodes());
   if (update.kind === "ignore") return reply(200, { ok: true });
 
   if (update.kind === "paid") {
@@ -46,11 +53,17 @@ async function handleEvent(admin: SupabaseClient, raw: string) {
     }
     // Not found yet: answer with an error so Paystack sends it again later.
     if (!workspaceId) return reply(409, { error: "unknown_customer" });
-    const { data: current } = await admin.from("workspace_billing").select("paid_until").eq("workspace_id", workspaceId).maybeSingle();
-    // Never moves the date back, so a repeated or late message changes nothing.
-    const paidUntil = current?.paid_until && current.paid_until > update.paidUntil ? current.paid_until : update.paidUntil;
+    const { data: current } = await admin.from("workspace_billing").select("paid_until, plan, gift").eq("workspace_id", workspaceId).maybeSingle();
+    // On the same plan the date never moves back, so a repeated or late message changes nothing.
+    // A new plan (or the end of the thank-you gift) starts from this payment.
+    const samePlan = current && !current.gift && current.plan === update.plan;
+    const paidUntil = samePlan && current.paid_until && current.paid_until > update.paidUntil ? current.paid_until : update.paidUntil;
     const { error } = await admin.from("workspace_billing").upsert({
       workspace_id: workspaceId,
+      plan: update.plan,
+      billing_period: update.period,
+      gift: false,
+      cancelled: false,
       paid_until: paidUntil,
       paystack_customer_code: update.customerCode,
       updated_at: new Date().toISOString(),
@@ -60,6 +73,17 @@ async function handleEvent(admin: SupabaseClient, raw: string) {
   }
 
   if (update.kind === "subscribed") {
+    // Changing plan: the old subscription is stopped, so nobody pays twice.
+    const { data: before } = await admin
+      .from("workspace_billing")
+      .select("paystack_subscription_code, paystack_email_token")
+      .eq("paystack_customer_code", update.customerCode)
+      .maybeSingle();
+    if (before?.paystack_subscription_code && before.paystack_subscription_code !== update.subscriptionCode && before.paystack_email_token) {
+      await paystack("/subscription/disable", { method: "POST", body: JSON.stringify({ code: before.paystack_subscription_code, token: before.paystack_email_token }) }).catch((problem) =>
+        console.error(problem instanceof Error ? problem.message : "Could not stop the old subscription"),
+      );
+    }
     const { data, error } = await admin
       .from("workspace_billing")
       .update({ paystack_subscription_code: update.subscriptionCode, paystack_email_token: update.emailToken, cancelled: false, updated_at: new Date().toISOString() })
@@ -83,14 +107,15 @@ async function handleUser(admin: SupabaseClient, request: Request) {
   const token = request.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";
   const { data: auth } = await admin.auth.getUser(token);
   if (!auth.user?.email) return reply(401, { error: "unauthorized" });
-  const { action, workspaceId } = await request.json().catch(() => ({}));
+  const { action, workspaceId, plan, period } = await request.json().catch(() => ({}));
   if (typeof workspaceId !== "string" || (action !== "checkout" && action !== "manage")) return reply(400, { error: "bad_request" });
+  if (action === "checkout" && (!["pro", "max"].includes(plan) || !["month", "year"].includes(period))) return reply(400, { error: "bad_request" });
 
   const { data: member } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
   if (!member || !["owner", "admin"].includes(member.role)) return reply(403, { error: "not_authorized" });
   const { data: billing } = await admin
     .from("workspace_billing")
-    .select("paid_until, cancelled, paystack_subscription_code")
+    .select("paid_until, cancelled, gift, plan, billing_period, paystack_subscription_code")
     .eq("workspace_id", workspaceId)
     .maybeSingle();
   const paid = Boolean(billing?.paid_until && new Date(billing.paid_until) > new Date());
@@ -102,14 +127,17 @@ async function handleUser(admin: SupabaseClient, request: Request) {
     return reply(200, { url: data.link });
   }
 
-  if (paid && !billing?.cancelled) return reply(409, { error: "already_paid" });
+  // Already on exactly this plan and paying: nothing to buy.
+  if (paid && !billing?.cancelled && !billing?.gift && billing?.plan === plan && billing?.billing_period === period) return reply(409, { error: "already_paid" });
+  const code = planCodes()[`${plan as "pro" | "max"}_${period as "month" | "year"}`];
+  if (!code) throw new Error("Missing setting: plan code");
   const data = await paystack("/transaction/initialize", {
     method: "POST",
     body: JSON.stringify({
       email: auth.user.email,
-      amount: PLAN_PRICE_KOBO,
+      amount: priceKobo(plan, period),
       currency: "NGN",
-      plan: env("PAYSTACK_PLAN_CODE"),
+      plan: code,
       callback_url: `${site}/more/plan?paid=1`,
       metadata: { workspace_id: workspaceId },
     }),

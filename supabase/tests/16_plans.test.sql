@@ -1,6 +1,6 @@
 -- Proves the plan rules: a business's plan is private to it and nobody can make their own
 -- business paid; the free plan stops at 50 clients and 1 person; the paid plan has no client
--- limit and stops at 5 people (members and open invitations together); and nothing is taken
+-- limit and stops at 3 people on Pro (members and open invitations together); and nothing is taken
 -- away when a business goes back to free.
 -- Runs with `npx supabase test db` (in CI against a temporary database).
 begin;
@@ -79,7 +79,7 @@ set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 
 select is(
   (select row(paid, clients, client_limit, people, member_limit)::text from public.workspace_plan('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')),
-  '(t,60,,1,5)', 'A paid business has no client limit and room for 5 people'
+  '(t,60,,1,3)', 'A Pro business has no client limit and room for 3 people'
 );
 select is(
   (select paid_until > now() from public.workspace_billing where workspace_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
@@ -94,12 +94,12 @@ select lives_ok(
   'A paid business adds clients past 50'
 );
 select lives_ok(
-  $$ select i.* from generate_series(1, 4) g, lateral public.create_invitation('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'p' || g || '@example.com', 'member') i $$,
-  'A paid business invites up to 4 teammates (5 people)'
+  $$ select i.* from generate_series(1, 2) g, lateral public.create_invitation('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'p' || g || '@example.com', 'member') i $$,
+  'A Pro business invites up to 2 teammates (3 people)'
 );
 select throws_ok(
   $$ select * from public.create_invitation('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'cara@example.com', 'member') $$,
-  'P0001', 'plan_member_limit', 'The 6th person is refused on the paid plan'
+  'P0001', 'plan_member_limit', 'The 4th person is refused on Pro'
 );
 
 -- When the paid time runs out, nothing is taken away; the business just can't add more.

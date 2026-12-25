@@ -1,21 +1,29 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { TopBar } from "@/components/look/top-bar";
-import { PlanButton } from "@/components/plans/plan-buttons";
+import { ManageButton, UpgradeButton } from "@/components/plans/plan-buttons";
 import { BackLink } from "@/components/ui/back-link";
 import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { TitleTip } from "@/components/ui/title-tip";
 import { ArrivalToast } from "@/components/ui/toast";
 import { TIPS } from "@/lib/help/tips";
-import { getPlan } from "@/lib/plans/queries";
+import { getPlan, type Plan } from "@/lib/plans/queries";
 import { requireWorkspace } from "@/lib/workspace/current";
-import { FREE_CLIENTS, FREE_PEOPLE, PAID_PEOPLE, PLAN_PRICE_NAIRA } from "@/supabase/functions/_shared/billing";
+import { FREE_CLIENTS, FREE_PEOPLE, PLANS, type BillingPeriod, type Tier } from "@/supabase/functions/_shared/billing";
 
 export const metadata: Metadata = { title: "Plan" };
 
-const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
-const PRICE = `₦${PLAN_PRICE_NAIRA.toLocaleString("en-NG")}`;
+const PAGE = "mx-auto max-w-[960px] px-4 pt-2 pb-8 sm:px-6";
+const naira = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
+const TIER_NAMES: Record<Tier, string> = { free: "Free", pro: "Pro", max: "Max" };
+
+const PERKS: Record<Tier, string[]> = {
+  free: [`${FREE_CLIENTS} clients`, `${FREE_PEOPLE} person`, "Clients, deals, follow-ups and quotations", "Spreadsheet downloads"],
+  pro: ["As many clients as you like", `Up to ${PLANS.pro.people} people`, "Everything in Free", "Reports", "Morning summary email"],
+  max: ["As many clients as you like", `Up to ${PLANS.max.people} people`, "Everything in Pro", "Your logo on quotations", "PDF downloads of your lists"],
+};
 
 export default function PlanPage({ searchParams }: PageProps<"/more/plan">) {
   return (
@@ -39,13 +47,14 @@ export default function PlanPage({ searchParams }: PageProps<"/more/plan">) {
 async function PlanContent({ searchParams }: Pick<PageProps<"/more/plan">, "searchParams">) {
   const { membership } = await requireWorkspace("/more/plan");
   const { id, name, timezone } = membership.workspace;
-  const [plan, { paid: arrived }] = await Promise.all([getPlan(id), searchParams]);
+  const [plan, { paid: arrived, period: asked }] = await Promise.all([getPlan(id), searchParams]);
+  const period: BillingPeriod = asked === "year" ? "year" : "month";
   const canChange = membership.role !== "member";
-  const until = plan.paid_until ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: timezone }).format(new Date(plan.paid_until)) : null;
+  const until = plan.paid_until ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: timezone }).format(new Date(plan.paid_until)) : null;
 
   return (
     <>
-      {arrived && <ArrivalToast params={["paid"]} text={plan.paid ? "Thank you! You're on the paid plan." : "Thank you! We're confirming your payment. It can take a minute."} />}
+      {arrived && <ArrivalToast params={["paid"]} text={plan.paid && !plan.gift ? `Thank you! You're on ${TIER_NAMES[plan.tier]}.` : "Thank you! We're confirming your payment. It can take a minute."} />}
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
         <BackLink href="/business">Business</BackLink>
@@ -53,50 +62,85 @@ async function PlanContent({ searchParams }: Pick<PageProps<"/more/plan">, "sear
           <TitleTip title="Plan" tip={TIPS.plan} />
         </div>
 
-        <section aria-labelledby="current-plan" className="mt-4 rounded-[20px] border border-line bg-surface p-5">
+        <section aria-label={`Your plan: ${TIER_NAMES[plan.tier]}`} className="mt-4 rounded-[20px] border border-line bg-surface p-5">
           <p className="small font-bold text-ink-2">{name} is on</p>
-          <h2 id="current-plan" className="look-headline">{plan.paid ? "The paid plan" : "The free plan"}</h2>
-          {plan.paid && until && (
-            <p className="look-body pt-1 text-ink-2">
-              {plan.cancelled ? `Cancelled. It stays paid until ${until}, then goes back to free. Nothing is deleted.` : `Renews by itself around ${until}.`}
-            </p>
-          )}
-          <ul className="mt-5 flex flex-col gap-4">
+          <h2 className="look-headline">{TIER_NAMES[plan.tier]}</h2>
+          {plan.paid && until && <p className="look-body pt-1 text-ink-2">{statusLine(plan, until)}</p>}
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
             <Usage label="Clients" used={plan.clients} most={plan.client_limit} />
             <Usage label="People in your team" used={plan.people} most={plan.member_limit} />
           </ul>
-          {plan.paid && canChange && (
+          {plan.paid && !plan.gift && canChange && (
             <div className="mt-5">
-              <PlanButton kind="manage" label="Change card or cancel" />
+              <ManageButton />
             </div>
           )}
         </section>
 
-        {(!plan.paid || plan.cancelled) && (
-          <section aria-labelledby="paid-plan" className="mt-4 rounded-[20px] border border-line bg-surface p-5">
-            <h2 id="paid-plan" className="look-name">The paid plan</h2>
-            <p className="pt-1">
-              <span className="look-headline num">{PRICE}</span> <span className="text-ink-2">a month</span>
-            </p>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              <Perk>As many clients as you like (free: {FREE_CLIENTS})</Perk>
-              <Perk>Up to {PAID_PEOPLE} people in your team (free: {FREE_PEOPLE})</Perk>
-              <Perk>Everything else you have now</Perk>
-              <Perk>Cancel any time. If you stop, nothing is deleted.</Perk>
-            </ul>
-            <div className="mt-5">
-              {canChange ? (
-                <PlanButton kind="upgrade" label={plan.paid ? `Keep paying, ${PRICE} a month` : `Upgrade for ${PRICE} a month`} />
-              ) : (
-                <p className="look-body text-ink-2">Ask the owner of {name} to upgrade.</p>
-              )}
-            </div>
-          </section>
-        )}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="look-heading px-1 text-ink-2">Choose a plan</h2>
+          <nav aria-label="How often to pay" className="segments sm:min-w-[300px]">
+            <Link href="/more/plan" aria-current={period === "month" ? "page" : undefined} className="segment">
+              Monthly
+            </Link>
+            <Link href="/more/plan?period=year" aria-current={period === "year" ? "page" : undefined} className="segment">
+              Yearly: 2 months free
+            </Link>
+          </nav>
+        </div>
 
-        <p className="small px-1 pt-5 pb-8 text-ink-2">Payments are made on Paystack&apos;s secure page, by card, bank transfer or USSD. LeadMinder never sees your card.</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          {(["free", "pro", "max"] as const).map((tier) => (
+            <PlanCard key={tier} tier={tier} period={period} plan={plan} canChange={canChange} businessName={name} />
+          ))}
+        </div>
+
+        <p className="small px-1 pt-5 text-ink-2">Payments are made on Paystack&apos;s secure page, by card, bank transfer or USSD. LeadMinder never sees your card. Cancel any time; nothing is deleted when a plan ends.</p>
       </main>
     </>
+  );
+}
+
+function statusLine(plan: Plan, until: string) {
+  if (plan.gift) return `Max is free until ${until}, as a thank-you for being one of the first. Choose a plan before then to keep everything.`;
+  if (plan.cancelled) return `Cancelled. It stays on ${TIER_NAMES[plan.tier]} until ${until}, then goes back to Free. Nothing is deleted.`;
+  return `Paid ${plan.billing_period === "year" ? "yearly" : "monthly"}. Renews by itself around ${until}.`;
+}
+
+function PlanCard({ tier, period, plan, canChange, businessName }: { tier: Tier; period: BillingPeriod; plan: Plan; canChange: boolean; businessName: string }) {
+  const current = plan.tier === tier && (tier === "free" || plan.gift || plan.billing_period === period || plan.cancelled);
+  const price = tier === "free" ? 0 : PLANS[tier].price[period];
+  const paying = plan.paid && !plan.gift && !plan.cancelled && plan.tier === tier;
+  return (
+    <section aria-labelledby={`plan-${tier}`} className={`flex flex-col rounded-[20px] border bg-surface p-5 ${tier === "pro" ? "border-ink" : "border-line"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 id={`plan-${tier}`} className="look-name">{TIER_NAMES[tier]}</h3>
+        {tier === "pro" && <span className="look-chip -my-1.5">Most popular</span>}
+      </div>
+      <p className="pt-2">
+        <span className="look-headline num">{naira(price)}</span> <span className="text-ink-2">{tier === "free" ? "for ever" : period === "year" ? "a year" : "a month"}</span>
+      </p>
+      {tier !== "free" && period === "year" && <p className="small text-ink-2">{naira(PLANS[tier].price.month)} a month would be {naira(PLANS[tier].price.month * 12)} a year</p>}
+      <ul className="mt-4 flex flex-1 flex-col gap-2.5">
+        {PERKS[tier].map((perk) => (
+          <li key={perk} className="flex items-start gap-2.5">
+            <Icon name="tick" className="mt-0.5 size-5 shrink-0" />
+            <span>{perk}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5">
+        {tier === "free" ? (
+          plan.tier === "free" ? <p className="look-body font-semibold">Your plan</p> : <p className="small text-ink-2">Where a business goes when it stops paying. Nothing is deleted.</p>
+        ) : current && !plan.gift ? (
+          <p className="look-body font-semibold">Your plan</p>
+        ) : canChange ? (
+          <UpgradeButton plan={tier} period={period} main={tier === "pro"} label={paying ? `Switch to ${period === "year" ? "yearly" : "monthly"}` : `Choose ${TIER_NAMES[tier]}`} />
+        ) : (
+          <p className="small text-ink-2">Ask the owner of {businessName} to choose a plan.</p>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -113,15 +157,6 @@ function Usage({ label, used, most }: { label: string; used: number; most: numbe
           <div className="h-full rounded-full bg-green-700" style={{ width: `${Math.round(share * 100)}%` }} />
         </div>
       )}
-    </li>
-  );
-}
-
-function Perk({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2.5">
-      <Icon name="tick" className="mt-0.5 size-5 shrink-0" />
-      <span>{children}</span>
     </li>
   );
 }

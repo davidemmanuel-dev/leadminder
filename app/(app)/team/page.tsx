@@ -142,7 +142,11 @@ async function TeamContent() {
         <Section id="invite" title="Invite someone">
           {full ? (
             <PlanNotice>
-              {plan.paid ? `Your team is full: the paid plan has room for ${plan.member_limit} people, counting open invitations.` : "The free plan is for one person. Upgrade to invite up to 4 people to help you."}
+              {plan.tier === "max"
+                ? `Your team is full: Max has room for ${plan.member_limit} people, counting open invitations.`
+                : plan.tier === "pro"
+                  ? `Your team is full: Pro has room for ${plan.member_limit} people, counting open invitations. Max has room for 10.`
+                  : "The free plan is for one person. Pro lets 3 people work together, and Max 10."}
             </PlanNotice>
           ) : (
             <>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/back-link";
@@ -31,9 +33,10 @@ export default function PrintPage({ params }: PageProps<"/quotations/[id]/print"
 async function Preview({ params }: Pick<PageProps<"/quotations/[id]/print">, "params">) {
   const { id } = await params;
   const { membership } = await requireWorkspace(`/quotations/${id}/print`);
-  const [quotation, business] = await Promise.all([getQuotation(membership.workspace.id, id), getBusiness(membership.workspace.id)]);
+  const [quotation, business, tier] = await Promise.all([getQuotation(membership.workspace.id, id), getBusiness(membership.workspace.id), getTier(membership.workspace.id)]);
   if (!quotation) notFound();
-  const logo = await logoUrl(business.logo_path);
+  // Your logo on quotations is on Max; the business name shows on every plan.
+  const logo = hasFeature(tier, "quote_logo") ? await logoUrl(business.logo_path) : null;
   const money = (amount: string) => formatMoney(amount, quotation.currency);
 
   return (

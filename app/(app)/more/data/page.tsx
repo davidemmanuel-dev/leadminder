@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { TIPS } from "@/lib/help/tips";
 import { Suspense } from "react";
 import { Page } from "@/components/look/page";
@@ -41,6 +44,7 @@ async function DataContent() {
   const { membership } = await requireWorkspace("/more/data");
   const { name } = membership.workspace;
   const canDownload = membership.role !== "member";
+  const pdf = hasFeature(await getTier(membership.workspace.id), "pdf");
 
   return (
     <Page {...PAGE} business={name}>
@@ -64,10 +68,17 @@ async function DataContent() {
                 </div>
                 {/* Plain links: the browser saves the file. */}
                 <div className="flex gap-2 pl-[54px] sm:pl-0">
-                  <a href={`/more/data/${list}?format=pdf`} download className="pill" aria-label={`Download ${label.toLowerCase()} as PDF`}>
-                    <Icon name="pdf" className="size-4" />
-                    PDF
-                  </a>
+                  {pdf ? (
+                    <a href={`/more/data/${list}?format=pdf`} download className="pill" aria-label={`Download ${label.toLowerCase()} as PDF`}>
+                      <Icon name="pdf" className="size-4" />
+                      PDF
+                    </a>
+                  ) : (
+                    <Link href="/more/plan" className="pill" aria-label={`PDF on Max: see plans to download ${label.toLowerCase()} as PDF`}>
+                      <Icon name="pdf" className="size-4" />
+                      PDF on Max
+                    </Link>
+                  )}
                   <a href={`/more/data/${list}`} download className="pill" aria-label={`Download ${label.toLowerCase()} as a spreadsheet (CSV)`}>
                     <Icon name="import" className="size-4" />
                     Spreadsheet

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { FeatureLocked } from "@/components/plans/feature-locked";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DeskHeader, StatCard } from "@/components/desk/desk";
@@ -41,6 +44,22 @@ async function Reports({ searchParams }: Pick<PageProps<"/reports">, "searchPara
   const { id, name, currency } = membership.workspace;
   const { period: asked } = await searchParams;
   const period: Period = isPeriod(asked) ? asked : "this_month";
+  if (!hasFeature(await getTier(id), "reports")) {
+    return (
+      <>
+        <TopBar current="/more" business={name} />
+        <main id="content" className={PAGE}>
+          <div className="lg:hidden">
+            <BackLink href="/business">Business</BackLink>
+          </div>
+          <DeskHeader title="Reports" tip={TIPS.reports} description={name} />
+          <FeatureLocked feature="reports" title="See how your business is doing">
+            Money won each month compared with the month before, how many deals you win, new clients and where they come from.
+          </FeatureLocked>
+        </main>
+      </>
+    );
+  }
   const report = await getReport(id, period);
   const dates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const range = `${dates.format(Date.parse(report.starts))} to ${dates.format(Date.parse(report.ends))}`;

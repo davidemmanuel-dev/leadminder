@@ -65,7 +65,7 @@ async function BusinessHub() {
 
         <SettingsGroup id="people" title="Your business">
           <SettingsRow href="/more/business" icon="business" label="Business details" hint="Name, phone, logo, currency and time zone" />
-          <SettingsRow href="/more/plan" icon="plan" label="Plan" hint={plan.paid ? "Paid plan" : `Free plan: ${plan.clients} of ${plan.client_limit} clients used`} />
+          <SettingsRow href="/more/plan" icon="plan" label="Plan" hint={plan.tier === "free" ? `Free: ${plan.clients} of ${plan.client_limit} clients used` : `${plan.tier === "max" ? "Max" : "Pro"}${plan.gift ? ", free for now as a thank-you" : ""}`} />
           <SettingsRow href="/team" icon="team" label="Team" hint={teammates.length === 1 ? "Just you. Invite people to help" : `${teammates.length} people. Invite or change roles`} />
         </SettingsGroup>
       </main>

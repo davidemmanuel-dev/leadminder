@@ -13,14 +13,15 @@ function sql(statement: string, variables: Record<string, string>) {
   return execFileSync("psql", args, { input: statement, encoding: "utf8" }).trim();
 }
 
-/** Puts every business created by this person on the paid plan for a month (or takes it away). */
-export function setPaid(ownerEmail: string, paid = true) {
+/** Puts every business created by this person on Pro or Max for a month, or back on Free. */
+export function setPlan(ownerEmail: string, plan: "free" | "pro" | "max") {
   sql(
-    `insert into public.workspace_billing (workspace_id, paid_until)
-     select w.id, now() + (case when :'paid' = 'yes' then interval '1 month' else interval '-1 day' end)
+    `insert into public.workspace_billing (workspace_id, plan, billing_period, paid_until)
+     select w.id, case when :'plan' = 'max' then 'max' else 'pro' end, 'month',
+            now() + (case when :'plan' = 'free' then interval '-1 day' else interval '1 month' end)
      from public.workspaces w join auth.users u on u.id = w.created_by where lower(u.email) = lower(:'email')
-     on conflict (workspace_id) do update set paid_until = excluded.paid_until;`,
-    { email: ownerEmail, paid: paid ? "yes" : "no" },
+     on conflict (workspace_id) do update set plan = excluded.plan, billing_period = excluded.billing_period, paid_until = excluded.paid_until, gift = false;`,
+    { email: ownerEmail, plan },
   );
 }
 

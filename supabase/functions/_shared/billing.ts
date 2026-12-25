@@ -1,14 +1,40 @@
 // Plan rules and Paystack messages, shared by the app and the billing Edge Function.
 // Runs in Node and Deno, so it may not import app code.
 
-export const PLAN_PRICE_NAIRA = 8000;
-/** Paystack counts money in kobo. */
-export const PLAN_PRICE_KOBO = PLAN_PRICE_NAIRA * 100;
+export type Tier = "free" | "pro" | "max";
+export type PaidTier = Exclude<Tier, "free">;
+export type BillingPeriod = "month" | "year";
+export type Feature = "reports" | "summary" | "quote_logo" | "pdf";
+
+/** Prices in naira. A year costs 10 months: 2 months free. */
+export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number> }> = {
+  pro: { name: "Pro", people: 3, price: { month: 8000, year: 80000 } },
+  max: { name: "Max", people: 10, price: { month: 20000, year: 200000 } },
+};
 export const FREE_CLIENTS = 50;
 export const FREE_PEOPLE = 1;
-export const PAID_PEOPLE = 5;
 /** Days a paid business keeps going after its renewal date while a payment is retried. */
 export const GRACE_DAYS = 3;
+
+/** The lowest plan that has each feature. */
+export const FEATURE_PLAN: Record<Feature, PaidTier> = { reports: "pro", summary: "pro", quote_logo: "max", pdf: "max" };
+const RANK: Record<Tier, number> = { free: 0, pro: 1, max: 2 };
+
+export function hasFeature(tier: Tier, feature: Feature) {
+  return RANK[tier] >= RANK[FEATURE_PLAN[feature]];
+}
+
+export function isTier(value: unknown): value is Tier {
+  return value === "free" || value === "pro" || value === "max";
+}
+
+/** Paystack counts money in kobo. */
+export function priceKobo(plan: PaidTier, period: BillingPeriod) {
+  return PLANS[plan].price[period] * 100;
+}
+
+/** The Paystack plan codes, one per plan and period, from the function's secrets. */
+export type PlanCodes = Record<`${PaidTier}_${BillingPeriod}`, string | undefined>;
 
 /** Whether a webhook really came from Paystack: HMAC-SHA512 of the raw body with the secret key. */
 export async function isPaystackSignature(rawBody: string, signature: string | null, secretKey: string): Promise<boolean> {
@@ -24,21 +50,21 @@ export async function isPaystackSignature(rawBody: string, signature: string | n
   return difference === 0;
 }
 
-/** A month after the payment, plus the grace days. */
-export function paidUntilAfter(paidAt: string): string {
+/** A month (or a year) after the payment, plus the grace days. */
+export function paidUntilAfter(paidAt: string, period: BillingPeriod = "month"): string {
   const date = new Date(paidAt);
   if (Number.isNaN(date.getTime())) throw new Error("Bad payment date");
   const day = date.getUTCDate();
   date.setUTCDate(1);
-  date.setUTCMonth(date.getUTCMonth() + 1);
+  date.setUTCMonth(date.getUTCMonth() + (period === "year" ? 12 : 1));
   const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
   date.setUTCDate(Math.min(day, last) + GRACE_DAYS);
   return date.toISOString();
 }
 
 export type BillingUpdate =
-  | { kind: "paid"; workspaceId: string | null; customerCode: string; paidUntil: string }
-  | { kind: "subscribed"; customerCode: string; subscriptionCode: string; emailToken: string | null }
+  | { kind: "paid"; workspaceId: string | null; customerCode: string; plan: PaidTier; period: BillingPeriod; paidUntil: string }
+  | { kind: "subscribed"; customerCode: string; subscriptionCode: string; emailToken: string | null; plan: PaidTier }
   | { kind: "cancelled"; subscriptionCode: string }
   | { kind: "ignore" };
 
@@ -59,29 +85,40 @@ function workspaceOf(metadata: unknown): string | null {
   return id && UUID.test(id) ? id.toLowerCase() : null;
 }
 
+/** Which of our plans a Paystack plan code is, if any. */
+export function planOfCode(code: string | null, codes: PlanCodes): { plan: PaidTier; period: BillingPeriod } | null {
+  if (!code) return null;
+  for (const [key, value] of Object.entries(codes)) {
+    if (value && value === code) {
+      const [plan, period] = key.split("_") as [PaidTier, BillingPeriod];
+      return { plan, period };
+    }
+  }
+  return null;
+}
+
 /**
- * What a Paystack event means for a business. Only payments for our plan count, at our price
- * or more, in naira. Anything else is ignored.
+ * What a Paystack event means for a business. Only payments for one of our plans count, at that
+ * plan's price or more, in naira. Anything else is ignored.
  */
-export function readBillingEvent(event: unknown, planCode: string): BillingUpdate {
+export function readBillingEvent(event: unknown, codes: PlanCodes): BillingUpdate {
   if (!event || typeof event !== "object") return { kind: "ignore" };
   const { event: name, data } = event as { event?: unknown; data?: Record<string, unknown> };
   if (!data || typeof data !== "object") return { kind: "ignore" };
   const customer = (data.customer ?? {}) as Record<string, unknown>;
-  const plan = (data.plan ?? {}) as Record<string, unknown>;
+  const ours = planOfCode(text(((data.plan ?? {}) as Record<string, unknown>).plan_code), codes);
   const customerCode = text(customer.customer_code);
-  const samePlan = text(plan.plan_code) === planCode;
 
   if (name === "charge.success") {
     const paidAt = text(data.paid_at) ?? text(data.paidAt) ?? text(data.created_at);
-    if (!samePlan || !customerCode || !paidAt || data.status !== "success" || data.currency !== "NGN") return { kind: "ignore" };
-    if (typeof data.amount !== "number" || data.amount < PLAN_PRICE_KOBO) return { kind: "ignore" };
-    return { kind: "paid", workspaceId: workspaceOf(data.metadata), customerCode, paidUntil: paidUntilAfter(paidAt) };
+    if (!ours || !customerCode || !paidAt || data.status !== "success" || data.currency !== "NGN") return { kind: "ignore" };
+    if (typeof data.amount !== "number" || data.amount < priceKobo(ours.plan, ours.period)) return { kind: "ignore" };
+    return { kind: "paid", workspaceId: workspaceOf(data.metadata), customerCode, ...ours, paidUntil: paidUntilAfter(paidAt, ours.period) };
   }
   if (name === "subscription.create") {
     const subscriptionCode = text(data.subscription_code);
-    if (!samePlan || !customerCode || !subscriptionCode) return { kind: "ignore" };
-    return { kind: "subscribed", customerCode, subscriptionCode, emailToken: text(data.email_token) };
+    if (!ours || !customerCode || !subscriptionCode) return { kind: "ignore" };
+    return { kind: "subscribed", customerCode, subscriptionCode, emailToken: text(data.email_token), plan: ours.plan };
   }
   if (name === "subscription.disable" || name === "subscription.not_renew") {
     const subscriptionCode = text(data.subscription_code);
