@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { waitForEmailLink } from "./mailpit";
+import { waitForEmailCode } from "./mailpit";
 
 /**
  * Finds one of our alert messages by its text. Matching on text matters because
@@ -9,7 +9,12 @@ export function alert(page: Page, text: string) {
   return page.getByRole("alert").filter({ hasText: text });
 }
 
-/** Registers a new account and opens its confirmation link (needs the local Supabase stack). */
+/** Types an emailed code into the six boxes (filling the first box spreads it, like a phone's autofill). */
+export async function enterCode(page: Page, code: string) {
+  await page.getByLabel("Digit 1 of 6").fill(code);
+}
+
+/** Registers a new account and confirms it with the emailed code (needs the local Supabase stack). */
 export async function registerAndConfirm(page: Page, user: { name: string; email: string; password: string }) {
   await page.goto("/register");
   await page.getByLabel("Full name").fill(user.name);
@@ -19,7 +24,8 @@ export async function registerAndConfirm(page: Page, user: { name: string; email
   await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
-  await page.goto(await waitForEmailLink(user.email, "confirm"));
+  await enterCode(page, await waitForEmailCode(user.email, "confirm"));
+  await page.getByRole("button", { name: "Confirm my email" }).click();
 }
 
 /** Presses a button that asks first, then says yes. */

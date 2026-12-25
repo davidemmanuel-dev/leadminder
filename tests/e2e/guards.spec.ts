@@ -120,7 +120,7 @@ test.describe("public pages", () => {
   test("forgot password validates the email", async ({ page }) => {
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill("nope");
-    await page.getByRole("button", { name: "Send reset link" }).click();
+    await page.getByRole("button", { name: "Send me a code" }).click();
     await expect(page.getByText("Enter a valid email address")).toBeVisible();
   });
 });

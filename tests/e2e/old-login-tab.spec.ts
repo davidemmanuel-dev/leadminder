@@ -39,8 +39,8 @@ test("old sign-in, register and reset tabs still work after signing in on anothe
   await register.getByRole("button", { name: "Create account" }).click();
   await expect(register.getByText("Please fix the highlighted fields.")).toBeVisible();
   await forgot.getByLabel("Email").fill(user.email);
-  await forgot.getByRole("button", { name: /reset/i }).click();
-  await expect(forgot.getByText(/If an account exists/)).toBeVisible();
+  await forgot.getByRole("button", { name: "Send me a code" }).click();
+  await expect(forgot.getByText(/If that email has an account/)).toBeVisible();
 
   // The first tab is still signed in.
   await page.getByRole("link", { name: "Deals", exact: true }).click();

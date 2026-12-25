@@ -55,6 +55,29 @@ export const signInSchema = z.object({
 
 export const emailOnlySchema = z.object({ email });
 
+/** How long an emailed code works. Keep in step with otp_expiry in supabase/config.jsonc and the hosted project. */
+export const CODE_MINUTES = 5;
+export const CODE_LENGTH = 6;
+
+/** The 6-digit code from a sign-up or password reset email. Spaces and dashes from pasting are ignored. */
+const code = z
+  .string({ error: "Enter the 6-digit code from the email." })
+  .transform((value) => value.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from the email."));
+
+export const verifyCodeSchema = z.object({ email, code });
+
+/** Resetting a forgotten password: the emailed code and the new password twice. */
+export const resetWithCodeSchema = z
+  .object({ email, code, password: newPassword, confirmPassword })
+  .refine(passwordsMatch, {
+    ...mismatch,
+    when: ({ value }) => {
+      const typed = value as { password?: unknown; confirmPassword?: unknown };
+      return typeof typed.password === "string" && typeof typed.confirmPassword === "string";
+    },
+  });
+
 export const newPasswordSchema = z
   .object({ password: newPassword, confirmPassword })
   .refine(passwordsMatch, mismatch);

@@ -1,26 +1,34 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { authErrorMessage } from "@/lib/auth/errors";
+import { authErrorMessage, WRONG_CODE } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
 import { DEFAULT_SIGNED_IN_PATH, safeNextPath } from "@/lib/auth/redirect";
 import { TERMS_VERSION } from "@/lib/legal/info";
 import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import {
+  CODE_MINUTES,
   emailOnlySchema,
   newPasswordSchema,
   readFields,
+  resetWithCodeSchema,
   signInSchema,
   signUpSchema,
   toFieldErrors,
+  verifyCodeSchema,
 } from "@/lib/validation/auth";
 
 const CHECK_FIELDS = "Please fix the highlighted fields.";
 
-/** Where email links return to: the address this app is running on. */
+/** Where email links return to (older emails, and the email-change link). Sign-up and reset emails now carry a code. */
 async function confirmUrl(type: "signup" | "recovery") {
   return `${await siteOrigin()}/auth/confirm?type=${type}`;
+}
+
+/** Only "slow down" errors are told apart; anything else gets the same answer, so no form reveals who has an account. */
+function isRateLimit(error: { status?: number; code?: string } | null) {
+  return Boolean(error && (error.status === 429 || error.code?.startsWith("over_")));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -54,9 +62,26 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   // so this message doesn't reveal who has an account.
   return {
     status: "success",
-    message: `We've sent a confirmation link to ${parsed.data.email}. Open it to activate your account.`,
+    message: `We've sent a ${CODE_MINUTES}-minute code to ${parsed.data.email}.`,
     values: { email: parsed.data.email },
   };
+}
+
+/** The 6-digit code from the sign-up email: confirms the email and signs the person in. */
+export async function verifySignupCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = verifyCodeSchema.safeParse(readFields(formData, ["email", "code"] as const));
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "signup" });
+  if (error) {
+    if (isRateLimit(error)) return { status: "error", message: authErrorMessage(error) };
+    return { status: "error", fieldErrors: { code: WRONG_CODE } };
+  }
+  // Signed in now. Without a business yet, the app sends them to set one up.
+  redirect(DEFAULT_SIGNED_IN_PATH);
 }
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -88,10 +113,10 @@ export async function resendConfirmation(_prev: FormState, formData: FormData): 
     email: parsed.data.email,
     options: { emailRedirectTo: await confirmUrl("signup") },
   });
-  if (error) {
+  if (isRateLimit(error)) {
     return { status: "error", message: authErrorMessage(error) };
   }
-  return { status: "success", message: "If that account is waiting for confirmation, we've sent a new link." };
+  return { status: "success", message: "We've sent a new code. Use the newest email: older codes stop working." };
 }
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -111,13 +136,58 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
 
   // Only rate limits are worth reporting; anything else gets the same answer,
   // so this form can't be used to discover which emails have accounts.
-  if (error && (error.status === 429 || error.code?.startsWith("over_"))) {
+  if (isRateLimit(error)) {
     return { status: "error", message: authErrorMessage(error), values: { email: parsed.data.email } };
   }
   return {
     status: "success",
-    message: `If an account exists for ${parsed.data.email}, we've sent a link to reset the password. It expires in 1 hour.`,
+    message: `If that email has an account, we've sent a code. It works for ${CODE_MINUTES} minutes.`,
+    values: { email: parsed.data.email },
   };
+}
+
+/** "Send a new code" on the reset screen. Same answer whether or not the email has an account. */
+export async function resendResetCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = emailOnlySchema.safeParse(readFields(formData, ["email"] as const));
+  if (!parsed.success) return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery") });
+  if (isRateLimit(error)) return { status: "error", message: authErrorMessage(error) };
+  return { status: "success", message: "If that email has an account, we've sent a new code. Use the newest email." };
+}
+
+/** The code from the reset email, then the new password: checks the code, which signs them in, then saves the password. */
+export async function resetPasswordWithCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = resetWithCodeSchema.safeParse(
+    readFields(formData, ["email", "code", "password", "confirmPassword"] as const),
+  );
+  if (!parsed.success) {
+    return { status: "error", message: CHECK_FIELDS, fieldErrors: toFieldErrors(parsed.error) };
+  }
+  const { email, code, password } = parsed.data;
+
+  const supabase = await createClient();
+  const { error: codeError } = await supabase.auth.verifyOtp({ email, token: code, type: "recovery" });
+  if (codeError) {
+    // A code works once. If it already signed this person in (and only the password was refused), carry on.
+    const { data } = await supabase.auth.getClaims();
+    const signedInAs = typeof data?.claims?.email === "string" ? data.claims.email.toLowerCase() : null;
+    if (signedInAs !== email) {
+      if (isRateLimit(codeError)) return { status: "error", message: authErrorMessage(codeError) };
+      return { status: "error", fieldErrors: { code: WRONG_CODE } };
+    }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const message = authErrorMessage(error);
+    if (error.code === "weak_password" || error.code === "same_password") {
+      return { status: "error", fieldErrors: { password: message } };
+    }
+    return { status: "error", message };
+  }
+
+  redirect(`${DEFAULT_SIGNED_IN_PATH}?password=updated`);
 }
 
 export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { alert } from "./helpers";
-import { hasLocalSupabase, waitForEmailLink } from "./mailpit";
+import { alert, enterCode } from "./helpers";
+import { hasLocalSupabase, waitForEmailCode } from "./mailpit";
 
 // The full journey needs a real Supabase Auth server and its test inbox. CI starts a local
 // stack (see .github/workflows/ci.yml); without one, these tests are reported as skipped.
@@ -29,7 +29,7 @@ async function signOut(page: Page) {
   await expect(page).toHaveURL("/login?signed_out=1");
 }
 
-test("register, confirm email, use the app, reset password", async ({ page }) => {
+test("register, confirm with a code, use the app, reset password with a code", async ({ page }) => {
   test.setTimeout(60_000); // Eleven steps with real emails: 10 seconds alone, over 20 on a busy computer.
   // 1. Register.
   await page.goto("/register");
@@ -45,9 +45,29 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await signIn(page, firstPassword);
   await expect(alert(page, "confirm your email")).toBeVisible();
 
-  // 3. The confirmation link signs the user in. With no workspace yet, they set one up first.
-  const confirmLink = await waitForEmailLink(email, "confirm");
-  await page.goto(confirmLink);
+  // 3. Register again with the same email: the same code screen, and a new code is sent.
+  // Supabase sends one email per person per second here (per minute on the live site).
+  await page.waitForTimeout(1100);
+  const again = Date.now() - 500;
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Ada Obi");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(firstPassword);
+  await page.getByLabel("Confirm password").fill(firstPassword);
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Check your email")).toBeVisible();
+  await expect(page.getByText(/spam/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Send a new code in \d+s/ })).toBeDisabled();
+
+  // A wrong code is refused with a clear message; the right one signs the user in.
+  await enterCode(page, "000000");
+  await page.getByRole("button", { name: "Confirm my email" }).click();
+  await expect(alert(page, "wrong or has expired")).toBeVisible();
+  const signupCode = await waitForEmailCode(email, "confirm", again);
+  await enterCode(page, signupCode);
+  await page.getByRole("button", { name: "Confirm my email" }).click();
+  // With no workspace yet, they set one up first.
   await expect(page).toHaveURL("/onboarding");
   await page.getByLabel("Business name").fill("Ada's Studio");
   await page.getByRole("button", { name: "Create business" }).click();
@@ -82,15 +102,19 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await expect(page).toHaveURL("/profile");
   await signOut(page);
 
-  // 8. Forgot password: request a link, use it, choose a new password.
+  // 8. Forgot password: an unknown email gets the same answer as a real one.
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(`nobody-${email}`);
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  await expect(page.getByText("If that email has an account, we've sent a code.")).toBeVisible();
+
+  // A real one gets a code; enter it with the new password.
+  const asked = Date.now() - 500;
   await page.goto("/forgot-password");
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "we've sent a link" })).toBeVisible();
-
-  const resetLink = await waitForEmailLink(email, "reset");
-  await page.goto(resetLink);
-  await expect(page).toHaveURL("/reset-password");
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  await expect(page.getByText("If that email has an account, we've sent a code.")).toBeVisible();
+  await enterCode(page, await waitForEmailCode(email, "reset", asked));
   await page.getByLabel("New password", { exact: true }).fill(secondPassword);
   await page.getByLabel("Confirm new password").fill(secondPassword);
   await page.getByRole("button", { name: "Save new password" }).click();
@@ -123,41 +147,40 @@ test("register, confirm email, use the app, reset password", async ({ page }) =>
   await signIn(page, thirdPassword);
   await expect(page).toHaveURL("/today");
 
-  // 11. A used confirmation link can't be reused.
+  // 11. A used code can't be used again.
   await signOut(page);
-  await page.goto(confirmLink);
-  await expect(page).toHaveURL(/\/login\?error=link/);
-  await expect(alert(page, "expired or was already used")).toBeVisible();
+  await page.waitForTimeout(1100);
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  await enterCode(page, signupCode);
+  await page.getByLabel("New password", { exact: true }).fill(firstPassword);
+  await page.getByLabel("Confirm new password").fill(firstPassword);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(alert(page, "wrong or has expired")).toBeVisible();
 });
 
-test("email links opened in another browser", async ({ browser }) => {
-  const register = async (address: string) => {
-    const page = await (await browser.newContext()).newPage();
-    await page.goto("/register");
-    await page.getByLabel("Full name").fill("Tola Ade");
-    await page.getByLabel("Email").fill(address);
-    await page.getByLabel("Password", { exact: true }).fill(firstPassword);
-    await page.getByLabel("Confirm password").fill(firstPassword);
-    await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
-    await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByText("Check your email")).toBeVisible();
-    return waitForEmailLink(address, "confirm");
-  };
-  const other = await (await browser.newContext()).newPage();
+test("pasting the code fills every box", async ({ browser }) => {
+  const address = `other-${email}`;
+  const first = await (await browser.newContext()).newPage();
+  await first.goto("/register");
+  await first.getByLabel("Full name").fill("Tola Ade");
+  await first.getByLabel("Email").fill(address);
+  await first.getByLabel("Password", { exact: true }).fill(firstPassword);
+  await first.getByLabel("Confirm password").fill(firstPassword);
+  await first.getByRole("checkbox", { name: /I am 18 or older/ }).check();
+  await first.getByRole("button", { name: "Create account" }).click();
+  await expect(first.getByText("Check your email")).toBeVisible();
+  const code = await waitForEmailCode(address, "confirm");
 
-  // The default link confirms the email, but only the first browser is signed in.
-  const defaultEmail = `other-${email}`;
-  await other.goto(await register(defaultEmail));
-  await expect(other).toHaveURL(/\/login\?confirmed=1/);
-  await expect(other.getByText("Your email is confirmed. Sign in to continue.")).toBeVisible();
-  await other.getByLabel("Email").fill(defaultEmail);
-  await other.getByLabel("Password").fill(firstPassword);
-  await other.getByRole("button", { name: "Sign in" }).click();
-  await expect(other).toHaveURL("/onboarding");
-  await other.context().clearCookies();
-
-  // Links from our own templates (token hash) sign in from any browser.
-  const token = new URL(await register(`hash-${email}`)).searchParams.get("token");
-  await other.goto(`/auth/confirm?token_hash=${token}&type=email`);
-  await expect(other).toHaveURL("/onboarding");
+  // Pasting "123 456" style text fills all six boxes.
+  await first.getByLabel("Digit 1 of 6").focus();
+  await first.evaluate((text) => {
+    const data = new DataTransfer();
+    data.setData("text", text);
+    document.activeElement?.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, `${code.slice(0, 3)} ${code.slice(3)}`);
+  for (let i = 0; i < 6; i++) await expect(first.getByLabel(`Digit ${i + 1} of 6`)).toHaveValue(code[i]);
+  await first.getByRole("button", { name: "Confirm my email" }).click();
+  await expect(first).toHaveURL("/onboarding");
 });

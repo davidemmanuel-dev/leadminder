@@ -609,3 +609,18 @@ body:has(nav[aria-label="Main"].fixed) .legal-notice { bottom: 100px; }
 @media (min-width: 1024px) { body:has(.side-bar) .legal-notice { left: calc(var(--rail) + 24px); } }
 /* When the terms notice is showing (it mentions cookies too), the cookie notice waits. */
 body:has([data-terms-notice]) .legal-notice:not([data-terms-notice]) { display: none; }
+
+/* The six boxes for an emailed code (components/auth/code-input.tsx). */
+.code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 360px;
+}
+.code-box {
+  height: 56px;
+  padding: 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+}

@@ -1,9 +1,52 @@
-<h2>Confirm your LeadMinder account</h2>
-
-<p>Hi {{ .Data.full_name }},</p>
-
-<p>Thanks for signing up. Click the link below to confirm your email address and start using LeadMinder:</p>
-
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/today">Confirm my email</a></p>
-
-<p>If you didn't create a LeadMinder account, you can ignore this email.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Confirm your email</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f2;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f4f2;">Your code to finish creating your LeadMinder account is inside.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f2;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background-color:#ffffff;border:1px solid #e4e4e0;border-radius:16px;">
+        <tr>
+          <td style="background-color:#0a0a0a;border-radius:15px 15px 0 0;padding:20px 32px;">
+            <span style="font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;color:#ffffff;letter-spacing:-0.3px;">LeadMinder</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px 32px 8px 32px;font-family:Inter,Arial,Helvetica,sans-serif;">
+            <h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:700;color:#0a0a0a;">Confirm your email</h1>
+            <p style="margin:0;font-size:16px;line-height:24px;color:#3f3f3c;">Hi {{ .Data.full_name }}, enter this code in LeadMinder to finish creating your account.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:24px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f2;border:1px solid #e4e4e0;border-radius:12px;">
+              <tr>
+                <td align="center" style="padding:18px 28px;font-family:'Courier New',Courier,monospace;font-size:36px;line-height:40px;font-weight:700;letter-spacing:10px;color:#0a0a0a;">{{ .Token }}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:0 32px 28px 32px;font-family:Inter,Arial,Helvetica,sans-serif;">
+            <p style="margin:0;font-size:15px;line-height:22px;font-weight:700;color:#0a0a0a;">This code expires in 5 minutes.</p>
+            <p style="margin:12px 0 0 0;font-size:14px;line-height:21px;color:#6b6b66;">Didn't sign up? You can ignore this email. Never share this code: LeadMinder will never ask you for it.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="border-top:1px solid #e4e4e0;padding:20px 32px;font-family:Inter,Arial,Helvetica,sans-serif;">
+            <p style="margin:0;font-size:12px;line-height:18px;color:#8a8a84;">LeadMinder &middot; Lagos, Nigeria<br>The simple way to follow up with every client.<br><a href="https://leadminder.com.ng" style="color:#6b6b66;text-decoration:underline;">leadminder.com.ng</a> &middot; <a href="https://leadminder.com.ng/privacy" style="color:#6b6b66;text-decoration:underline;">Privacy</a></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
