@@ -84,6 +84,7 @@ export function toContactRow(input: ContactInput) {
 export const contactFiltersSchema = z.object({
   q: z.preprocess((v) => (typeof v === "string" ? v.slice(0, 100) : undefined), z.string().optional()),
   status: z.preprocess((v) => (LIFECYCLES as readonly string[]).includes(v as string) ? v : undefined, z.enum(LIFECYCLES).optional()),
+  tag: z.preprocess((v) => (typeof v === "string" && v.trim() && v.length <= 30 ? v.trim() : undefined), z.string().optional()),
   page: z.preprocess((v) => {
     const n = Number(v);
     return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : 1;

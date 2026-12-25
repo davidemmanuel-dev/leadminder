@@ -28,19 +28,30 @@ async function teammates(supabase: Supabase, workspaceId: string) {
 
 const SHEETS: Record<string, (supabase: Supabase, workspaceId: string) => Promise<Sheet>> = {
   async clients(supabase, workspaceId) {
-    const [{ data, error }, people] = await Promise.all([
+    const [{ data, error }, people, fields] = await Promise.all([
       supabase
         .from("contacts")
-        .select("full_name, company_name, phone, email, lifecycle, source, owner_id, notes, created_at")
+        .select("full_name, company_name, phone, email, lifecycle, source, owner_id, notes, tags, details, created_at")
         .eq("workspace_id", workspaceId)
         .order("created_at")
         .limit(LIMIT),
       teammates(supabase, workspaceId),
+      // The business's extra details (Settings > Client details), one column each.
+      supabase.from("client_fields").select("id, label").eq("workspace_id", workspaceId).order("position").order("created_at"),
     ]);
     if (error) throw error;
+    const extra = fields.data ?? [];
     return {
-      header: ["Name", "Business", "Phone", "Email", "Label", "Found you through", "Looked after by", "Notes", "Added"],
-      rows: data.map((c) => [c.full_name, c.company_name, c.phone, c.email, LIFECYCLE[c.lifecycle] ?? c.lifecycle, c.source, c.owner_id ? (people.get(c.owner_id) ?? "") : "", c.notes, c.created_at]),
+      header: ["Name", "Business", "Phone", "Email", "Label", "Found you through", "Looked after by", "Notes", "Tags", ...extra.map((f) => f.label), "Added"],
+      rows: data.map((c) => {
+        const details = (c.details ?? {}) as Record<string, unknown>;
+        return [
+          c.full_name, c.company_name, c.phone, c.email, LIFECYCLE[c.lifecycle] ?? c.lifecycle, c.source, c.owner_id ? (people.get(c.owner_id) ?? "") : "", c.notes,
+          c.tags.join(", "),
+          ...extra.map((f) => (typeof details[f.id] === "string" ? (details[f.id] as string) : "")),
+          c.created_at,
+        ];
+      }),
     };
   },
   async deals(supabase, workspaceId) {

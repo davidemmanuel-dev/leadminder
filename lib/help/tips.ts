@@ -8,6 +8,7 @@ export const TIPS = {
   business: "These details go on your quotations and emails, so clients know who they are from.",
   stages: "Rename the steps a deal goes through so they match how your business works. The board, deal pages and downloads all use your names.",
   messages: "Write the messages you send often, like a price list or a thank-you. Then send one on WhatsApp from any client in one tap.",
+  fields: "Extra details you want to know about every client, like measurements, hair type or budget. Each client page shows them, ready to fill in.",
   prices: "Save what you sell once, with its price. On a quotation, tap Add from price list and it goes in with the price filled in.",
   summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",
   data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",

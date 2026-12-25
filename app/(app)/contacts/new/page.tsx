@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listClientFields, listTags } from "@/lib/clients/field-queries";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
 import { Page } from "@/components/look/page";
@@ -30,7 +31,7 @@ async function NewContactForm({ searchParams }: Pick<PageProps<"/contacts/new">,
   const { user, membership } = await requireWorkspace("/contacts/new");
   // Someone searched for a name that isn't here yet, and chose to add it.
   const { name } = await searchParams;
-  const teammates = await listTeammates(membership.workspace.id);
+  const [teammates, fields, tagSuggestions] = await Promise.all([listTeammates(membership.workspace.id), listClientFields(membership.workspace.id), listTags(membership.workspace.id)]);
   return (
     <Page {...PAGE} business={membership.workspace.name}>
       <ContactForm
@@ -38,6 +39,8 @@ async function NewContactForm({ searchParams }: Pick<PageProps<"/contacts/new">,
         teammates={teammates}
         defaults={{ fullName: typeof name === "string" ? name.slice(0, 200) : undefined, lifecycle: "lead", ownerId: user.id }}
         newOn={todayIn(membership.workspace.timezone)}
+        fields={fields}
+        tagSuggestions={tagSuggestions}
         submitLabel="Save client"
         cancelHref="/contacts"
       />

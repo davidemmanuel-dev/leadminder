@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listClientFields, listTags } from "@/lib/clients/field-queries";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contacts/contact-form";
@@ -32,7 +33,7 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   const { membership } = await requireWorkspace(`/contacts/${id}/edit`);
   const contact = await getContact(membership.workspace.id, id);
   if (!contact) notFound();
-  const teammates = await listTeammates(membership.workspace.id);
+  const [teammates, fields, tagSuggestions] = await Promise.all([listTeammates(membership.workspace.id), listClientFields(membership.workspace.id), listTags(membership.workspace.id)]);
 
   return (
     <Page {...PAGE} business={membership.workspace.name} back={{ href: `/contacts/${contact.id}`, label: contact.full_name }}>
@@ -50,6 +51,10 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
           notes: contact.notes ?? "",
           ownerId: contact.owner_id ?? "",
         }}
+        fields={fields}
+        details={contact.details}
+        tags={contact.tags}
+        tagSuggestions={tagSuggestions}
         submitLabel="Save changes"
         cancelHref={`/contacts/${contact.id}`}
       />

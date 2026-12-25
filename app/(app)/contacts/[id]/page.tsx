@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { listClientFields } from "@/lib/clients/field-queries";
+import { shownAnswer } from "@/lib/clients/fields";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -75,13 +77,14 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
 
   const { saved, done, next } = await searchParams;
   const now = nowIn(timezone);
-  const [teammates, deals, followUps, activity, messages, isFirst] = await Promise.all([
+  const [teammates, deals, followUps, activity, messages, isFirst, fields] = await Promise.all([
     listTeammates(workspaceId),
     listContactDeals(workspaceId, contact.id),
     listContactFollowUps(workspaceId, contact.id),
     listContactActivity(workspaceId, contact.id),
     listMessages(workspaceId),
     saved === "created" && isOnlyContact(workspaceId),
+    listClientFields(workspaceId),
   ]);
   const quotations = await listQuotations(workspaceId, { contactId: contact.id });
   const first = firstName(contact.full_name);
@@ -105,6 +108,11 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
     { label: "Email", value: contact.email },
     { label: "Found you through", value: contact.source },
     { label: "Looked after by", value: teammates.length > 1 ? teammates.find((t) => t.id === contact.owner_id)?.name : null },
+    // The business's extra details (Settings > Client details), with this client's answers.
+    ...fields.map((field) => {
+      const answer = contact.details[field.id];
+      return { label: field.label, value: typeof answer === "string" ? shownAnswer(field, answer) : null };
+    }),
     { label: "Added", value: day(contact.created_at) },
   ];
 
@@ -130,6 +138,17 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h1 className="look-title wrap-anywhere">{contact.full_name}</h1>
             <PersonLabel label={contact.lifecycle} note={contact.company_name} />
+            {contact.tags.length > 0 && (
+              <ul aria-label="Tags" className="flex flex-wrap gap-1.5 pt-1">
+                {contact.tags.map((tag) => (
+                  <li key={tag}>
+                    <Link href={`/contacts?tag=${encodeURIComponent(tag)}`} className="look-chip inline-flex items-center" aria-label={`All clients tagged ${tag}`}>
+                      {tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <Link href={`/contacts/${contact.id}/edit`} className="pill">
             Edit

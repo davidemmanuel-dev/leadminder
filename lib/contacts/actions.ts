@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { listClientFields } from "@/lib/clients/field-queries";
+import { checkDetails, cleanTags } from "@/lib/clients/fields";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/lib/auth/form-state";
@@ -25,7 +27,22 @@ function readContactForm(formData: FormData) {
     const value = formData.get(field);
     values[field] = typeof value === "string" ? value : "";
   }
+  // Tags (one per line) and the answers to the business's extra details ("detail-<id>").
+  const tags = formData.get("tags");
+  values.tags = typeof tags === "string" ? tags : "";
+  for (const [key, value] of formData) if (key.startsWith("detail-") && typeof value === "string") values[key] = value;
   return values;
+}
+
+/** Tags and extra details, checked against this business's details. Errors go next to their boxes. */
+async function readExtras(workspaceId: string, values: Record<string, string>) {
+  const fields = await listClientFields(workspaceId);
+  const tags = cleanTags(values.tags);
+  const answers = Object.fromEntries(fields.map((field) => [field.id, values[`detail-${field.id}`]]));
+  const { details, errors } = checkDetails(fields, answers);
+  const fieldErrors: Record<string, string> = Object.fromEntries(Object.entries(errors).map(([id, message]) => [`detail-${id}`, message]));
+  if (tags.error) fieldErrors.tags = tags.error;
+  return { tags: tags.tags, details, fieldErrors };
 }
 
 /** Friendly messages for database errors; raw errors are never shown. */
@@ -42,16 +59,17 @@ function databaseError(error: { code?: string }, values: Record<string, string>)
 export async function createContact(_prev: FormState, formData: FormData): Promise<FormState> {
   const followUp = firstFollowUpSchema.parse(formData.get("followUp"));
   const values = { ...readContactForm(formData), followUp };
+  const { user, membership } = await requireWorkspace("/contacts/new");
   const parsed = contactSchema.safeParse(values);
-  if (!parsed.success) {
-    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
+  const extras = await readExtras(membership.workspace.id, values);
+  if (!parsed.success || Object.keys(extras.fieldErrors).length) {
+    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: { ...(parsed.success ? {} : toFieldErrors(parsed.error)), ...extras.fieldErrors }, values };
   }
 
-  const { user, membership } = await requireWorkspace("/contacts/new");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("contacts")
-    .insert({ ...toContactRow(parsed.data), workspace_id: membership.workspace.id })
+    .insert({ ...toContactRow(parsed.data), tags: extras.tags, details: extras.details, workspace_id: membership.workspace.id })
     .select("id")
     .single();
   if (error || !data) return databaseError(error ?? {}, values);
@@ -75,16 +93,17 @@ export async function updateContact(_prev: FormState, formData: FormData): Promi
   const id = z.uuid().safeParse(formData.get("contactId"));
   if (!id.success) return { status: "error", message: NOT_FOUND, values };
 
+  const { membership } = await requireWorkspace(`/contacts/${id.data}/edit`);
   const parsed = contactSchema.safeParse(values);
-  if (!parsed.success) {
-    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error), values };
+  const extras = await readExtras(membership.workspace.id, values);
+  if (!parsed.success || Object.keys(extras.fieldErrors).length) {
+    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: { ...(parsed.success ? {} : toFieldErrors(parsed.error)), ...extras.fieldErrors }, values };
   }
 
-  const { membership } = await requireWorkspace(`/contacts/${id.data}/edit`);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("contacts")
-    .update(toContactRow(parsed.data))
+    .update({ ...toContactRow(parsed.data), tags: extras.tags, details: extras.details })
     .eq("id", id.data)
     .eq("workspace_id", membership.workspace.id)
     .select("id");

@@ -16,13 +16,15 @@ const contactRow = z.object({
   lifecycle: z.enum(LIFECYCLES),
   notes: z.string().nullable(),
   owner_id: z.string().nullable(),
+  tags: z.array(z.string()),
+  details: z.record(z.string(), z.unknown()),
   created_at: z.string(),
   updated_at: z.string(),
 });
 
 export type Contact = z.infer<typeof contactRow>;
 
-const COLUMNS = "id, full_name, email, phone, company_name, source, lifecycle, notes, owner_id, created_at, updated_at";
+const COLUMNS = "id, full_name, email, phone, company_name, source, lifecycle, notes, owner_id, tags, details, created_at, updated_at";
 
 /** The search as a database condition, or null when there is nothing to search for. */
 function matching(q: ContactFilters["q"]) {
@@ -49,6 +51,7 @@ export async function listContacts(workspaceId: string, filters: ContactFilters)
     .range(from, from + CONTACTS_PAGE_SIZE - 1);
 
   if (filters.status) query = query.eq("lifecycle", filters.status);
+  if (filters.tag) query = query.contains("tags", [filters.tag]);
 
   const matches = matching(filters.q);
   if (matches) query = query.or(matches);
