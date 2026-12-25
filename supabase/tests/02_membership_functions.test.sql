@@ -24,6 +24,11 @@ insert into public.workspaces (id, name, created_by) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Alpha Studio', '11111111-1111-1111-1111-111111111111'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Bravo Agency', '22222222-2222-2222-2222-222222222222');
 
+-- This file checks the team rules with a big team; the plan limits are checked in 16_plans.
+-- Switched off only inside this test's transaction, which is rolled back at the end.
+alter table public.workspace_invitations disable trigger workspace_invitations_plan_limit;
+alter table public.workspace_members disable trigger workspace_members_plan_limit;
+
 insert into public.workspace_members (workspace_id, user_id, role) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'owner'),
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '44444444-4444-4444-4444-444444444444', 'admin'),

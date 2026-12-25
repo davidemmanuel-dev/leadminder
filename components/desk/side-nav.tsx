@@ -20,6 +20,7 @@ const WORK: Item[] = [
 const SETUP: Item[] = [
   { href: "/more/business", label: "Business", icon: "business" },
   { href: "/team", label: "Team", icon: "team" },
+  { href: "/more/plan", label: "Plan", icon: "plan" },
   { href: "/more/fields", label: "Client details", icon: "data" },
   { href: "/more/stages", label: "Stages", icon: "pipeline" },
   { href: "/more", label: "Settings", icon: "settings" },

@@ -477,6 +477,10 @@
       // The function checks who is calling by itself: a secret from the database's
       // timer, or a signed-in user's token.
       "verify_jwt": false
+    },
+    "billing": {
+      // Checks by itself: Paystack's signature, or a signed-in owner's or admin's token.
+      "verify_jwt": false
     }
   },
 

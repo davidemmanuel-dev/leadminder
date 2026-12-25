@@ -7,7 +7,9 @@ import { PersonAvatar } from "@/components/look/person";
 import { Section } from "@/components/look/section";
 import { ActionButton } from "@/components/ui/action-button";
 import { ListSkeleton } from "@/components/ui/skeleton";
+import { PlanNotice } from "@/components/plans/plan-notice";
 import { InviteForm } from "@/components/workspace/invite-form";
+import { getPlan } from "@/lib/plans/queries";
 import { RoleForm } from "@/components/workspace/role-form";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES } from "@/lib/validation/workspace";
@@ -63,7 +65,8 @@ async function TeamContent() {
   if (membersResult.error) throw new Error("Could not load the team");
   const members = z.array(memberRow).parse(membersResult.data ?? []);
 
-  const invitations = canInvite(myRole) ? await loadOpenInvitations(workspace.id) : [];
+  const [invitations, plan] = await Promise.all([canInvite(myRole) ? loadOpenInvitations(workspace.id) : [], getPlan(workspace.id)]);
+  const full = plan.people >= plan.member_limit;
   const formatDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: workspace.timezone });
 
   return (
@@ -137,8 +140,16 @@ async function TeamContent() {
 
       {canInvite(myRole) && (
         <Section id="invite" title="Invite someone">
-          <p className="look-body mb-4 text-ink-2">We&apos;ll create a private link for you to send them. It only works for the email address you enter.</p>
-          <InviteForm roles={invitableRoles(myRole)} />
+          {full ? (
+            <PlanNotice>
+              {plan.paid ? `Your team is full: the paid plan has room for ${plan.member_limit} people, counting open invitations.` : "The free plan is for one person. Upgrade to invite up to 4 people to help you."}
+            </PlanNotice>
+          ) : (
+            <>
+              <p className="look-body mb-4 text-ink-2">We&apos;ll create a private link for you to send them. It only works for the email address you enter.</p>
+              <InviteForm roles={invitableRoles(myRole)} />
+            </>
+          )}
         </Section>
       )}
 

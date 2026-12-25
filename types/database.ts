@@ -663,6 +663,44 @@ export type Database = {
           },
         ]
       }
+      workspace_billing: {
+        Row: {
+          cancelled: boolean
+          paid_until: string | null
+          paystack_customer_code: string | null
+          paystack_email_token: string | null
+          paystack_subscription_code: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          cancelled?: boolean
+          paid_until?: string | null
+          paystack_customer_code?: string | null
+          paystack_email_token?: string | null
+          paystack_subscription_code?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cancelled?: boolean
+          paid_until?: string | null
+          paystack_customer_code?: string | null
+          paystack_email_token?: string | null
+          paystack_subscription_code?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_billing_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_invitations: {
         Row: {
           accepted_at: string | null
@@ -899,6 +937,18 @@ export type Database = {
           joined_at: string
           role: string
           user_id: string
+        }[]
+      }
+      workspace_plan: {
+        Args: { target_workspace_id: string }
+        Returns: {
+          cancelled: boolean
+          client_limit: number | null
+          clients: number
+          member_limit: number
+          paid: boolean
+          paid_until: string | null
+          people: number
         }[]
       }
     }
