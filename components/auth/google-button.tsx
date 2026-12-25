@@ -4,11 +4,16 @@ import { signInWithGoogle } from "@/app/(auth)/actions";
 /** Turned on with NEXT_PUBLIC_GOOGLE_SIGN_IN=on, once Google sign-in is set up in Supabase (docs/google-sign-in.md). */
 export const googleSignInOn = process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "on";
 
-/** "Continue with Google", with the agreement it means written under it. */
+/** "Continue with Google", shown under the email form, with the agreement it means written under it. */
 export function GoogleButton({ next }: { next?: string }) {
   if (!googleSignInOn) return null;
   return (
     <div className="space-y-3">
+      <div className="flex items-center gap-3 text-sm text-ink-2" aria-hidden="true">
+        <span className="h-px flex-1 bg-line" />
+        or
+        <span className="h-px flex-1 bg-line" />
+      </div>
       <form action={signInWithGoogle}>
         {next && <input type="hidden" name="next" value={next} />}
         <button type="submit" className="pill pill-big w-full gap-3">
@@ -27,11 +32,6 @@ export function GoogleButton({ next }: { next?: string }) {
         </Link>
         .
       </p>
-      <div className="flex items-center gap-3 text-sm text-ink-2" aria-hidden="true">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
     </div>
   );
 }
