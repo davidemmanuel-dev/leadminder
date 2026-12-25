@@ -45,6 +45,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 **Routes:**
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
 - Sign-up and Forgot password email a 6-digit code (5 minutes; `docs/email-codes.md`), typed into `components/auth/code-input.tsx` and checked with `verifyOtp`. Sign-in stays email and password. The emails are `supabase/templates/` (branded, `{{ .Token }}`), sent through Resend SMTP from `hello@leadminder.com.ng`.
+- Price list: table `price_items` (`20261225140000_price_list.sql`; members see, owners and admins change), page `app/(app)/more/prices/` (`components/price-list/`), reads and actions in `lib/price-list/`, rules in `lib/validation/price-item.ts`. On a quotation, `components/quotations/price-list-picker.tsx` adds an item through the normal `saveItem` action.
 - Robot check: `components/auth/captcha.tsx` (Cloudflare Turnstile) on sign-up, sign-in, Forgot password and Send a new code; actions pass `captchaToken` to Supabase. Off without `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (local, tests). Health check: `app/api/health/route.ts`. Launch steps: `docs/launch.md`.
 - `app/auth/confirm/route.ts`: handles email links (Google sign-in, email changes, older emails) and redirects only to safe same-site paths.
 - `app/auth/signout/route.ts`: POST-only sign-out.
