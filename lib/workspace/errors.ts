@@ -3,6 +3,8 @@
  * (supabase/migrations/*_workspaces.sql) into messages people can act on.
  * Anything unexpected gets a generic message; raw database errors are never shown.
  */
+import { PLAN_LIMIT_MESSAGES } from "@/lib/plans/limits";
+
 export const GENERIC_WORKSPACE_ERROR = "Something went wrong. Please try again.";
 
 const MESSAGES: Record<string, string> = {
@@ -19,6 +21,7 @@ const MESSAGES: Record<string, string> = {
     "This invitation was sent to a different email address. Sign in with that address to accept it.",
   last_owner: "A business needs at least one owner. Make someone else an owner first.",
   member_not_found: "That person is no longer a member of this business.",
+  plan_member_limit: PLAN_LIMIT_MESSAGES.plan_member_limit,
 };
 
 export function workspaceErrorMessage(error: { message?: string; code?: string } | null | undefined): string {

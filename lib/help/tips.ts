@@ -11,6 +11,7 @@ export const TIPS = {
   fields: "Extra details you want to know about every client, like measurements, hair type or budget. Each client page shows them, ready to fill in.",
   prices: "Save what you sell once, with its price. On a quotation, tap Add from price list and it goes in with the price filled in.",
   summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",
+  plan: "The free plan is for one person with up to 50 clients. The paid plan has no client limit and room for 5 people. If you stop paying, nothing is deleted; you just can't add more.",
   data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",
 } as const;
 

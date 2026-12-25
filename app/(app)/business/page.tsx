@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPlan } from "@/lib/plans/queries";
 import { Suspense } from "react";
 import { SettingsGroup, SettingsRow } from "@/components/look/settings-list";
 import { TopBar } from "@/components/look/top-bar";
@@ -39,7 +40,7 @@ export default function BusinessHubPage() {
 async function BusinessHub() {
   const { membership } = await requireWorkspace("/business");
   const { id, name } = membership.workspace;
-  const [prices, messages, fields, teammates] = await Promise.all([listPriceItems(id), listMessages(id), listClientFields(id), listTeammates(id)]);
+  const [prices, messages, fields, teammates, plan] = await Promise.all([listPriceItems(id), listMessages(id), listClientFields(id), listTeammates(id), getPlan(id)]);
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   return (
     <>
@@ -60,6 +61,7 @@ async function BusinessHub() {
 
         <SettingsGroup id="people" title="Your business">
           <SettingsRow href="/more/business" icon="business" label="Business details" hint="Name, phone, logo, currency and time zone" />
+          <SettingsRow href="/more/plan" icon="plan" label="Plan" hint={plan.paid ? "Paid plan" : `Free plan: ${plan.clients} of ${plan.client_limit} clients used`} />
           <SettingsRow href="/team" icon="team" label="Team" hint={teammates.length === 1 ? "Just you. Invite people to help" : `${teammates.length} people. Invite or change roles`} />
         </SettingsGroup>
       </main>

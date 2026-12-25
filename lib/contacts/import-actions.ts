@@ -1,5 +1,7 @@
 "use server";
 
+import { PLAN_LIMIT_MESSAGES, planLimitMessage } from "@/lib/plans/limits";
+import { clientRoom, getPlan } from "@/lib/plans/queries";
 import { cleanPhone } from "@/lib/format/phone";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -71,13 +73,20 @@ export async function importClients(input: unknown, addAnyway: number[]): Promis
         reason: r.kind === "duplicate" ? (r.reason?.startsWith("Might already") ? "Already in your clients" : "Twice in your spreadsheet") : capital(r.reason ?? ""),
       }));
     if (adding.length === 0) return { ok: true, added: 0, skipped, importedAt: null };
+    const room = clientRoom(await getPlan(workspaceId));
+    if (room !== null && adding.length > room) {
+      return {
+        ok: false,
+        message: room === 0 ? PLAN_LIMIT_MESSAGES.plan_client_limit : `The free plan has room for ${room} more ${room === 1 ? "client" : "clients"}, and this list adds ${adding.length}. Upgrade on the Plan page to add them all, or remove some rows.`,
+      };
+    }
 
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("contacts")
       .insert(adding.map((r) => ({ workspace_id: workspaceId, full_name: r.name, phone: cleanPhone(r.phone), email: r.email, owner_id: userId })))
       .select("created_at");
-    if (error || !data) return { ok: false, message: GENERIC };
+    if (error || !data) return { ok: false, message: planLimitMessage(error) ?? GENERIC };
     return { ok: true, added: adding.length, skipped, importedAt: data[0]?.created_at ?? null };
   } catch {
     return { ok: false, message: GENERIC };

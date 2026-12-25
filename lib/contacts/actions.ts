@@ -1,5 +1,6 @@
 "use server";
 
+import { planLimitMessage } from "@/lib/plans/limits";
 import { refresh } from "next/cache";
 import { listClientFields } from "@/lib/clients/field-queries";
 import { checkDetails, cleanTags } from "@/lib/clients/fields";
@@ -46,7 +47,9 @@ async function readExtras(workspaceId: string, values: Record<string, string>) {
 }
 
 /** Friendly messages for database errors; raw errors are never shown. */
-function databaseError(error: { code?: string }, values: Record<string, string>): FormState {
+function databaseError(error: { code?: string; message?: string }, values: Record<string, string>): FormState {
+  const full = planLimitMessage(error);
+  if (full) return { status: "error", message: full, values };
   if (error.code === "23503") {
     return { status: "error", fieldErrors: { ownerId: "That person is no longer in this workspace. Choose someone else." }, values };
   }
