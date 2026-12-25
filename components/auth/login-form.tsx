@@ -7,6 +7,7 @@ import { signIn } from "@/app/(auth)/actions";
 import { keepDraftFor } from "@/components/drafts";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
+import { GoogleButton } from "@/components/auth/google-button";
 import { Captcha } from "@/components/auth/captcha";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -41,44 +42,47 @@ export function LoginForm() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
-      {state.status === "error" && state.message ? (
-        <FormAlert tone="error">{state.message}</FormAlert>
-      ) : (
-        notice && <FormAlert tone={notice.tone}>{notice.text}</FormAlert>
-      )}
-      <input type="hidden" name="next" value={next} />
-      <Field
-        name="email"
-        type="email"
-        label="Email"
-        autoComplete="email"
-        required
-        defaultValue={state.values?.email}
-        error={errors.email}
-      />
-      <PasswordField
-        name="password"
-        label="Password"
-        autoComplete="current-password"
-        required
-        error={errors.password}
-      />
-      <div className="look-body text-right">
-        <Link href="/forgot-password" className="link inline-flex min-h-11 items-center">
-          Forgot your password?
-        </Link>
-      </div>
-      <Captcha resetKey={state} />
-      <SubmitButton pending={pending} pendingLabel="Signing in…">
-        Sign in
-      </SubmitButton>
+    <div className="space-y-5">
+      <form action={formAction} className="space-y-5" noValidate>
+        {state.status === "error" && state.message ? (
+          <FormAlert tone="error">{state.message}</FormAlert>
+        ) : (
+          notice && <FormAlert tone={notice.tone}>{notice.text}</FormAlert>
+        )}
+        <input type="hidden" name="next" value={next} />
+        <Field
+          name="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          required
+          defaultValue={state.values?.email}
+          error={errors.email}
+        />
+        <PasswordField
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          required
+          error={errors.password}
+        />
+        <div className="look-body text-right">
+          <Link href="/forgot-password" className="link inline-flex min-h-11 items-center">
+            Forgot your password?
+          </Link>
+        </div>
+        <Captcha resetKey={state} />
+        <SubmitButton pending={pending} pendingLabel="Signing in…">
+          Sign in
+        </SubmitButton>
+      </form>
+      <GoogleButton next={next} />
       <p className="look-body text-center text-ink-2">
         New to LeadMinder?{" "}
         <Link href="/register" className="link inline-flex min-h-11 items-center">
           Create an account
         </Link>
       </p>
-    </form>
+    </div>
   );
 }
