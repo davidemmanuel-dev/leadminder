@@ -12,27 +12,32 @@ const WORK: Item[] = [
   { href: "/contacts", label: "Clients", icon: "clients" },
   { href: "/deals", label: "Deals", icon: "deals" },
   { href: "/quotations", label: "Quotations", icon: "quote" },
+  { href: "/more/prices", label: "Products", icon: "pdf" },
+  { href: "/more/messages", label: "Messages", icon: "whatsapp" },
 ];
 
-/** Setting things up. Settings holds the business, team, messages and data pages. */
+/** Setting things up: each part of the business has its own place, then Settings and Profile. */
 const SETUP: Item[] = [
+  { href: "/more/business", label: "Business", icon: "business" },
+  { href: "/team", label: "Team", icon: "team" },
+  { href: "/more/fields", label: "Client details", icon: "data" },
+  { href: "/more/stages", label: "Stages", icon: "pipeline" },
   { href: "/more", label: "Settings", icon: "settings" },
   { href: "/profile", label: "Profile", icon: "profile" },
 ];
 
-/** Pages that live under Settings, so Settings stays lit on them. */
-const UNDER_SETTINGS = ["/team"];
+const ALL = [...WORK, ...SETUP];
 
-/** The menu in the side bar on computers. The page you are on is lit up. */
+/** The menu in the side bar on computers. The page you are on is lit up: the closest match wins. */
 export function SideNav() {
   const pathname = usePathname();
-  const isHere = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`) || (href === "/more" && UNDER_SETTINGS.some((page) => pathname.startsWith(page)));
+  const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const here = ALL.filter(({ href }) => matches(href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const list = (items: Item[]) => (
     <ul className="flex flex-col gap-0.5">
       {items.map(({ href, label, icon }) => (
         <li key={href}>
-          <Link href={href} data-tour={href} aria-current={isHere(href) ? "page" : undefined} className="desk-nav-link">
+          <Link href={href} data-tour={href} aria-current={href === here ? "page" : undefined} className="desk-nav-link">
             <Icon name={icon} className="size-[18px] shrink-0" />
             {label}
           </Link>

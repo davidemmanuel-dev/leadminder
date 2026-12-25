@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SettingsGroup, SettingsRow } from "@/components/look/settings-list";
+import { TopBar } from "@/components/look/top-bar";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { listClientFields } from "@/lib/clients/field-queries";
+import { listTeammates } from "@/lib/contacts/queries";
+import { listMessages } from "@/lib/messages/queries";
+import { listPriceItems } from "@/lib/price-list/queries";
+import { requireWorkspace } from "@/lib/workspace/current";
+
+export const metadata: Metadata = { title: "Business" };
+
+const PAGE = "mx-auto max-w-[640px] px-4 pt-3.5 pb-10 sm:px-6";
+const TITLE = <h1 className="look-title flex min-h-11 items-center">Business</h1>;
+
+/**
+ * Every part of the business in one place, each with its own page: on phones this is where
+ * they live (the side bar on computers lists each one).
+ */
+export default function BusinessHubPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <TopBar current="/business" />
+          <main id="content" className={PAGE}>
+            {TITLE}
+            <ListSkeleton label="Loading your business" />
+          </main>
+        </>
+      }
+    >
+      <BusinessHub />
+    </Suspense>
+  );
+}
+
+async function BusinessHub() {
+  const { membership } = await requireWorkspace("/business");
+  const { id, name } = membership.workspace;
+  const [prices, messages, fields, teammates] = await Promise.all([listPriceItems(id), listMessages(id), listClientFields(id), listTeammates(id)]);
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  return (
+    <>
+      <TopBar current="/business" business={name} />
+      <main id="content" className={`${PAGE} animate-slide-in`}>
+        {TITLE}
+        <p className="look-body text-ink-2">Everything that makes {name} yours. Each has its own page.</p>
+
+        <SettingsGroup id="selling" title="What you sell and say">
+          <SettingsRow href="/more/prices" icon="pdf" label="Products and services" hint={prices.length ? `${count(prices.length, "item", "items")} in your price list` : "Your price list, to add to quotations in one tap"} />
+          <SettingsRow href="/more/messages" icon="whatsapp" label="Ready-made messages" hint={`${count(messages.length, "message", "messages")} to send on WhatsApp in one tap`} />
+        </SettingsGroup>
+
+        <SettingsGroup id="clients" title="How you work">
+          <SettingsRow href="/more/fields" icon="data" label="Client details" hint={fields.length ? `${count(fields.length, "extra detail", "extra details")} on every client` : "Extra things to keep for every client"} />
+          <SettingsRow href="/more/stages" icon="pipeline" label="Business type and stages" hint="Your kind of business and your own deal stage names" />
+        </SettingsGroup>
+
+        <SettingsGroup id="people" title="Your business">
+          <SettingsRow href="/more/business" icon="business" label="Business details" hint="Name, phone, logo, currency and time zone" />
+          <SettingsRow href="/team" icon="team" label="Team" hint={teammates.length === 1 ? "Just you. Invite people to help" : `${teammates.length} people. Invite or change roles`} />
+        </SettingsGroup>
+      </main>
+    </>
+  );
+}

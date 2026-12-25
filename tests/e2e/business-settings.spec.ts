@@ -20,7 +20,7 @@ test("an owner changes the business details and logo", async ({ page }) => {
   // Pages behind sign-in are never listed by search engines.
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
-  await page.goto("/more");
+  await page.goto("/business");
   await page.getByRole("main").getByRole("link", { name: /^Business details/ }).click();
   await expect(page).toHaveURL("/more/business");
   await expect(page.getByRole("heading", { name: "Business", exact: true }).filter({ visible: true })).toBeVisible();

@@ -11,7 +11,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Business" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Business", tip: TIPS.business };
+const PAGE = { current: "/more", back: { href: "/business", label: "Business" }, title: "Business", tip: TIPS.business };
 
 export default function BusinessPage() {
   return (
