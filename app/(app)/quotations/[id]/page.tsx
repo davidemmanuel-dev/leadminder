@@ -16,6 +16,8 @@ import { formatDateOnly, todayIn } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 import { deleteQuotation, removeItem, setQuotationStatus } from "@/lib/quotations/actions";
 import { getQuotation } from "@/lib/quotations/queries";
+import { listPriceItems } from "@/lib/price-list/queries";
+import { PriceListPicker } from "@/components/quotations/price-list-picker";
 import { isOpenStage, STAGES, type Stage } from "@/lib/validation/deal";
 import { isFinal, quotationNumber, shownStatus } from "@/lib/validation/quotation";
 import { requireWorkspace } from "@/lib/workspace/current";
@@ -41,7 +43,7 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
   const { saved } = await searchParams;
   const { membership } = await requireWorkspace(`/quotations/${id}`);
   const { id: workspaceId, name: businessName, timezone } = membership.workspace;
-  const quotation = await getQuotation(workspaceId, id);
+  const [quotation, priceItems] = await Promise.all([getQuotation(workspaceId, id), listPriceItems(workspaceId)]);
   if (!quotation) notFound();
 
   const today = todayIn(timezone);
@@ -123,6 +125,9 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
         {!locked && (
           <div className="mt-3 rounded-card border-[1.5px] border-dashed border-line-strong p-4">
             <h3 className="look-name pb-3">Add an item</h3>
+            <div className="pb-4">
+              <PriceListPicker quotationId={quotation.id} items={priceItems} currency={quotation.currency} canMakeList={membership.role !== "member"} />
+            </div>
             <ItemForm quotationId={quotation.id} currency={quotation.currency} />
           </div>
         )}

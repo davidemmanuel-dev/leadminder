@@ -76,6 +76,7 @@ async function SettingsContent() {
             label="Ready-made messages"
             hint={`${messages.length} ${messages.length === 1 ? "message" : "messages"} to send on WhatsApp in one tap`}
           />
+          <SettingsRow href="/more/prices" icon="quote" label="Products and services" hint="Your price list, to add to quotations in one tap" />
           <SettingsRow href="/contacts/import" icon="import" label="Add many clients" hint="From your phone, a pasted list or a spreadsheet" />
         </SettingsGroup>
 
