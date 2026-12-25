@@ -72,6 +72,22 @@ test.describe("public pages", () => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://leadminder.com.ng/privacy</loc>");
   });
 
+  test("the logo icons are open to search engines and signed-out visitors", async ({ page, request }) => {
+    const robots = await (await request.get("/robots.txt")).text();
+    // Rules match the start of a path: a bare "/f" would also block "/favicon.ico".
+    expect(robots).not.toMatch(/^Disallow: \/f$/m);
+    expect(robots).toContain("Allow: /favicon.ico");
+    for (const path of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toMatch(/^image\//);
+    }
+    await page.goto("/");
+    await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"][href^="/icon.png"]')).toHaveAttribute("sizes", "192x192");
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  });
+
   test("home page links to sign up and sign in", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Create your free account" }).first().click();
