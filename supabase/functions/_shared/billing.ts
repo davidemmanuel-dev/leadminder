@@ -4,7 +4,7 @@
 export type Tier = "free" | "pro" | "max";
 export type PaidTier = Exclude<Tier, "free">;
 export type BillingPeriod = "month" | "year";
-export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_form" | "team_results";
+export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_form" | "team_results" | "pay_now";
 
 /** Prices in naira. A year costs 10 months: 2 months free. */
 export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number> }> = {
@@ -17,7 +17,7 @@ export const FREE_PEOPLE = 1;
 export const GRACE_DAYS = 3;
 
 /** The lowest plan that has each feature. */
-export const FEATURE_PLAN: Record<Feature, PaidTier> = { reports: "pro", summary: "pro", quote_logo: "max", pdf: "max", client_form: "max", team_results: "max" };
+export const FEATURE_PLAN: Record<Feature, PaidTier> = { reports: "pro", summary: "pro", quote_logo: "max", pdf: "max", client_form: "max", team_results: "max", pay_now: "max" };
 const RANK: Record<Tier, number> = { free: 0, pro: 1, max: 2 };
 
 export function hasFeature(tier: Tier, feature: Feature) {
@@ -125,4 +125,36 @@ export function readBillingEvent(event: unknown, codes: PlanCodes): BillingUpdat
     return subscriptionCode ? { kind: "cancelled", subscriptionCode } : { kind: "ignore" };
   }
   return { kind: "ignore" };
+}
+
+export type QuotationPayment = { quotationId: string; workspaceId: string; reference: string; amountKobo: number; paidAt: string };
+
+/** A customer's payment for a quotation (Pay now), if this Paystack event is one. */
+export function readQuotationPayment(event: unknown): QuotationPayment | null {
+  if (!event || typeof event !== "object") return null;
+  const { event: name, data } = event as { event?: unknown; data?: Record<string, unknown> };
+  if (name !== "charge.success" || !data || typeof data !== "object") return null;
+  let metadata: unknown = data.metadata;
+  if (typeof metadata === "string") {
+    try {
+      metadata = JSON.parse(metadata);
+    } catch {
+      return null;
+    }
+  }
+  const meta = (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>;
+  const quotationId = text(meta.quotation_id);
+  const workspaceId = text(meta.workspace_id);
+  const reference = text(data.reference);
+  const paidAt = text(data.paid_at) ?? text(data.paidAt) ?? text(data.created_at);
+  if (meta.kind !== "quotation" || !quotationId || !UUID.test(quotationId) || !workspaceId || !UUID.test(workspaceId) || !reference || !paidAt) return null;
+  if (data.status !== "success" || data.currency !== "NGN" || typeof data.amount !== "number") return null;
+  return { quotationId: quotationId.toLowerCase(), workspaceId: workspaceId.toLowerCase(), reference, amountKobo: data.amount, paidAt };
+}
+
+/** Naira as an exact decimal string ("45000.50") to kobo, without floating-point rounding. */
+export function nairaToKobo(amount: string) {
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(amount.trim());
+  if (!match) throw new Error("Bad amount");
+  return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
 }

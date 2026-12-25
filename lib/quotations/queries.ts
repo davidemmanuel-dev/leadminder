@@ -68,6 +68,8 @@ const quotationRow = summaryRow.extend({
   tax_amount: z.string(),
   sent_at: z.string().nullable(),
   created_at: z.string(),
+  pay_token: z.string().nullable(),
+  paid_at: z.string().nullable(),
   contact: z.object({ id: z.string(), full_name: z.string(), company_name: z.string().nullable(), phone: z.string().nullable(), email: z.string().nullable() }),
   deal: z.object({ id: z.string(), title: z.string(), stage: z.string(), value: z.string().nullable(), currency: z.string() }).nullable(),
   items: z.array(itemRow),
@@ -82,7 +84,7 @@ export async function getQuotation(workspaceId: string, quotationId: string): Pr
     .from("quotations")
     .select(
       "id, number, title, status, currency, total::text, issue_date, valid_until, deal_id, notes, discount_type, discount_value::text, " +
-        "tax_name, tax_rate::text, subtotal::text, discount_amount::text, tax_amount::text, sent_at, created_at, " +
+        "tax_name, tax_rate::text, subtotal::text, discount_amount::text, tax_amount::text, sent_at, created_at, pay_token, paid_at, " +
         "contact:contacts!inner(id, full_name, company_name, phone, email), deal:deals(id, title, stage, value::text, currency), " +
         "items:quotation_items(id, position, description, quantity::text, unit_price::text, line_total::text)",
     )

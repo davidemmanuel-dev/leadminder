@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { hasFeature, isPaystackSignature, paidUntilAfter, planOfCode, priceKobo, readBillingEvent, type PlanCodes } from "@/supabase/functions/_shared/billing";
+import { hasFeature, isPaystackSignature, nairaToKobo, paidUntilAfter, planOfCode, priceKobo, readBillingEvent, readQuotationPayment, type PlanCodes } from "@/supabase/functions/_shared/billing";
 
 const SECRET = "sk_test_example";
 const sign = (body: string, key = SECRET) => createHmac("sha512", key).update(body).digest("hex");
@@ -88,5 +88,33 @@ describe("reading Paystack events", () => {
     const created = { event: "subscription.create", data: { subscription_code: "SUB_1", email_token: "tok", customer: { customer_code: "CUS_1" }, plan: { plan_code: "PLN_mm" } } };
     expect(readBillingEvent(created, CODES)).toEqual({ kind: "subscribed", customerCode: "CUS_1", subscriptionCode: "SUB_1", emailToken: "tok", plan: "max" });
     expect(readBillingEvent({ event: "subscription.not_renew", data: { subscription_code: "SUB_1" } }, CODES)).toEqual({ kind: "cancelled", subscriptionCode: "SUB_1" });
+  });
+});
+
+describe("Pay now", () => {
+  const QUOTE = "11111111-2222-3333-4444-555555555555";
+  const paid = (data: Record<string, unknown> = {}) => ({
+    event: "charge.success",
+    data: { status: "success", currency: "NGN", amount: 4500050, reference: "ref_1", paid_at: "2027-01-10T09:00:00.000Z", metadata: { kind: "quotation", quotation_id: QUOTE, workspace_id: WS }, ...data },
+  });
+
+  it("reads a customer's payment for a quotation", () => {
+    expect(readQuotationPayment(paid())).toEqual({ quotationId: QUOTE, workspaceId: WS, reference: "ref_1", amountKobo: 4500050, paidAt: "2027-01-10T09:00:00.000Z" });
+    expect(readQuotationPayment(paid({ metadata: JSON.stringify({ kind: "quotation", quotation_id: QUOTE, workspace_id: WS }) }))).toMatchObject({ quotationId: QUOTE });
+  });
+
+  it("ignores plan payments, failures and other currencies", () => {
+    expect(readQuotationPayment(charge())).toBeNull();
+    expect(readQuotationPayment(paid({ status: "failed" }))).toBeNull();
+    expect(readQuotationPayment(paid({ currency: "USD" }))).toBeNull();
+    expect(readQuotationPayment(paid({ metadata: { kind: "quotation", quotation_id: "nope", workspace_id: WS } }))).toBeNull();
+    expect(readQuotationPayment({ event: "transfer.success", data: {} })).toBeNull();
+  });
+
+  it("turns exact naira into kobo", () => {
+    expect(nairaToKobo("45000.50")).toBe(4500050);
+    expect(nairaToKobo("45000")).toBe(4500000);
+    expect(nairaToKobo("0.1")).toBe(10);
+    expect(() => nairaToKobo("1e5")).toThrow();
   });
 });
