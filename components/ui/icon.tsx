@@ -4,6 +4,7 @@ import {
   ChartColumn,
   ClipboardList,
   Medal,
+  Landmark,
   CreditCard,
   Building2,
   CircleHelp,
@@ -88,6 +89,7 @@ const ICONS = {
   reports: ChartColumn,
   form: ClipboardList,
   results: Medal,
+  payouts: Landmark,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

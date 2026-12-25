@@ -4,14 +4,17 @@
 // - by Paystack, with the `x-paystack-signature` header, when a payment or subscription changes.
 //   The signature is checked before anything is believed. Then the business's paid-until date
 //   is moved on (workspace_billing).
-// - by the app, with the signed-in user's own token, to start paying ("checkout") or to change
-//   the card or cancel ("manage"). Only owners and admins of that business may.
+// - by the app, with the signed-in user's own token, to start paying ("checkout"), to change the
+//   card or cancel ("manage"), or to add the bank account customers pay into ("banks", "payout").
+//   Only owners and admins of that business may.
+// - by a customer's pay page (Pay now), with a quotation's private link: "pay". The money goes to
+//   the business's Paystack sub-account; LeadMinder takes no fee.
 //
 // Secrets (docs/payments.md): PAYSTACK_SECRET_KEY and the four plan codes PAYSTACK_PLAN_PRO_MONTH,
 // PAYSTACK_PLAN_PRO_YEAR, PAYSTACK_PLAN_MAX_MONTH, PAYSTACK_PLAN_MAX_YEAR. APP_URL is optional.
 // PAYSTACK_API_URL is only for trying it out locally against a stand-in.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { isPaystackSignature, priceKobo, readBillingEvent, type PlanCodes } from "../_shared/billing.ts";
+import { isPaystackSignature, nairaToKobo, priceKobo, readBillingEvent, readQuotationPayment, type PlanCodes } from "../_shared/billing.ts";
 
 const LIVE_SITE = "https://leadminder.com.ng";
 
@@ -40,8 +43,35 @@ async function paystack(path: string, init: RequestInit = {}) {
   return body.data as Record<string, unknown>;
 }
 
+/** A customer paid a quotation: mark it paid and accepted, and win its deal. Repeats change nothing. */
+async function handleQuotationPayment(admin: SupabaseClient, payment: NonNullable<ReturnType<typeof readQuotationPayment>>) {
+  const { data: q } = await admin
+    .from("quotations")
+    .select("id, workspace_id, deal_id, total, paid_at")
+    .eq("id", payment.quotationId)
+    .eq("workspace_id", payment.workspaceId)
+    .maybeSingle();
+  if (!q) return reply(200, { ok: true });
+  if (q.paid_at) return reply(200, { ok: true });
+  // Only the full amount counts.
+  if (payment.amountKobo < nairaToKobo(String(q.total))) return reply(200, { ok: true });
+  const { error } = await admin
+    .from("quotations")
+    .update({ paid_at: payment.paidAt, payment_reference: payment.reference, status: "accepted" })
+    .eq("id", q.id)
+    .is("paid_at", null);
+  if (error) throw new Error(`Could not save the quotation payment (${error.code})`);
+  if (q.deal_id) {
+    await admin.from("deals").update({ stage: "won" }).eq("id", q.deal_id).not("stage", "in", "(won,lost)");
+  }
+  return reply(200, { ok: true });
+}
+
 async function handleEvent(admin: SupabaseClient, raw: string) {
-  const update = readBillingEvent(JSON.parse(raw), planCodes());
+  const event = JSON.parse(raw);
+  const payment = readQuotationPayment(event);
+  if (payment) return handleQuotationPayment(admin, payment);
+  const update = readBillingEvent(event, planCodes());
   if (update.kind === "ignore") return reply(200, { ok: true });
 
   if (update.kind === "paid") {
@@ -103,16 +133,90 @@ async function handleEvent(admin: SupabaseClient, raw: string) {
   return reply(200, { ok: true });
 }
 
+/** A customer (signed out) pays a quotation from its private link. */
+async function handlePay(admin: SupabaseClient, body: Record<string, unknown>) {
+  const token = typeof body.token === "string" && /^[0-9a-f]{40}$/.test(body.token) ? body.token : null;
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!token || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return reply(400, { error: "bad_request" });
+  const { data: q } = await admin
+    .from("quotations")
+    .select("id, workspace_id, total, currency, status, paid_at")
+    .eq("pay_token", token)
+    .maybeSingle();
+  if (!q) return reply(404, { error: "not_found" });
+  if (q.paid_at) return reply(409, { error: "already_paid" });
+  const [{ data: billing }, { data: payout }] = await Promise.all([
+    admin.from("workspace_billing").select("plan, paid_until").eq("workspace_id", q.workspace_id).maybeSingle(),
+    admin.from("payout_accounts").select("subaccount_code").eq("workspace_id", q.workspace_id).maybeSingle(),
+  ]);
+  const onMax = billing?.plan === "max" && billing.paid_until && new Date(billing.paid_until) > new Date();
+  if (!onMax || !payout || q.currency !== "NGN" || ["rejected", "expired"].includes(q.status) || Number(q.total) <= 0) return reply(409, { error: "cannot_pay" });
+  const site = (Deno.env.get("APP_URL") || LIVE_SITE).replace(/\/$/, "");
+  const data = await paystack("/transaction/initialize", {
+    method: "POST",
+    body: JSON.stringify({
+      email,
+      amount: nairaToKobo(String(q.total)),
+      currency: "NGN",
+      subaccount: payout.subaccount_code,
+      // The business pays Paystack's fee; LeadMinder takes nothing.
+      bearer: "subaccount",
+      callback_url: `${site}/pay/${token}?paid=1`,
+      metadata: { kind: "quotation", quotation_id: q.id, workspace_id: q.workspace_id },
+    }),
+  });
+  return reply(200, { url: data.authorization_url });
+}
+
+/** An owner or admin on Max adds or changes the bank account their customers pay into. */
+async function handlePayout(admin: SupabaseClient, workspaceId: string, body: Record<string, unknown>) {
+  const { data: billing } = await admin.from("workspace_billing").select("plan, paid_until").eq("workspace_id", workspaceId).maybeSingle();
+  if (!(billing?.plan === "max" && billing.paid_until && new Date(billing.paid_until) > new Date())) return reply(403, { error: "plan_feature" });
+  if (body.action === "banks") {
+    const banks = (await paystack("/bank?country=nigeria&currency=NGN&perPage=200")) as unknown as { name: string; code: string; active?: boolean }[];
+    return reply(200, { banks: banks.filter((bank) => bank.active !== false).map((bank) => ({ name: bank.name, code: bank.code })) });
+  }
+  const bankCode = typeof body.bankCode === "string" && /^[0-9A-Za-z]{2,10}$/.test(body.bankCode) ? body.bankCode : null;
+  const bankName = typeof body.bankName === "string" ? body.bankName.slice(0, 120) : "";
+  const account = typeof body.accountNumber === "string" && /^[0-9]{10}$/.test(body.accountNumber) ? body.accountNumber : null;
+  if (!bankCode || !account || !bankName) return reply(400, { error: "bad_request" });
+  let accountName: string;
+  try {
+    const resolved = await paystack(`/bank/resolve?account_number=${account}&bank_code=${encodeURIComponent(bankCode)}`);
+    accountName = String(resolved.account_name ?? "").slice(0, 200);
+  } catch {
+    return reply(422, { error: "account_not_found" });
+  }
+  const { data: workspace } = await admin.from("workspaces").select("name").eq("id", workspaceId).single();
+  const { data: existing } = await admin.from("payout_accounts").select("subaccount_code").eq("workspace_id", workspaceId).maybeSingle();
+  const details = { business_name: workspace?.name ?? "LeadMinder business", settlement_bank: bankCode, account_number: account, percentage_charge: 0 };
+  const sub = existing
+    ? await paystack(`/subaccount/${encodeURIComponent(existing.subaccount_code)}`, { method: "PUT", body: JSON.stringify(details) })
+    : await paystack("/subaccount", { method: "POST", body: JSON.stringify(details) });
+  const { error } = await admin.from("payout_accounts").upsert({
+    workspace_id: workspaceId,
+    subaccount_code: String(sub.subaccount_code ?? existing?.subaccount_code),
+    bank_name: bankName,
+    account_name: accountName,
+    account_last4: account.slice(-4),
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(`Could not save the bank account (${error.code})`);
+  return reply(200, { accountName });
+}
+
 async function handleUser(admin: SupabaseClient, request: Request) {
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (body.action === "pay") return handlePay(admin, body);
   const token = request.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";
   const { data: auth } = await admin.auth.getUser(token);
   if (!auth.user?.email) return reply(401, { error: "unauthorized" });
-  const { action, workspaceId, plan, period } = await request.json().catch(() => ({}));
-  if (typeof workspaceId !== "string" || (action !== "checkout" && action !== "manage")) return reply(400, { error: "bad_request" });
-  if (action === "checkout" && (!["pro", "max"].includes(plan) || !["month", "year"].includes(period))) return reply(400, { error: "bad_request" });
+  const { action, workspaceId, plan, period } = body as { action?: string; workspaceId?: unknown; plan?: "pro" | "max"; period?: "month" | "year" };
+  if (typeof workspaceId !== "string" || !["checkout", "manage", "banks", "payout"].includes(String(action))) return reply(400, { error: "bad_request" });
 
   const { data: member } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
   if (!member || !["owner", "admin"].includes(member.role)) return reply(403, { error: "not_authorized" });
+  if (action === "banks" || action === "payout") return handlePayout(admin, workspaceId, body);
   const { data: billing } = await admin
     .from("workspace_billing")
     .select("paid_until, cancelled, gift, plan, billing_period, paystack_subscription_code")
@@ -127,9 +231,10 @@ async function handleUser(admin: SupabaseClient, request: Request) {
     return reply(200, { url: data.link });
   }
 
+  if (!plan || !period || !["pro", "max"].includes(plan) || !["month", "year"].includes(period)) return reply(400, { error: "bad_request" });
   // Already on exactly this plan and paying: nothing to buy.
   if (paid && !billing?.cancelled && !billing?.gift && billing?.plan === plan && billing?.billing_period === period) return reply(409, { error: "already_paid" });
-  const code = planCodes()[`${plan as "pro" | "max"}_${period as "month" | "year"}`];
+  const code = planCodes()[`${plan}_${period}`];
   if (!code) throw new Error("Missing setting: plan code");
   const data = await paystack("/transaction/initialize", {
     method: "POST",

@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import { PayNow } from "@/components/quotations/pay-now";
+import { callingCodeForCurrency, whatsAppLink } from "@/lib/contacts/links";
+import { getPayoutAccount } from "@/lib/payouts/queries";
+import { getTier } from "@/lib/plans/queries";
+import { LIVE_SITE } from "@/lib/site";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -43,7 +49,7 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
   const { saved } = await searchParams;
   const { membership } = await requireWorkspace(`/quotations/${id}`);
   const { id: workspaceId, name: businessName, timezone } = membership.workspace;
-  const [quotation, priceItems] = await Promise.all([getQuotation(workspaceId, id), listPriceItems(workspaceId)]);
+  const [quotation, priceItems, tier, payout] = await Promise.all([getQuotation(workspaceId, id), listPriceItems(workspaceId), getTier(workspaceId), getPayoutAccount(workspaceId)]);
   if (!quotation) notFound();
 
   const today = todayIn(timezone);
@@ -79,6 +85,20 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
           </Link>
         </div>
       </section>
+
+      {hasFeature(tier, "pay_now") && quotation.currency === "NGN" && (
+        <Section id="pay-now" title="Pay now">
+          <PayNow
+            quotationId={quotation.id}
+            clientName={quotation.contact.full_name}
+            total={money(quotation.total)}
+            whatsApp={quotation.contact.phone ? whatsAppLink(quotation.contact.phone, callingCodeForCurrency(quotation.currency)) : null}
+            hasPayout={Boolean(payout)}
+            existing={quotation.pay_token ? `${LIVE_SITE}/pay/${quotation.pay_token}` : null}
+            paidOn={quotation.paid_at ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: timezone }).format(new Date(quotation.paid_at)) : null}
+          />
+        </Section>
+      )}
 
       <Section id="status" title="Where it stands">
         <div className="flex flex-wrap gap-2">

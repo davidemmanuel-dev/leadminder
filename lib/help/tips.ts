@@ -15,6 +15,7 @@ export const TIPS = {
   reports: "How your business is doing: money from deals you won, how many deals you win, new clients and where they come from. Pick a period at the top to compare.",
   form: "A link you share on Instagram, WhatsApp or a business card. When someone fills it in, they become a new lead with a follow-up for today, so you never miss them.",
   teamResults: "How each person in your team is doing: deals won, money won, new clients and follow-ups done. Pick a period at the top. Pass a client or deal to someone from its page.",
+  payouts: "Add the bank account your customers pay into. Then every quotation can have a Pay now link: when the customer pays, the money goes straight to your bank and the deal moves to Won.",
   data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",
 } as const;
 

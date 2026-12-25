@@ -457,6 +457,12 @@ export type Database = {
           },
         ]
       }
+      payout_accounts: {
+        Row: { account_last4: string; account_name: string; bank_name: string; created_at: string; subaccount_code: string; updated_at: string; workspace_id: string }
+        Insert: { account_last4: string; account_name: string; bank_name: string; created_at?: string; subaccount_code: string; updated_at?: string; workspace_id: string }
+        Update: { account_last4?: string; account_name?: string; bank_name?: string; created_at?: string; subaccount_code?: string; updated_at?: string; workspace_id?: string }
+        Relationships: []
+      }
       price_items: {
         Row: {
           created_at: string
@@ -571,6 +577,9 @@ export type Database = {
       }
       quotations: {
         Row: {
+          pay_token: string | null
+          paid_at: string | null
+          payment_reference: string | null
           contact_id: string
           created_at: string
           created_by: string | null
@@ -597,6 +606,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          pay_token?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
           contact_id: string
           created_at?: string
           created_by?: string | null
@@ -622,6 +634,9 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          pay_token?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
           contact_id?: string
           created_at?: string
           created_by?: string | null
@@ -961,6 +976,14 @@ export type Database = {
       submit_client_form: {
         Args: { email?: string; form_slug: string; full_name: string; need?: string; phone: string }
         Returns: undefined
+      }
+      quotation_pay_link: {
+        Args: { target_quotation_id: string }
+        Returns: string
+      }
+      quotation_pay_page: {
+        Args: { token: string }
+        Returns: Json
       }
       team_results: {
         Args: { period: string; target_workspace_id: string }

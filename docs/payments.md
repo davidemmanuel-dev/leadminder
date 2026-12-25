@@ -46,3 +46,11 @@ Start in **test mode** (Paystack's test keys, no real money), then repeat with t
 5. Deploy the function: `npx supabase functions deploy billing` (or ask Claude to deploy it).
 6. Try it: choose Pro with a Paystack test card. The Plan page should say "Pro" within a minute.
 7. When happy, swap in the live secret key (`sk_live_...`) and the four live plan codes, and set the same webhook URL in live mode.
+
+## Pay now on quotations (Max)
+
+A Max business adds its bank account at **Getting paid** (`/more/payouts`). The `billing` function asks Paystack to check the account name and makes a Paystack **sub-account** for the business (`payout_accounts`; members see only the bank, name and last 4 digits). A quotation in naira then gets a private link, `leadminder.com.ng/pay/<token>` (`quotation_pay_link`, `quotation_pay_page` in `20261226220000_pay_now.sql`).
+
+The customer opens the link, sees the quotation and pays on Paystack's page. The payment goes to the business's sub-account; the business pays Paystack's fee (`bearer: subaccount`) and LeadMinder takes nothing (`percentage_charge: 0`). Paystack's signed message tells the `billing` function, which marks the quotation paid and accepted (only for the full amount, once) and moves its deal to Won. Paystack also emails the customer a receipt, and the link then shows one.
+
+For live payments, Paystack has to allow sub-accounts on your account (part of their business verification). Test mode works with test keys straight away; use Paystack's test bank account details when adding a bank in test mode.

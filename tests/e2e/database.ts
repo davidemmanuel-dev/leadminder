@@ -46,3 +46,23 @@ export function addMember(ownerEmail: string, memberEmail: string, role: "admin"
     { owner: ownerEmail, member: memberEmail, role },
   );
 }
+
+/** Gives the owner's businesses a bank account for Pay now, as if added through Paystack. */
+export function addPayoutAccount(ownerEmail: string) {
+  sql(
+    `insert into public.payout_accounts (workspace_id, subaccount_code, bank_name, account_name, account_last4)
+     select w.id, 'ACCT_test', 'Guaranty Trust Bank', 'TEST SHOP LTD', '1234'
+     from public.workspaces w join auth.users u on u.id = w.created_by where lower(u.email) = lower(:'email')
+     on conflict (workspace_id) do nothing;`,
+    { email: ownerEmail },
+  );
+}
+
+/** Marks a quotation paid, as the billing function does when Paystack confirms a payment. */
+export function markQuotationPaid(payToken: string) {
+  sql(
+    `update public.quotations set paid_at = now(), payment_reference = 'T' || substr(:'token', 1, 12), status = 'accepted' where pay_token = :'token';
+     update public.deals set stage = 'won' where id = (select deal_id from public.quotations where pay_token = :'token') and stage not in ('won', 'lost');`,
+    { token: payToken },
+  );
+}
