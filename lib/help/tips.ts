@@ -13,6 +13,7 @@ export const TIPS = {
   summary: "A short email each morning with who to follow up with that day, so you can plan before you open the app.",
   plan: "Free is for one person with up to 50 clients. Pro adds unlimited clients, 3 people, Reports and the morning email. Max adds 10 people, your logo on quotations and PDF downloads. If you stop paying, nothing is deleted.",
   reports: "How your business is doing: money from deals you won, how many deals you win, new clients and where they come from. Pick a period at the top to compare.",
+  form: "A link you share on Instagram, WhatsApp or a business card. When someone fills it in, they become a new lead with a follow-up for today, so you never miss them.",
   data: "Your data belongs to you. Download your lists to keep a copy or use them somewhere else.",
 } as const;
 

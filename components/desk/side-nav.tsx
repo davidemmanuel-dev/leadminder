@@ -23,6 +23,7 @@ const SETUP: Item[] = [
   { href: "/team", label: "Team", icon: "team" },
   { href: "/more/plan", label: "Plan", icon: "plan" },
   { href: "/more/fields", label: "Client details", icon: "data" },
+  { href: "/more/form", label: "Client form", icon: "form" },
   { href: "/more/stages", label: "Stages", icon: "pipeline" },
   { href: "/more", label: "Settings", icon: "settings" },
   { href: "/profile", label: "Profile", icon: "profile" },

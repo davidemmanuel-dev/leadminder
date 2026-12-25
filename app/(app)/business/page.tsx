@@ -60,6 +60,7 @@ async function BusinessHub() {
 
         <SettingsGroup id="clients" title="How you work">
           <SettingsRow href="/more/fields" icon="data" label="Client details" hint={fields.length ? `${count(fields.length, "extra detail", "extra details")} on every client` : "Extra things to keep for every client"} />
+          <SettingsRow href="/more/form" icon="form" label="Client form" hint="A link for Instagram and WhatsApp that brings in new leads" />
           <SettingsRow href="/more/stages" icon="pipeline" label="Business type and stages" hint="Your kind of business and your own deal stage names" />
         </SettingsGroup>
 
