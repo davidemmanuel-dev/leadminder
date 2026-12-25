@@ -3,6 +3,7 @@ import {
   Cake,
   ChartColumn,
   ClipboardList,
+  Medal,
   CreditCard,
   Building2,
   CircleHelp,
@@ -86,6 +87,7 @@ const ICONS = {
   plan: CreditCard,
   reports: ChartColumn,
   form: ClipboardList,
+  results: Medal,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

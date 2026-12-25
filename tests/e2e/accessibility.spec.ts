@@ -10,7 +10,7 @@ if (process.env.CI && !hasLocalSupabase) {
 }
 test.skip(!hasLocalSupabase, "Needs the local Supabase stack (MAILPIT_URL)");
 
-const PAGES = ["/today", "/contacts", "/deals", "/deals?view=board", "/quotations", "/more", "/business", "/profile", "/team", "/reports", "/reports?period=this_year", "/more/business", "/more/plan", "/more/stages", "/more/prices", "/more/fields", "/more/form", "/more/messages", "/more/summary", "/more/data", "/more/help", "/contacts/new", "/deals/new"];
+const PAGES = ["/today", "/contacts", "/deals", "/deals?view=board", "/quotations", "/more", "/business", "/profile", "/team", "/reports", "/team/results", "/reports?period=this_year", "/more/business", "/more/plan", "/more/stages", "/more/prices", "/more/fields", "/more/form", "/more/messages", "/more/summary", "/more/data", "/more/help", "/contacts/new", "/deals/new"];
 
 async function problems(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();

@@ -34,3 +34,15 @@ export function addClients(ownerEmail: string, count: number) {
     { email: ownerEmail, count: String(count) },
   );
 }
+
+/** Adds a person (who already has an account) to the businesses created by the owner. */
+export function addMember(ownerEmail: string, memberEmail: string, role: "admin" | "member" = "member") {
+  sql(
+    `insert into public.workspace_members (workspace_id, user_id, role)
+     select w.id, m.id, :'role' from public.workspaces w
+     join auth.users o on o.id = w.created_by and lower(o.email) = lower(:'owner')
+     join auth.users m on lower(m.email) = lower(:'member')
+     on conflict do nothing;`,
+    { owner: ownerEmail, member: memberEmail, role },
+  );
+}
