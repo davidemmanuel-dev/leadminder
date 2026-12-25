@@ -16,7 +16,7 @@ test("a tailor adds extra details, then tags and fills them in on clients", asyn
   await expect(page).toHaveURL("/today");
 
   // 1. Settings > Client details: a number and a choice.
-  await page.goto("/more");
+  await page.goto("/business");
   await page.getByRole("main").getByRole("link", { name: /^Client details/ }).click();
   await expect(page).toHaveURL("/more/fields");
   await expect(page.getByRole("heading", { name: "No extra details yet" })).toBeVisible();
