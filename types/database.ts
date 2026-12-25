@@ -939,6 +939,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      workspace_report: {
+        Args: { period: string; target_workspace_id: string }
+        Returns: Json
+      }
       workspace_plan: {
         Args: { target_workspace_id: string }
         Returns: {

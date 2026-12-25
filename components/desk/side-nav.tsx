@@ -14,6 +14,7 @@ const WORK: Item[] = [
   { href: "/quotations", label: "Quotations", icon: "quote" },
   { href: "/more/prices", label: "Products", icon: "pdf" },
   { href: "/more/messages", label: "Messages", icon: "whatsapp" },
+  { href: "/reports", label: "Reports", icon: "reports" },
 ];
 
 /** Setting things up: each part of the business has its own place, then Settings and Profile. */

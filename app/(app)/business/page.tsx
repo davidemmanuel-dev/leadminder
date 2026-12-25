@@ -49,6 +49,10 @@ async function BusinessHub() {
         {TITLE}
         <p className="look-body text-ink-2">Everything that makes {name} yours. Each has its own page.</p>
 
+        <SettingsGroup id="reports" title="How it's going">
+          <SettingsRow href="/reports" icon="reports" label="Reports" hint="Money won, new clients and where they come from" />
+        </SettingsGroup>
+
         <SettingsGroup id="selling" title="What you sell and say">
           <SettingsRow href="/more/prices" icon="pdf" label="Products and services" hint={prices.length ? `${count(prices.length, "item", "items")} in your price list` : "Your price list, to add to quotations in one tap"} />
           <SettingsRow href="/more/messages" icon="whatsapp" label="Ready-made messages" hint={`${count(messages.length, "message", "messages")} to send on WhatsApp in one tap`} />
