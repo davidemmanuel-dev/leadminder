@@ -4,7 +4,7 @@
 export type Tier = "free" | "pro" | "max";
 export type PaidTier = Exclude<Tier, "free">;
 export type BillingPeriod = "month" | "year";
-export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_form" | "team_results" | "pay_now";
+export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_form" | "team_results" | "pay_now" | "priority_help";
 
 /** Prices in naira. A year costs 10 months: 2 months free. */
 export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number> }> = {
@@ -17,7 +17,7 @@ export const FREE_PEOPLE = 1;
 export const GRACE_DAYS = 3;
 
 /** The lowest plan that has each feature. */
-export const FEATURE_PLAN: Record<Feature, PaidTier> = { reports: "pro", summary: "pro", quote_logo: "max", pdf: "max", client_form: "max", team_results: "max", pay_now: "max" };
+export const FEATURE_PLAN: Record<Feature, PaidTier> = { reports: "pro", summary: "pro", quote_logo: "max", pdf: "max", client_form: "max", team_results: "max", pay_now: "max", priority_help: "max" };
 const RANK: Record<Tier, number> = { free: 0, pro: 1, max: 2 };
 
 export function hasFeature(tier: Tier, feature: Feature) {

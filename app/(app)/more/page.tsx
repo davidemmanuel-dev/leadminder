@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getTier } from "@/lib/plans/queries";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PersonAvatar } from "@/components/look/person";
@@ -39,7 +41,7 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const { user, memberships, membership } = await requireWorkspace("/more");
   const { id, name: businessName } = membership.workspace;
-  const [teammates, summary] = await Promise.all([listTeammates(id), getSummarySetting(id, user.id)]);
+  const [teammates, summary, tier] = await Promise.all([listTeammates(id), getSummarySetting(id, user.id), getTier(id)]);
   const people = teammates.length;
   return (
     <>
@@ -72,7 +74,7 @@ async function SettingsContent() {
         </SettingsGroup>
 
         <SettingsGroup id="help" title="Help">
-          <SettingsRow href="/more/help" icon="help" label="Questions and answers" hint="Short answers to common questions" />
+          <SettingsRow href="/more/help" icon="help" label="Questions and answers" hint={hasFeature(tier, "priority_help") ? "Short answers, and priority help by email" : "Short answers to common questions"} />
           <li>
             <TourAgain className="settings-row">
               <SettingsIcon name="tour" />

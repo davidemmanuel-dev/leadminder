@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTier } from "@/lib/plans/queries";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { Suspense } from "react";
 import { Page } from "@/components/look/page";
 import { SettingsIcon } from "@/components/look/settings-list";
@@ -30,8 +33,24 @@ export default function HelpPage() {
 
 async function Help() {
   const { membership } = await requireWorkspace("/more/help");
+  const priority = hasFeature(await getTier(membership.workspace.id), "priority_help");
+  const mail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Priority help: ${membership.workspace.name}`)}`;
   return (
     <Page {...PAGE} business={membership.workspace.name}>
+      {priority ? (
+        <section aria-labelledby="priority-help" className="mb-5 rounded-[20px] border border-line bg-surface p-5">
+          <p className="small font-bold text-ink-2">On Max</p>
+          <h2 id="priority-help" className="look-name pt-1">Priority help</h2>
+          <p className="look-body pt-1 text-ink-2">Stuck, or need something set up? Email us and we reply within one working day.</p>
+          <a href={mail} className="pill pill-main mt-4 inline-flex">
+            Email {SUPPORT_EMAIL}
+          </a>
+        </section>
+      ) : (
+        <p className="look-body mb-4 text-ink-2">
+          Max businesses get priority help by email, answered within one working day. <Link href="/more/plan" className="font-semibold text-ink underline">See plans</Link>
+        </p>
+      )}
       <p className="look-body text-ink-2">Short answers to what people ask most. Tap a question to open it.</p>
       <div className="settings-card mt-5">
         <TourAgain className="settings-row">

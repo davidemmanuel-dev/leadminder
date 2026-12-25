@@ -39,6 +39,8 @@ test("Free stops at 50 clients and one person; Pro and Max lift the limits and o
   await expect(page.getByLabel("Email address")).toHaveCount(0);
   await page.goto("/more/summary");
   await expect(page.getByRole("heading", { name: "A short email each morning" })).toBeVisible();
+  await page.goto("/more/help");
+  await expect(page.getByText("Max businesses get priority help by email")).toBeVisible();
   await page.goto("/more/data");
   await expect(page.getByRole("link", { name: /^PDF on Max/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download clients as a spreadsheet (CSV)" })).toBeVisible();
@@ -68,6 +70,8 @@ test("Free stops at 50 clients and one person; Pro and Max lift the limits and o
 
   // 5. Max: 10 people and PDFs.
   setPlan(email, "max");
+  await page.goto("/more/help");
+  await expect(page.getByRole("link", { name: "Email hello@leadminder.com.ng" })).toHaveAttribute("href", /^mailto:hello@leadminder\.com\.ng\?subject=Priority%20help/);
   await page.goto("/more/plan");
   await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();
   await page.goto("/more/data");
