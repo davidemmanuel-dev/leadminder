@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { requestPasswordReset, resendResetCode, resetPasswordWithCode } from "@/app/(auth)/actions";
+import { Captcha } from "@/components/auth/captcha";
 import { CodeInput } from "@/components/auth/code-input";
 import { ResendCode } from "@/components/auth/resend-code";
 import { SpamTip } from "@/components/auth/spam-tip";
@@ -43,6 +44,7 @@ export function ForgotPasswordForm() {
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
       />
+      <Captcha resetKey={state} />
       <SubmitButton pending={pending} pendingLabel="Sending…">
         Send me a code
       </SubmitButton>

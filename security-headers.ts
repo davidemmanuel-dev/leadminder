@@ -7,15 +7,17 @@ export function contentSecurityPolicy(supabaseUrl: string | undefined, dev = fal
   const supabaseWs = supabase.replace(/^http/, "ws");
   // Vercel's preview toolbar (preview links only) loads from vercel.live.
   const vercel = "https://vercel.live";
+  // The robot check on the sign-in pages (components/auth/captcha.tsx).
+  const turnstile = "https://challenges.cloudflare.com";
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // Next.js writes small inline scripts into each page (and the light/dark script runs before paint).
-    "script-src": ["'self'", "'unsafe-inline'", vercel, ...(dev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", "'unsafe-inline'", vercel, turnstile, ...(dev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", supabase, vercel, "https://vercel.com"],
     "font-src": ["'self'", "data:", vercel],
-    "connect-src": ["'self'", supabase, supabaseWs, vercel, "wss://ws-us3.pusher.com"],
-    "frame-src": [vercel],
+    "connect-src": ["'self'", supabase, supabaseWs, vercel, turnstile, "wss://ws-us3.pusher.com"],
+    "frame-src": [vercel, turnstile],
     "worker-src": ["'self'"],
     "manifest-src": ["'self'"],
     "media-src": ["'self'"],

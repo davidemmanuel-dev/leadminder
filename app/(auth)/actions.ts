@@ -26,9 +26,18 @@ async function confirmUrl(type: "signup" | "recovery") {
   return `${await siteOrigin()}/auth/confirm?type=${type}`;
 }
 
-/** Only "slow down" errors are told apart; anything else gets the same answer, so no form reveals who has an account. */
+/** The robot check's answer (components/auth/captcha.tsx), when the check is switched on. */
+function captchaToken(formData: FormData) {
+  const value = formData.get("captchaToken");
+  return typeof value === "string" && value ? value : undefined;
+}
+
+/**
+ * Only "slow down" and "robot check failed" are told apart; anything else gets the same
+ * answer, so no form reveals who has an account.
+ */
 function isRateLimit(error: { status?: number; code?: string } | null) {
-  return Boolean(error && (error.status === 429 || error.code?.startsWith("over_")));
+  return Boolean(error && (error.status === 429 || error.code?.startsWith("over_") || error.code === "captcha_failed"));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -48,6 +57,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     options: {
       data: { full_name: parsed.data.fullName, accepted_terms_version: TERMS_VERSION, accepted_terms_at: new Date().toISOString() },
       emailRedirectTo: await confirmUrl("signup"),
+      captchaToken: captchaToken(formData),
     },
   });
 
@@ -93,7 +103,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: captchaToken(formData) } });
   if (error) {
     return { status: "error", message: authErrorMessage(error), values };
   }
@@ -111,7 +121,7 @@ export async function resendConfirmation(_prev: FormState, formData: FormData): 
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
-    options: { emailRedirectTo: await confirmUrl("signup") },
+    options: { emailRedirectTo: await confirmUrl("signup"), captchaToken: captchaToken(formData) },
   });
   if (isRateLimit(error)) {
     return { status: "error", message: authErrorMessage(error) };
@@ -132,7 +142,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery") });
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery"), captchaToken: captchaToken(formData) });
 
   // Only rate limits are worth reporting; anything else gets the same answer,
   // so this form can't be used to discover which emails have accounts.
@@ -151,7 +161,7 @@ export async function resendResetCode(_prev: FormState, formData: FormData): Pro
   const parsed = emailOnlySchema.safeParse(readFields(formData, ["email"] as const));
   if (!parsed.success) return { status: "error", fieldErrors: toFieldErrors(parsed.error) };
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery") });
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await confirmUrl("recovery"), captchaToken: captchaToken(formData) });
   if (isRateLimit(error)) return { status: "error", message: authErrorMessage(error) };
   return { status: "success", message: "If that email has an account, we've sent a new code. Use the newest email." };
 }

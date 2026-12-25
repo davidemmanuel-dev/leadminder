@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { Captcha } from "@/components/auth/captcha";
 import { FormAlert } from "@/components/ui/form-alert";
 import { type FormState, initialFormState } from "@/lib/auth/form-state";
 
@@ -40,6 +41,7 @@ export function ResendCode({ email, action }: ResendCodeProps) {
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="email" value={email} />
+      {!used && <Captcha resetKey={state} />}
       {state.message && <FormAlert tone={state.status === "error" ? "error" : "info"}>{state.message}</FormAlert>}
       {used ? (
         <p className="small text-center text-ink-2">

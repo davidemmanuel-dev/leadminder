@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { resendConfirmation, signUp, verifySignupCode } from "@/app/(auth)/actions";
+import { Captcha } from "@/components/auth/captcha";
 import { CodeInput } from "@/components/auth/code-input";
 import { ResendCode } from "@/components/auth/resend-code";
 import { SpamTip } from "@/components/auth/spam-tip";
@@ -61,6 +62,7 @@ export function RegisterForm() {
         error={errors.confirmPassword}
       />
       <AgreeBox error={errors.agree} />
+      <Captcha resetKey={state} />
       <SubmitButton pending={pending} pendingLabel="Creating account…">
         Create account
       </SubmitButton>

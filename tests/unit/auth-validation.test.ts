@@ -25,7 +25,8 @@ function errorsFor(result: ReturnType<typeof signUpSchema.safeParse>) {
 
 describe("signUpSchema", () => {
   it("needs the box ticked: Terms, Privacy Policy and 18 or older", () => {
-    const { agree: _agree, ...unticked } = valid;
+    const unticked: Partial<typeof valid> = { ...valid };
+    delete unticked.agree;
     expect(errorsFor(signUpSchema.safeParse(unticked)).agree).toMatch(/Terms and Privacy Policy/);
   });
 

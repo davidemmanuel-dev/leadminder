@@ -45,6 +45,7 @@ Import with the `@/` alias, which maps to the repo root (e.g. `@/lib/supabase/cl
 **Routes:**
 - `app/(auth)/`: `login`, `register`, `forgot-password`, `reset-password`; Server Actions in `app/(auth)/actions.ts`. Forms are Client Components in `components/auth/` using `useActionState`; actions return `FormState` (`lib/auth/form-state.ts`).
 - Sign-up and Forgot password email a 6-digit code (5 minutes; `docs/email-codes.md`), typed into `components/auth/code-input.tsx` and checked with `verifyOtp`. Sign-in stays email and password. The emails are `supabase/templates/` (branded, `{{ .Token }}`), sent through Resend SMTP from `hello@leadminder.com.ng`.
+- Robot check: `components/auth/captcha.tsx` (Cloudflare Turnstile) on sign-up, sign-in, Forgot password and Send a new code; actions pass `captchaToken` to Supabase. Off without `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (local, tests). Health check: `app/api/health/route.ts`. Launch steps: `docs/launch.md`.
 - `app/auth/confirm/route.ts`: handles email links (Google sign-in, email changes, older emails) and redirects only to safe same-site paths.
 - `app/auth/signout/route.ts`: POST-only sign-out.
 - `app/(app)/`: the signed-in area (`today`, `contacts`, `deals`, `team`, `profile`); its layout wraps everything in `requireWorkspace()` (`lib/workspace/current.ts`), which sends users without a workspace to `/onboarding`.

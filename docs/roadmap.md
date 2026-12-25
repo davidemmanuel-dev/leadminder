@@ -19,7 +19,7 @@ Each milestone ends with lint, typecheck, build and relevant tests passing; a sh
 | M10 | Quotations | Done (applied to the development project on 2026-12-24) |
 | M11 | CSV export, account deletion and business deletion | Done (applied to the development project on 2026-12-24) |
 | M12 | Polish: accessibility, mobile, loading and error states, performance; Settings and Profile in sections, PDF downloads, Help page, page tips, first-time tour | Built on `feature/polish`, waiting for owner OK (no database change) |
-| M13 | Launch readiness: production project, backups, monitoring, legal, pricing | Not started |
+| M13 | Launch readiness: production project, backups, monitoring, legal, pricing | In progress (`docs/launch.md`) |
 
 ## Actions that always need owner approval
 
