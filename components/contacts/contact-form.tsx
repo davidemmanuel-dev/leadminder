@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { DetailFields } from "@/components/clients/detail-fields";
 import { TagsField } from "@/components/clients/tags-field";
+import { PhoneFold } from "@/components/ui/phone-fold";
 import { SourceField } from "@/components/contacts/source-field";
 import { useDraft } from "@/components/drafts";
 import { PersonAvatar } from "@/components/look/person";
@@ -193,12 +194,16 @@ export function ContactForm({ action, defaults = {}, contactId, teammates, submi
         <>
           {status}
           {source}
-          <div className="grid gap-5 sm:grid-cols-2">
-            {email}
-            {company}
-          </div>
-          {owner}
-          {extras}
+          <PhoneFold label="More details" summary="Email, company, birthday, tags and more" open={Boolean(errors.email || errors.companyName || errors.ownerId || extrasError)}>
+            <div className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                {email}
+                {company}
+              </div>
+              {owner}
+              {extras}
+            </div>
+          </PhoneFold>
           <FormButtons pending={pending} submitLabel={submitLabel} cancelHref={cancelHref} />
         </>
       )}

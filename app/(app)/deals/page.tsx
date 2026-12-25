@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DealCard, LaneCard } from "@/components/deals/deal-card";
 import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { ChipMenu } from "@/components/look/chip-menu";
 import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
 import { Icon } from "@/components/ui/icon";
 import { TopBar } from "@/components/look/top-bar";
@@ -224,7 +225,25 @@ type StageChipsProps = { chosen?: Stage; totals: Record<Stage, StageTotal>; tota
 
 function StageChips({ chosen, totals, totalDeals }: StageChipsProps) {
   return (
-    <nav aria-label="Filter by stage" className="chip-row -mx-4 sm:-mx-6">
+    <>
+    <div className="pt-3.5">
+      <ChipMenu
+        name="Stage"
+        items={[undefined, ...STAGES].map((stage) => ({
+          key: stage ?? "all",
+          href: dealsHref({ stage }),
+          current: chosen === stage,
+          label: stage ? (
+            <>
+              <StageName stage={stage} /> {totals[stage].count}
+            </>
+          ) : (
+            `All ${totalDeals}`
+          ),
+        }))}
+      />
+    </div>
+    <nav aria-label="Filter by stage" className="chip-row desk-chips -mx-4 sm:-mx-6">
       {[undefined, ...STAGES].map((stage) => (
         <Link key={stage ?? "all"} href={dealsHref({ stage })} aria-current={chosen === stage ? "page" : undefined} className="look-chip num inline-flex items-center">
           {stage ? (
@@ -237,6 +256,7 @@ function StageChips({ chosen, totals, totalDeals }: StageChipsProps) {
         </Link>
       ))}
     </nav>
+    </>
   );
 }
 

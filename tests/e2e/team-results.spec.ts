@@ -10,6 +10,7 @@ if (process.env.CI && !hasLocalSupabase) {
 test.skip(!hasLocalSupabase, "Needs the local Supabase stack (MAILPIT_URL)");
 
 test("Max shows each person's results and passes a client to a teammate", async ({ page, browser }) => {
+  test.setTimeout(60_000);
   const stamp = Date.now();
   const owner = { name: "Funke Owner", email: `results-${stamp}@example.com`, password: "results-password-123" };
   const helper = { name: "Kunle Helper", email: `helper-${stamp}@example.com`, password: "helper-password-123" };
@@ -50,4 +51,15 @@ test("Max shows each person's results and passes a client to a teammate", async 
   await expect(board.getByRole("listitem").filter({ hasText: "Funke Owner" })).toContainText("New clients1");
   await page.getByRole("navigation", { name: "Period" }).getByRole("link", { name: "This year" }).click();
   await expect(page).toHaveURL("/team/results?period=this_year");
+
+  // 4. On a phone: Edit and Pass to sit behind "More".
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contacts");
+  await page.getByRole("link", { name: /Ada Lace/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Ada Lace" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "More for Ada Lace" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Pass to a teammate" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Funke Owner/ }).click();
+  await expect(page.getByText("Ada Lace passed to Funke Owner.")).toBeVisible();
 });

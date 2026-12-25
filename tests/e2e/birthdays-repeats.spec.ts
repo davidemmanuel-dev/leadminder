@@ -37,7 +37,7 @@ test("a birthday shows on Today, and a monthly follow-up comes back by itself", 
   await page.goto("/today");
   const birthdays = page.getByRole("region", { name: "Birthdays today" });
   await expect(birthdays).toContainText("Amaka Eze");
-  await expect(birthdays.getByRole("link", { name: "Send Amaka Eze a happy birthday on WhatsApp" })).toHaveAttribute("href", /wa\.me\/2348031234567\?text=Happy%20birthday%2C%20Amaka/);
+  await expect(birthdays.getByRole("link", { name: "Wish happy birthday to Amaka Eze on WhatsApp" })).toHaveAttribute("href", /wa\.me\/2348031234567\?text=Happy%20birthday%2C%20Amaka/);
 
   // 3. A follow-up that repeats every month.
   await page.goto("/contacts");

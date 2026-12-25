@@ -11,6 +11,7 @@ import { Suspense } from "react";
 import { MoveTo } from "@/components/deals/move-deal";
 import { Page } from "@/components/look/page";
 import { Section } from "@/components/look/section";
+import { PhoneFold } from "@/components/ui/phone-fold";
 import { DetailsForm, ItemForm, ItemRow } from "@/components/quotations/quotation-forms";
 import { StatusPill, Totals } from "@/components/quotations/quotation-parts";
 import { ActionButton } from "@/components/ui/action-button";
@@ -154,7 +155,9 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
       </Section>
 
       <Section id="details" title="Details, discount and tax">
-        <DetailsForm quotation={quotation} today={today} />
+        <PhoneFold label="Change details, discount and tax" summary={detailsSummary(quotation)}>
+          <DetailsForm quotation={quotation} today={today} />
+        </PhoneFold>
       </Section>
 
       <div className="pt-6 pb-4">
@@ -173,4 +176,14 @@ async function QuotationContent({ params, searchParams }: Pick<PageProps<"/quota
       </div>
     </Page>
   );
+}
+
+/** One line saying what the folded details hold now, for phones. */
+function detailsSummary(q: { valid_until: string | null; discount_type: string | null; discount_value: string | null; tax_name: string | null; tax_rate: string | null }) {
+  const parts = [
+    q.valid_until ? `Valid until ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.parse(q.valid_until))}` : null,
+    q.discount_type === "percent" ? `${Number(q.discount_value)}% off` : q.discount_type === "amount" ? "Discount" : "No discount",
+    q.tax_rate && Number(q.tax_rate) > 0 ? `${q.tax_name || "Tax"} ${Number(q.tax_rate)}%` : "No tax",
+  ];
+  return parts.filter(Boolean).join(" · ");
 }

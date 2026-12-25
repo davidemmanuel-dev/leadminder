@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClientMore } from "@/components/contacts/client-more";
 import { PassTo } from "@/components/team/pass-to";
 import { getTier } from "@/lib/plans/queries";
 import { hasFeature } from "@/supabase/functions/_shared/billing";
@@ -163,7 +164,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
               </ul>
             )}
           </div>
-          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+          <div className="hidden items-center gap-2 lg:flex">
             {canPass && <PassTo kind="contact" id={contact.id} title={contact.full_name} ownerId={contact.owner_id} teammates={teammates} />}
             <Link href={`/contacts/${contact.id}/edit`} className="pill">
               Edit
@@ -185,6 +186,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
               Email
             </a>
           )}
+          <ClientMore id={contact.id} name={contact.full_name} ownerId={contact.owner_id} teammates={canPass ? teammates : undefined} />
         </div>
 
         <Section id="follow-ups" title="Next follow-up" action={{ href: `/follow-ups/new?contact=${contact.id}`, label: "Add follow-up" }}>

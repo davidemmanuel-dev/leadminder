@@ -114,7 +114,14 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  // On a phone the stages are one button that opens a sheet.
+  await page.goto("/deals");
+  await page.getByRole("button", { name: /^Stage: All/ }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /^New/ }).click();
+  await expect(page).toHaveURL("/deals?stage=new");
+  await expect(page.getByRole("button", { name: /^Stage: New/ })).toBeVisible();
   await page.setViewportSize(size);
+  await page.goto("/deals?view=board");
 
   // 6. Lose a deal from the board: a reason is needed.
   await moveTo(page, "Logo refresh", "Lost");
