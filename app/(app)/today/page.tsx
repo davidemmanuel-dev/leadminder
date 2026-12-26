@@ -9,15 +9,15 @@ import { Birthdays } from "@/components/follow-ups/birthdays";
 import { GettingStarted } from "@/components/follow-ups/getting-started";
 import { listBirthdays } from "@/lib/birthdays/queries";
 import { TodayList, type TodayGroup } from "@/components/follow-ups/today-list";
-import { DeskHeader, StatCard, StatGrid } from "@/components/desk/desk";
+import { DeskHeader } from "@/components/desk/desk";
+import { TodayFigures } from "@/components/desk/figures";
 import { TopBar } from "@/components/look/top-bar";
-import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { ArrivalToast } from "@/components/ui/toast";
 import { callingCodeForCurrency } from "@/lib/contacts/links";
-import { countContacts, hasContacts, listTeammates } from "@/lib/contacts/queries";
-import { countLateDeals, getOpenPipelineTotal, getStageTotals } from "@/lib/deals/queries";
-import { formatMoney } from "@/lib/format/money";
+import { hasContacts, listTeammates } from "@/lib/contacts/queries";
+import { getStageTotals } from "@/lib/deals/queries";
+import { getFigures } from "@/lib/figures/queries";
 import { countDoneToday, listOpenFollowUps, type FollowUp } from "@/lib/follow-ups/queries";
 import { nowIn } from "@/lib/format/date";
 import { firstName } from "@/lib/format/name";
@@ -57,19 +57,15 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const { id: workspaceId, currency, timezone, name: businessName } = membership.workspace;
   const now = nowIn(timezone);
   const everyone = who === "everyone";
-  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals, open, lateDeals, clients] = await Promise.all([
+  const [{ due, dueTotal, upcoming, upcomingTotal }, teammates, messages, doneToday, deals, figures] = await Promise.all([
     listOpenFollowUps(workspaceId, now.today, everyone ? undefined : user.id),
     listTeammates(workspaceId),
     listMessages(workspaceId),
     countDoneToday(workspaceId, timezone, everyone ? undefined : user.id),
     getStageTotals(workspaceId),
-    getOpenPipelineTotal(workspaceId),
-    countLateDeals(workspaceId, now.today),
-    countContacts(workspaceId, undefined),
+    getFigures(workspaceId),
   ]);
   const birthdays = await listBirthdays(workspaceId, now.today);
-  const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
-  const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", currency);
   const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(Date.parse(now.today));
   const late = due.filter((f) => dueState(f, now) === "late");
   const today = due.filter((f) => dueState(f, now) === "today");
@@ -126,13 +122,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
             </div>
           )}
         </div>
-          {!empty && (
-            <StatGrid>
-              <StatCard main label="Open pipeline" value={openValue} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />
-              <StatCard label="Overdue deals" value={lateDeals} hint="Past their expected close date" icon={<Icon name="late" className="size-4" />} />
-              <StatCard label="New leads" value={clients.lead} hint={`${clients.all} ${clients.all === 1 ? "client" : "clients"} in total`} icon={<Icon name="star" className="size-4" />} />
-            </StatGrid>
-          )}
+          <TodayFigures figures={figures} currency={currency} />
         </div>
         <div className="desk-split">
         <div className="min-w-0">

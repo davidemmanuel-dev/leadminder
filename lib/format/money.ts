@@ -10,7 +10,7 @@ export function formatMoney(amount: string, currency: string, options: { compact
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
-    ...(options.compact ? { notation: "compact", maximumFractionDigits: 1 } : { minimumFractionDigits: 2, trailingZeroDisplay: "stripIfInteger" }),
+    ...(options.compact ? { notation: "compact", maximumFractionDigits: 1, trailingZeroDisplay: "stripIfInteger" } : { minimumFractionDigits: 2, trailingZeroDisplay: "stripIfInteger" }),
   });
   // Intl accepts decimal strings at runtime (ES2023); the TypeScript types lag behind.
   return format.format(amount as unknown as number);

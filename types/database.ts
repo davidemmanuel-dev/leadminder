@@ -989,6 +989,10 @@ export type Database = {
         Args: { period: string; target_workspace_id: string }
         Returns: Json
       }
+      workspace_figures: {
+        Args: { target_workspace_id: string }
+        Returns: Json
+      }
       workspace_report: {
         Args: { period: string; target_workspace_id: string }
         Returns: Json
