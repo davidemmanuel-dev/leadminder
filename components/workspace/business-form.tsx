@@ -13,6 +13,7 @@ import { initials } from "@/lib/format/name";
 import { CURRENCY_OPTIONS, LOGO_MAX_BYTES, LOGO_TYPES } from "@/lib/validation/workspace";
 import type { Business } from "@/lib/workspace/business";
 import { removeLogo, saveBusiness, uploadLogo } from "@/lib/workspace/business-actions";
+import { Busy } from "@/components/ui/busy";
 
 const currencyOptions = CURRENCY_OPTIONS.map((c) => ({ value: c.code, label: c.label }));
 
@@ -102,16 +103,14 @@ export function LogoForm({ name, logo, canEdit }: { name: string; logo: string |
             </label>
             {chosen && !chosen.problem && (
               <button type="submit" disabled={uploading} className="pill pill-main">
-                <span key={uploading ? "pending" : "ready"} className={`text-swap ${uploading ? "shimmer-text" : ""}`}>
-                  {uploading ? "Saving…" : "Save logo"}
-                </span>
+                <Busy pending={uploading} label="Saving…">Save logo</Busy>
               </button>
             )}
           </form>
           {logo && !chosen && (
             <form action={remove}>
               <button type="submit" disabled={removing} className="pill">
-                {removing ? "Removing…" : "Remove logo"}
+                <Busy pending={removing} label="Removing…">Remove logo</Busy>
               </button>
             </form>
           )}

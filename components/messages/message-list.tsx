@@ -14,6 +14,7 @@ import { firstName } from "@/lib/format/name";
 import { deleteMessage, saveMessage } from "@/lib/messages/actions";
 import type { MessageTemplate } from "@/lib/messages/queries";
 import { fillMessage, messageSchema, NAME_TAG } from "@/lib/validation/message";
+import { Busy } from "@/components/ui/busy";
 
 type MessageListProps = { messages: MessageTemplate[]; businessName: string; sampleName: string };
 
@@ -206,7 +207,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
             </p>
           )}
           <button type="submit" disabled={pending} className="pill pill-main pill-big">
-            {pending && !confirming ? "Saving…" : "Save"}
+            <Busy pending={pending && !confirming} label="Saving…">Save</Busy>
           </button>
         </div>
       </form>
@@ -216,7 +217,7 @@ function MessageEditor({ message, businessName, sampleName, onClose }: MessageEd
             <p className="text-[19px] font-extrabold wrap-anywhere">Delete “{message.title}”?</p>
             <p className="mb-2 text-[15px] text-ink-2">It goes for everyone at {businessName}, and you can&apos;t get it back.</p>
             <button type="button" onClick={remove} disabled={pending} className="btn btn-danger-main">
-              {pending ? "Deleting…" : "Delete"}
+              <Busy pending={pending} label="Deleting…">Delete</Busy>
             </button>
             <button type="button" data-safe onClick={() => setConfirming(false)} className="btn">
               Keep it

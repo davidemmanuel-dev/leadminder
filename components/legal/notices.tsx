@@ -4,6 +4,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { acceptTerms } from "@/lib/legal/actions";
+import { Busy } from "@/components/ui/busy";
 
 /** Remembers on this device that the cookie notice was read. The browser tests set it too. */
 export const COOKIE_NOTICE_KEY = "lm-cookie-notice";
@@ -96,7 +97,7 @@ export function TermsNotice() {
         }
         className="pill pill-main shrink-0"
       >
-        {pending ? "Saving…" : "Agree"}
+        <Busy pending={pending} label="Saving…">Agree</Busy>
       </button>
     </section>
   );

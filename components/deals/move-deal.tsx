@@ -13,6 +13,7 @@ import { STAGE_HINTS } from "@/lib/deals/stages";
 import { stageOptions } from "@/lib/deals/stage-names";
 import { useStageLabels } from "@/components/deals/stage-names";
 import type { Stage } from "@/lib/validation/deal";
+import { Busy } from "@/components/ui/busy";
 
 export type MovableDeal = { id: string; title: string; stage: Stage; lostReason: string | null; client: string; amount: string | null };
 
@@ -59,7 +60,7 @@ export function MoveTo({ deal, stage, children, className = "pill", label, nameS
       }
       className={className}
     >
-      {pending ? "Moving…" : children}
+      <Busy pending={pending} label="Moving…">{children}</Busy>
     </button>
   );
 }
@@ -133,7 +134,7 @@ function MoveSheet({ deal, onClose }: { deal: MovableDeal; onClose: () => void }
           </div>
           {alert}
           <button type="submit" disabled={pending} className="pill pill-big mt-2 w-full">
-            {pending ? "Moving…" : "Mark as lost"}
+            <Busy pending={pending} label="Moving…">Mark as lost</Busy>
           </button>
           <button type="button" onClick={() => setLosing(false)} className="btn btn-text min-h-12">
             Choose another stage

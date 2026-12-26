@@ -10,6 +10,7 @@ import { showToast } from "@/components/ui/toast";
 import { deleteClientField, saveClientField } from "@/lib/clients/field-actions";
 import { FIELD_KIND_HINTS, FIELD_KIND_LABELS, FIELD_KINDS, fieldSchema, LABEL_MAX, MAX_FIELDS, type ClientField, type FieldKind } from "@/lib/clients/fields";
 import { TIPS } from "@/lib/help/tips";
+import { Busy } from "@/components/ui/busy";
 
 type FieldListProps = { fields: ClientField[]; businessName: string; canEdit: boolean };
 
@@ -202,7 +203,7 @@ function FieldEditor({ field, businessName, onClose }: FieldEditorProps) {
             </p>
           )}
           <button type="submit" disabled={pending} className="pill pill-main pill-big">
-            {pending && !confirming ? "Saving…" : "Save"}
+            <Busy pending={pending && !confirming} label="Saving…">Save</Busy>
           </button>
         </div>
       </form>
@@ -212,7 +213,7 @@ function FieldEditor({ field, businessName, onClose }: FieldEditorProps) {
             <p className="text-[19px] font-extrabold wrap-anywhere">Remove “{field.label}”?</p>
             <p className="mb-2 text-[15px] text-ink-2">It goes from every client at {businessName}, with the answers already typed in.</p>
             <button type="button" onClick={remove} disabled={pending} className="btn btn-danger-main">
-              {pending ? "Removing…" : "Remove"}
+              <Busy pending={pending} label="Removing…">Remove</Busy>
             </button>
             <button type="button" data-safe onClick={() => setConfirming(false)} className="btn">
               Keep it

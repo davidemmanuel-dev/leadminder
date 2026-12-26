@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { FormAlert } from "@/components/ui/form-alert";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
+import { Busy } from "@/components/ui/busy";
 
 type ConfirmDeleteProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -30,7 +31,7 @@ export function ConfirmDelete({ action, name, expected, label, button, anyCase =
         <input id={name} name={name} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} className="field" />
       </div>
       <button type="submit" disabled={!same || pending} className="btn btn-danger w-full disabled:cursor-not-allowed disabled:opacity-50">
-        {pending ? "Deleting…" : button}
+        <Busy pending={pending} label="Deleting…">{button}</Busy>
       </button>
     </form>
   );

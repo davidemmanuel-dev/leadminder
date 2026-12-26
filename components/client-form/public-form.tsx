@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { initialFormState } from "@/lib/auth/form-state";
 import { submitClientForm } from "@/lib/client-form/actions";
+import { Busy } from "@/components/ui/busy";
 
 /** The form a business's customers fill in. After sending, a thank-you in its place. */
 export function PublicForm({ slug, business, askEmail }: { slug: string; business: string; askEmail: boolean }) {
@@ -56,7 +57,7 @@ export function PublicForm({ slug, business, askEmail }: { slug: string; busines
       </div>
       <Captcha resetKey={state} />
       <button type="submit" disabled={pending} className="btn btn-main w-full">
-        {pending ? "Sending…" : "Send"}
+        <Busy pending={pending} label="Sending…">Send</Busy>
       </button>
       <p className="small text-center text-ink-2">Your details go only to {business}.</p>
     </form>

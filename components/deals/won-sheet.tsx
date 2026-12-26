@@ -5,6 +5,7 @@ import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
 import type { FormState } from "@/lib/auth/form-state";
+import { Busy } from "@/components/ui/busy";
 
 type Win = { title: string; amount: string | null; client: string; undo: () => Promise<FormState> };
 
@@ -70,7 +71,7 @@ export function WonHost() {
           Great
         </button>
         <button type="button" onClick={() => undo(win)} disabled={pending} className="btn btn-text mt-1 min-h-12">
-          {pending ? "Undoing…" : "Undo, it isn't won yet"}
+          <Busy pending={pending} label="Undoing…">{"Undo, it isn't won yet"}</Busy>
         </button>
       </div>
     </Sheet>

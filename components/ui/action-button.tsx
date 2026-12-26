@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { initialFormState, type FormState } from "@/lib/auth/form-state";
+import { Busy } from "@/components/ui/busy";
 
 type ActionButtonProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -27,13 +28,13 @@ export function ActionButton({ action, fields, children, pendingLabel, confirm, 
     <div className="flex flex-col items-start gap-1">
       {confirm ? (
         <button type="button" onClick={() => setAsking(true)} disabled={pending} className={style}>
-          {pending ? pendingLabel : children}
+          <Busy pending={pending} label={pendingLabel}>{children}</Busy>
         </button>
       ) : (
         <form action={formAction}>
           {hidden}
           <button type="submit" disabled={pending} className={style}>
-            {pending ? pendingLabel : children}
+            <Busy pending={pending} label={pendingLabel}>{children}</Busy>
           </button>
         </form>
       )}

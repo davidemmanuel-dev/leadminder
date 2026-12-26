@@ -7,6 +7,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { showToast } from "@/components/ui/toast";
 import { initialFormState } from "@/lib/auth/form-state";
 import { connectPayout } from "@/lib/payouts/actions";
+import { Busy } from "@/components/ui/busy";
 
 /** Choose the bank and type the account number; Paystack checks the name. */
 export function PayoutForm({ banks, changing }: { banks: { name: string; code: string }[]; changing: boolean }) {
@@ -29,7 +30,7 @@ export function PayoutForm({ banks, changing }: { banks: { name: string; code: s
       <Field name="accountNumber" label="Account number" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="10 digits" defaultValue={state.values?.accountNumber ?? ""} error={errors.accountNumber} />
       <p className="small text-ink-2">Paystack checks the account name with your bank. Customers&apos; money goes straight to this account, usually the next working day.</p>
       <button type="submit" disabled={pending} className="btn btn-main">
-        {pending ? "Checking…" : changing ? "Save" : "Add bank account"}
+        <Busy pending={pending} label="Checking…">{changing ? "Save" : "Add bank account"}</Busy>
       </button>
     </form>
   );
