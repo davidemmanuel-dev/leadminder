@@ -37,6 +37,14 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   const page = await context.newPage();
   await setUpWorkspace(page, owner, "Tunde Digital");
 
+  // A new business: the figures on Today are real zeros, each with a next step.
+  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦0");
+  await expect(page.getByRole("region", { name: "Open pipeline" }).getByRole("link", { name: "Add a deal" })).toHaveAttribute("href", "/deals/new");
+  await expect(page.getByRole("region", { name: "Won this month" })).toContainText("No deals won since");
+  await expect(page.getByRole("region", { name: "Late follow-ups" })).toContainText("Nothing late");
+  await expect(page.getByRole("region", { name: "New leads this week" })).toContainText("None in the last 7 days");
+  await expect(page.getByRole("region", { name: "Quotes waiting" })).toContainText("No quotes waiting");
+
   // 1. Empty pipeline; a deal needs a contact first.
   await page.getByRole("link", { name: "Deals", exact: true }).click();
   await expect(page).toHaveURL("/deals");
@@ -101,6 +109,12 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await expect(column(page, "Still early").getByRole("link", { name: "Logo refresh" })).toBeVisible();
   await page.getByRole("link", { name: "By stage" }).click();
   await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦251,500.50");
+  // Today shows the same open pipeline, and the new clients of this week.
+  await page.goto("/today");
+  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦251,500.50");
+  await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("2 open deals");
+  await expect(page.getByRole("region", { name: "New leads this week" })).not.toContainText("None");
+  await page.goto("/deals?view=board");
   await expect(column(page, "Proposal sent").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(column(page, "New").getByRole("link", { name: "Logo refresh" })).toBeVisible();
 
@@ -142,6 +156,10 @@ test("add deals, move them through the pipeline, win and lose; other businesses 
   await page.getByRole("dialog").getByRole("button", { name: "Great" }).click();
   await expect(column(page, "Won").getByRole("link", { name: "Wedding website" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Open pipeline" })).toContainText("₦0");
+  // Today counts the win in this month's figure.
+  await page.goto("/today");
+  await expect(page.getByRole("region", { name: "Won this month" })).toContainText("₦250,000");
+  await expect(page.getByRole("region", { name: "Won this month" })).toContainText("1 deal since");
 
   await page.goto(adaUrl);
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();

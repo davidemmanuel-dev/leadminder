@@ -21,7 +21,7 @@ export const TOUR_STEPS: TourStep[] = [
     page: "/today",
     target: ".stat-grid",
     title: "Your numbers at a glance",
-    body: "Open pipeline is the money in deals you haven't won or lost yet. You also see deals running late and how many new leads you have.",
+    body: "Open pipeline is the money in deals you haven't won or lost yet. You also see what you won this month and how many follow-ups are late. On a computer you also see new leads this week and quotes waiting for an answer.",
   },
   {
     page: "/today",

@@ -1,6 +1,6 @@
 /** The short explanations behind the ? next to page titles, in plain words. */
 export const TIPS = {
-  today: "Today is your selling to-do list. It shows the follow-ups you set for today, and the late ones first. Tap Done when you have called or messaged someone.",
+  today: "Today is your selling to-do list. It shows the follow-ups you set for today, and the late ones first. Tap Done when you have called or messaged someone. The figures at the top show the money in open deals, what you won this month and how many follow-ups are late.",
   clients: "Everyone you sell to lives here. A new lead is someone who might buy, a customer has bought, and inactive is for past clients. Tap a client to call, WhatsApp or email them.",
   deals: "A deal is a job or sale you hope to win. Move it along as it gets closer, from New to Proposal sent and Negotiation, then Won or Lost. Open pipeline is the money in deals you haven't won or lost yet.",
   quotations: "A quotation lists what you will sell and the price, before the client pays. Make one from a deal or a client, then print it or save it as a PDF to send.",

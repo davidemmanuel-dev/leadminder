@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { DeskHeader } from "@/components/desk/desk";
 import { TopBar } from "@/components/look/top-bar";
 import { QuotationList } from "@/components/quotations/quotation-parts";
+import { QuotationFigures } from "@/components/desk/figures";
+import { getFigures } from "@/lib/figures/queries";
 import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { todayIn } from "@/lib/format/date";
@@ -37,11 +39,11 @@ export default function QuotationsPage({ searchParams }: PageProps<"/quotations"
 
 async function QuotationsContent({ searchParams }: Pick<PageProps<"/quotations">, "searchParams">) {
   const { membership } = await requireWorkspace("/quotations");
-  const { id: workspaceId, name: businessName, timezone } = membership.workspace;
+  const { id: workspaceId, name: businessName, timezone, currency } = membership.workspace;
   const raw = (await searchParams).status;
   const chosen = (QUOTATION_STATUSES as readonly string[]).includes(String(raw)) ? (raw as QuotationStatus) : undefined;
   const today = todayIn(timezone);
-  const { quotations, total } = await listAllQuotations(workspaceId, chosen, today);
+  const [{ quotations, total }, figures] = await Promise.all([listAllQuotations(workspaceId, chosen, today), getFigures(workspaceId)]);
 
   return (
     <>
@@ -59,6 +61,7 @@ async function QuotationsContent({ searchParams }: Pick<PageProps<"/quotations">
               </Link>
             }
           />
+          <QuotationFigures figures={figures} currency={currency} />
         </div>
         <div className="pt-3.5">
           <ChipMenu

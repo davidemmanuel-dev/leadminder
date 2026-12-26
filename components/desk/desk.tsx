@@ -16,15 +16,17 @@ export function DeskHeader({ title, description, actions, tip }: { title: ReactN
   );
 }
 
-type StatCardProps = { label: string; value: string | number; hint?: ReactNode; icon?: ReactNode; main?: boolean };
+type StatCardProps = { label: string; value: string | number; hint?: ReactNode; icon?: ReactNode; main?: boolean; desk?: boolean; short?: string };
 
 /**
  * One figure: label, big number, a short line under it. The main one is black
  * in light and white in dark, leans toward the pointer and has a slow glow.
+ * `desk` figures show only on computers (phones keep one short row of three); `short` is a
+ * shorter way to write the value (₦1.3M) for that narrow row, so long amounts never get cut off.
  */
-export function StatCard({ label, value, hint, icon, main = false }: StatCardProps) {
+export function StatCard({ label, value, hint, icon, main = false, desk = false, short }: StatCardProps) {
   const card = (
-    <section aria-label={label} className={`stat-card ${main ? "stat-card-main" : ""}`}>
+    <section aria-label={label} className={`stat-card ${main ? "stat-card-main" : ""} ${desk ? "stat-desk" : ""}`}>
       <div className="flex items-center justify-between gap-3">
         <p className="stat-label">{label}</p>
         {icon && (
@@ -34,7 +36,18 @@ export function StatCard({ label, value, hint, icon, main = false }: StatCardPro
         )}
       </div>
       <p className="stat-value num">
-        <CountIn value={String(value)} />
+        {short && short !== String(value) ? (
+          <>
+            <span className="stat-full">
+              <CountIn value={String(value)} />
+            </span>
+            <span className="stat-short">
+              <CountIn value={short} />
+            </span>
+          </>
+        ) : (
+          <CountIn value={String(value)} />
+        )}
       </p>
       {hint && <p className="stat-label num">{hint}</p>}
     </section>

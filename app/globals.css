@@ -441,6 +441,10 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
 .stat-grid > :nth-child(2) { animation-delay: 40ms; }
 .stat-grid > :nth-child(3) { animation-delay: 80ms; }
 .stat-grid > :nth-child(4) { animation-delay: 120ms; }
+.stat-grid > :nth-child(5) { animation-delay: 160ms; }
+.stat-hint-link { text-decoration: underline; text-underline-offset: 3px; color: inherit; }
+.stat-hint-link:hover { color: var(--ink); }
+.stat-card-main .stat-hint-link:hover { color: var(--on-green); }
 .stat-card { position: relative; height: 100%; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--surface); padding: 16px; }
 .stat-card-main { isolation: isolate; border-color: transparent; background: var(--green-700); color: var(--on-green); }
 .stat-card-main::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--glow-angle), transparent 0 70%, var(--green-300) 85%, transparent 100%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: glow 6s linear infinite; }
@@ -460,6 +464,8 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
 /* Phones and tablets: the figures shrink to one slim row (label and number), so the list starts near the top. */
 .stat-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding-bottom: 12px; }
 .stat-grid > * { min-width: 0; }
+.stat-grid > .stat-desk { display: none; }
+.stat-full { display: none; }
 .stat-card { padding: 10px; }
 .stat-card .stat-icon, .stat-card > p.stat-label { display: none; }
 .stat-value { margin-top: 2px; font-size: 16px; letter-spacing: -0.4px; white-space: nowrap; overflow-wrap: normal; }
@@ -470,6 +476,9 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
   .page-top .desk-title { font-size: 34px; }
   .stat-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); grid-auto-flow: row; gap: 12px; padding-bottom: 28px; }
   .stat-grid > * { min-width: auto; }
+  .stat-grid > .stat-desk { display: block; }
+  .stat-full { display: inline; }
+  .stat-short { display: none; }
   .stat-card { padding: 14px 16px; }
   .stat-card .stat-icon { display: flex; }
   .stat-card > p.stat-label { display: block; }
