@@ -25,6 +25,16 @@ export function setPlan(ownerEmail: string, plan: "free" | "pro" | "max") {
   );
 }
 
+/** Gives every business created by this person a Paystack subscription that would renew. */
+export function setSubscription(ownerEmail: string) {
+  sql(
+    `update public.workspace_billing b set paystack_subscription_code = 'SUB_test', paystack_email_token = 'test-token', cancelled = false
+     from public.workspaces w join auth.users u on u.id = w.created_by
+     where b.workspace_id = w.id and lower(u.email) = lower(:'email');`,
+    { email: ownerEmail },
+  );
+}
+
 /** Adds plain clients straight into the database, to reach a plan's limit quickly. */
 export function addClients(ownerEmail: string, count: number) {
   sql(

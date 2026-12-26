@@ -981,6 +981,10 @@ export type Database = {
         Args: { target_quotation_id: string }
         Returns: string
       }
+      plan_renews: {
+        Args: { target_workspace_id: string }
+        Returns: boolean
+      }
       quotation_pay_page: {
         Args: { token: string }
         Returns: Json

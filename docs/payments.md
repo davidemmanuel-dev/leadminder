@@ -23,6 +23,8 @@ Running costs to cover (roughly): Supabase Pro ₦40,000, Vercel Pro ₦32,000, 
 
 **Change card or cancel** on the Plan page opens Paystack's own page for that.
 
+**Deleting a business** (or an account that takes its businesses with it) first asks the `billing` function to stop the plan (`cancel`: owners only; Paystack's `/subscription/disable`, then `cancelled = true`). If that fails while the plan would still renew, nothing is deleted and the owner is asked to try again or cancel on the Plan page.
+
 ## Switching it on (owner steps)
 
 Start in **test mode** (Paystack's test keys, no real money), then repeat with the live keys.
