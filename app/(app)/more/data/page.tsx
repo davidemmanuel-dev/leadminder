@@ -98,7 +98,7 @@ async function DataContent() {
               This deletes <strong className="font-extrabold">{name}</strong> for everyone in it, with all its clients, deals, quotations, follow-ups,
               history and logo.
             </p>
-            <p className="look-body pb-4 text-ink-2">You can&apos;t get it back. Download your data first if you might need it. Your own account stays.</p>
+            <p className="look-body pb-4 text-ink-2">You can&apos;t get it back. Download your data first if you might need it. A paid plan is cancelled too, so you aren&apos;t charged again. Your own account stays.</p>
             <ConfirmDelete action={deleteBusiness} name="confirmName" expected={name} label={`Type ${name} to confirm`} button="Delete this business" />
           </div>
         </Section>

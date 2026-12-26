@@ -5,7 +5,8 @@
 //   The signature is checked before anything is believed. Then the business's paid-until date
 //   is moved on (workspace_billing).
 // - by the app, with the signed-in user's own token, to start paying ("checkout"), to change the
-//   card or cancel ("manage"), or to add the bank account customers pay into ("banks", "payout").
+//   card or cancel ("manage"), to add the bank account customers pay into ("banks", "payout"),
+//   or to stop the plan's renewals just before the business is deleted ("cancel", owners only).
 //   Only owners and admins of that business may.
 // - by a customer's pay page (Pay now), with a quotation's private link: "pay". The money goes to
 //   the business's Paystack sub-account; LeadMinder takes no fee.
@@ -209,6 +210,25 @@ async function handlePayout(admin: SupabaseClient, workspaceId: string, body: Re
   return reply(200, { accountName });
 }
 
+/** Stops the Paystack subscription, so a business that is about to be deleted is never charged again. */
+async function handleCancel(admin: SupabaseClient, workspaceId: string) {
+  const { data: billing, error } = await admin
+    .from("workspace_billing")
+    .select("paystack_subscription_code, paystack_email_token, cancelled")
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not read the plan (${error.code})`);
+  if (!billing?.paystack_subscription_code || billing.cancelled) return reply(200, { cancelled: true });
+  if (!billing.paystack_email_token) throw new Error("Missing subscription token");
+  await paystack("/subscription/disable", {
+    method: "POST",
+    body: JSON.stringify({ code: billing.paystack_subscription_code, token: billing.paystack_email_token }),
+  });
+  const { error: saveError } = await admin.from("workspace_billing").update({ cancelled: true, updated_at: new Date().toISOString() }).eq("workspace_id", workspaceId);
+  if (saveError) throw new Error(`Could not save the cancellation (${saveError.code})`);
+  return reply(200, { cancelled: true });
+}
+
 async function handleUser(admin: SupabaseClient, request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   if (body.action === "pay") return handlePay(admin, body);
@@ -216,7 +236,7 @@ async function handleUser(admin: SupabaseClient, request: Request) {
   const { data: auth } = await admin.auth.getUser(token);
   if (!auth.user?.email) return reply(401, { error: "unauthorized" });
   const { action, workspaceId, plan, period } = body as { action?: string; workspaceId?: unknown; plan?: "pro" | "max"; period?: "month" | "year" };
-  if (typeof workspaceId !== "string" || !["checkout", "manage", "banks", "payout"].includes(String(action))) return reply(400, { error: "bad_request" });
+  if (typeof workspaceId !== "string" || !["checkout", "manage", "banks", "payout", "cancel"].includes(String(action))) return reply(400, { error: "bad_request" });
 
   const { data: member, error: memberError } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
   if (memberError) throw new Error(`Could not read the membership (${memberError.code}: ${memberError.message})`);
@@ -225,6 +245,10 @@ async function handleUser(admin: SupabaseClient, request: Request) {
     return reply(403, { error: "not_authorized" });
   }
   if (action === "banks" || action === "payout") return handlePayout(admin, workspaceId, body);
+  if (action === "cancel") {
+    if (member.role !== "owner") return reply(403, { error: "not_authorized" });
+    return handleCancel(admin, workspaceId);
+  }
   const { data: billing } = await admin
     .from("workspace_billing")
     .select("paid_until, cancelled, gift, plan, billing_period, paystack_subscription_code")

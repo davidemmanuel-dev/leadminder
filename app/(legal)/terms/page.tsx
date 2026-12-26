@@ -86,7 +86,7 @@ export default function TermsPage() {
           A free period we give you (for example a thank-you gift) ends on the date shown on the Plan page. You are never charged for it, and nothing
           is charged afterwards unless you choose a plan.
         </li>
-        <li>Before you delete a business that is on a paid plan, cancel the plan first, so you are not charged again.</li>
+        <li>Deleting a business also cancels its paid plan with Paystack, so you are not charged again.</li>
       </ul>
 
       <h2>7. Getting paid by your customers (Pay now)</h2>
