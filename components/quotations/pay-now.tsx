@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/form-alert";
 import { getPayLink } from "@/lib/quotations/pay-actions";
+import { Busy } from "@/components/ui/busy";
 
 type Props = { quotationId: string; clientName: string; total: string; whatsApp: string | null; hasPayout: boolean; existing: string | null; paidOn: string | null };
 
@@ -76,7 +77,7 @@ export function PayNow({ quotationId, clientName, total, whatsApp, hasPayout, ex
             })
           }
         >
-          {pending ? "Making the link…" : "Get Pay now link"}
+          <Busy pending={pending} label="Making the link…">Get Pay now link</Busy>
         </button>
       )}
     </div>

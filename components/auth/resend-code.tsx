@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Captcha } from "@/components/auth/captcha";
 import { FormAlert } from "@/components/ui/form-alert";
 import { type FormState, initialFormState } from "@/lib/auth/form-state";
+import { Busy } from "@/components/ui/busy";
 
 /** Seconds between new codes (Supabase refuses sooner ones), and how many one screen may ask for. */
 export const RESEND_WAIT_SECONDS = 60;
@@ -49,7 +50,7 @@ export function ResendCode({ email, action }: ResendCodeProps) {
         </p>
       ) : (
         <button type="submit" disabled={pending || wait > 0} className="pill w-full">
-          {pending ? "Sending…" : wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+          <Busy pending={pending} label="Sending…">{wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}</Busy>
         </button>
       )}
     </form>

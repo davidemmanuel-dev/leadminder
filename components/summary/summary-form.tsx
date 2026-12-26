@@ -8,6 +8,7 @@ import { showToast } from "@/components/ui/toast";
 import type { FormState } from "@/lib/auth/form-state";
 import { saveSummarySetting, sendTestSummary } from "@/lib/summary/actions";
 import { SEND_TIMES } from "@/supabase/functions/_shared/summary-email";
+import { Busy } from "@/components/ui/busy";
 
 type Setting = { enabled: boolean; sendAt: string };
 
@@ -77,7 +78,7 @@ export function SummaryForm({ initial, email, preview }: { initial: Setting; ema
       </div>
       <div className="look-body min-h-6 pt-1">
         <p role="status" className="num text-green-900">
-          {saving ? "Saving…" : result?.status === "success" && result.message}
+          <Busy pending={saving} label="Saving…">{result?.status === "success" && result.message}</Busy>
         </p>
         {!saving && result?.status === "error" && (
           <p role="alert" className="text-clay-900">
@@ -102,7 +103,7 @@ export function SummaryForm({ initial, email, preview }: { initial: Setting; ema
       </Link>
       <div className="flex flex-col gap-2.5 pt-3">
         <button type="button" onClick={sendTest} disabled={sending} className="pill pill-big">
-          {sending ? "Sending…" : "Send me a test now"}
+          <Busy pending={sending} label="Sending…">Send me a test now</Busy>
         </button>
       </div>
     </>

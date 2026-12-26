@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore, useTransition } from "react";
 import type { FormState } from "@/lib/auth/form-state";
 import { undoCompleteFollowUp } from "@/lib/follow-ups/actions";
+import { Busy } from "@/components/ui/busy";
 
 type Toast = { text: string; undo?: () => Promise<FormState> };
 
@@ -56,7 +57,7 @@ export function ToastHost() {
           <p className="num flex-1 py-2 text-sm leading-snug">{toast.text}</p>
           {toast.undo && (
             <button type="button" onClick={undo} disabled={pending} className="min-h-11 px-3 text-[15px] font-extrabold text-toast-link">
-              {pending ? "Undoing…" : "Undo"}
+              <Busy pending={pending} label="Undoing…">Undo</Busy>
             </button>
           )}
         </div>

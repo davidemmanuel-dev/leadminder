@@ -12,6 +12,7 @@ import { TIPS } from "@/lib/help/tips";
 import { deletePriceItem, savePriceItem } from "@/lib/price-list/actions";
 import type { PriceItem } from "@/lib/price-list/queries";
 import { priceItemSchema } from "@/lib/validation/price-item";
+import { Busy } from "@/components/ui/busy";
 
 type PriceListProps = { items: PriceItem[]; currency: string; businessName: string; canEdit: boolean };
 
@@ -204,7 +205,7 @@ function PriceEditor({ item, currency, businessName, onClose }: PriceEditorProps
             </p>
           )}
           <button type="submit" disabled={pending} className="pill pill-main pill-big">
-            {pending && !confirming ? "Saving…" : "Save"}
+            <Busy pending={pending && !confirming} label="Saving…">Save</Busy>
           </button>
         </div>
       </form>
@@ -214,7 +215,7 @@ function PriceEditor({ item, currency, businessName, onClose }: PriceEditorProps
             <p className="text-[19px] font-extrabold wrap-anywhere">Remove “{item.name}”?</p>
             <p className="mb-2 text-[15px] text-ink-2">It goes from the price list for everyone at {businessName}. Quotations you already made keep it.</p>
             <button type="button" onClick={remove} disabled={pending} className="btn btn-danger-main">
-              {pending ? "Removing…" : "Remove"}
+              <Busy pending={pending} label="Removing…">Remove</Busy>
             </button>
             <button type="button" data-safe onClick={() => setConfirming(false)} className="btn">
               Keep it

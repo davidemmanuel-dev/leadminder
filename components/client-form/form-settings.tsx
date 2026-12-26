@@ -6,6 +6,7 @@ import { showToast } from "@/components/ui/toast";
 import { initialFormState } from "@/lib/auth/form-state";
 import { saveClientForm } from "@/lib/client-form/actions";
 import type { ClientForm } from "@/lib/client-form/queries";
+import { Busy } from "@/components/ui/busy";
 
 type Props = { form: ClientForm | null; suggested: string; site: string; link: string | null; qr: string | null; canEdit: boolean };
 
@@ -105,7 +106,7 @@ export function FormSettings({ form, suggested, site, link, qr, canEdit }: Props
             <span>The form is on (people can send it)</span>
           </label>
           <button type="submit" disabled={pending} className="btn btn-main">
-            {pending ? "Saving…" : form ? "Save" : "Make my form"}
+            <Busy pending={pending} label="Saving…">{form ? "Save" : "Make my form"}</Busy>
           </button>
         </form>
       ) : (
