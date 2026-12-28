@@ -39,10 +39,45 @@ function loadScript() {
   return loading;
 }
 
+/** How long a form waits for the check's answer before sending anyway (and letting the server say no). */
+const WAIT_MS = 10_000;
+
 export function Captcha({ resetKey }: { resetKey?: unknown }) {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [token, setToken] = useState("");
+  // The latest answer, for the submit listener below (state would be stale there).
+  const answer = useRef("");
+  useEffect(() => {
+    answer.current = token;
+  }, [token]);
+
+  // The check takes a second or two. Someone quicker than that would be refused, so the form waits
+  // for the answer, puts it in, and then sends itself.
+  useEffect(() => {
+    const form = box.current?.closest("form");
+    if (!turnstileSiteKey || !form) return;
+    let waiting = false;
+    const onSubmit = (event: SubmitEvent) => {
+      if (answer.current || waiting) return;
+      event.preventDefault();
+      event.stopPropagation();
+      waiting = true;
+      const started = Date.now();
+      const submitter = event.submitter instanceof HTMLElement ? event.submitter : null;
+      const tick = () => {
+        if (!answer.current && Date.now() - started < WAIT_MS) return void setTimeout(tick, 100);
+        // The answer is already in the hidden field: it is saved here only after React shows it.
+        requestAnimationFrame(() => {
+          form.requestSubmit(submitter as HTMLButtonElement | null);
+          waiting = false;
+        });
+      };
+      tick();
+    };
+    form.addEventListener("submit", onSubmit, true);
+    return () => form.removeEventListener("submit", onSubmit, true);
+  }, []);
 
   useEffect(() => {
     if (!turnstileSiteKey) return;

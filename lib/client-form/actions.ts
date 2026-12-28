@@ -7,6 +7,7 @@ import { getTier } from "@/lib/plans/queries";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { hasFeature } from "@/supabase/functions/_shared/billing";
+import { passesRobotCheck } from "@/lib/client-form/robot-check";
 
 const GENERIC = "Something went wrong. Please try again.";
 
@@ -39,30 +40,13 @@ export async function saveClientForm(_prev: FormState, formData: FormData): Prom
   return { status: "success", message: existing ? "Client form saved." : "Your client form is ready. Share the link!" };
 }
 
-/** Checks Cloudflare's robot answer when a secret key is set (live); skipped locally and in tests. */
-async function passesRobotCheck(token: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
-  if (!token) return false;
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: new URLSearchParams({ secret, response: token }),
-      signal: AbortSignal.timeout(5000),
-    });
-    return Boolean((await response.json()).success);
-  } catch {
-    return false;
-  }
-}
-
 /** A visitor (usually signed out) sends a business's form. */
 export async function submitClientForm(_prev: FormState, formData: FormData): Promise<FormState> {
   const get = (name: string) => String(formData.get(name) ?? "").slice(0, 2000);
   const values = { fullName: get("fullName"), phone: get("phone"), email: get("email"), need: get("need") };
   // A hidden box that people never see: robots fill it in.
   if (get("website")) return { status: "success" };
-  if (!(await passesRobotCheck(get("captchaToken")))) return { status: "error", message: "Please tick the box to show you're not a robot.", values };
+  if (!(await passesRobotCheck(get("captchaToken")))) return { status: "error", message: "The security check didn't finish. Wait a moment, then try again.", values };
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_client_form", {
     form_slug: get("slug"),
