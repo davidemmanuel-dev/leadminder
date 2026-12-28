@@ -7,6 +7,7 @@ import { getTier } from "@/lib/plans/queries";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspace } from "@/lib/workspace/current";
 import { hasFeature } from "@/supabase/functions/_shared/billing";
+import { passesRobotCheck } from "@/lib/client-form/robot-check";
 
 const GENERIC = "Something went wrong. Please try again.";
 
@@ -37,23 +38,6 @@ export async function saveClientForm(_prev: FormState, formData: FormData): Prom
   if (error) return { status: "error", message: GENERIC, values: text };
   revalidatePath("/more/form");
   return { status: "success", message: existing ? "Client form saved." : "Your client form is ready. Share the link!" };
-}
-
-/** Checks Cloudflare's robot answer when a secret key is set (live); skipped locally and in tests. */
-async function passesRobotCheck(token: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
-  if (!token) return false;
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: new URLSearchParams({ secret, response: token }),
-      signal: AbortSignal.timeout(5000),
-    });
-    return Boolean((await response.json()).success);
-  } catch {
-    return false;
-  }
 }
 
 /** A visitor (usually signed out) sends a business's form. */

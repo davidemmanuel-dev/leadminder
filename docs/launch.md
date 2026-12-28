@@ -23,13 +23,20 @@ What has to be true before LeadMinder is opened to many businesses. Items marked
 
 ## 2. Turn on the robot check (David, free)
 
-1. Go to dash.cloudflare.com and make a free account. Left menu: **Turnstile** → **Add widget**.
+The check is built into sign-up, sign-in, Forgot password, "Send a new code" and the public client form. It stays off until the keys are added, so nothing breaks before then.
+
+1. Go to dash.cloudflare.com (free account). Left menu: **Turnstile** → **Add widget**.
 2. Name it `LeadMinder`. Hostnames: `leadminder.com.ng` and `www.leadminder.com.ng`. Widget mode: **Managed**. Press **Create**.
 3. Cloudflare shows a **Site key** (public) and a **Secret key** (private, never paste it into chat).
-4. Vercel → project **leadminder** → **Settings** → **Environment Variables** → add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` with the **Site key**, for Production. Then **Deployments** → the newest one → **Redeploy**.
-5. Only after the redeploy has finished: Supabase → **Authentication** → **Attack Protection** → **Enable Captcha protection** → provider **Turnstile** → paste the **Secret key** → **Save**.
+4. Vercel → project **leadminder** → **Settings** → **Environment Variables**. Add two, for **Production** only:
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the **Site key**. It shows the box on the pages.
+   - `TURNSTILE_SECRET_KEY`: the **Secret key**. The app uses it to check the client form. Tick **Sensitive**.
+5. Vercel → **Deployments** → the newest Production one → **⋯** → **Redeploy**. The keys only take effect after a redeploy.
+6. Only after the redeploy has finished: Supabase → **Authentication** → **Attack Protection** → **Enable Captcha protection** → provider **Turnstile** → paste the **Secret key** → **Save**. This makes Supabase check sign-up, sign-in and password emails.
 
-Do step 4 before step 5. If Supabase asks for the check before the app sends it, nobody can sign in. To undo, switch the captcha off in Supabase first.
+Do steps 4 and 5 before step 6. If Supabase asks for the check before the app shows it, nobody can sign in. To undo, switch the captcha off in Supabase first, then remove the Vercel keys.
+
+The client form only checks once **both** Vercel keys are there, so a half-finished setup never locks visitors out. Preview deployments (`*.vercel.app`) aren't on the widget's hostname list, so keep the keys on **Production** only. Once Supabase's captcha is on, signing in on a preview won't work. Test on the live site instead.
 
 ## 3. Supabase settings (David)
 
