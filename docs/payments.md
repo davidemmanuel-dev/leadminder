@@ -2,8 +2,8 @@
 
 | | Free | Pro | Max |
 |---|---|---|---|
-| Monthly | ₦0 | ₦8,000 | ₦20,000 |
-| Yearly (2 months free) | | ₦80,000 | ₦200,000 |
+| Monthly | ₦0 | ₦8,000 | ₦15,000 |
+| Yearly (2 months free) | | ₦80,000 | ₦150,000 |
 | Clients | up to 50 | no limit | no limit |
 | People in the team | 1 | up to 3 | up to 10 (open invitations count) |
 | Clients, deals, follow-ups, quotations, spreadsheet downloads | ✓ | ✓ | ✓ |
@@ -36,8 +36,8 @@ Start in **test mode** (Paystack's test keys, no real money), then repeat with t
    |---|---|---|---|
    | LeadMinder Pro monthly | ₦8,000 | Monthly | `PAYSTACK_PLAN_PRO_MONTH` |
    | LeadMinder Pro yearly | ₦80,000 | Annually | `PAYSTACK_PLAN_PRO_YEAR` |
-   | LeadMinder Max monthly | ₦20,000 | Monthly | `PAYSTACK_PLAN_MAX_MONTH` |
-   | LeadMinder Max yearly | ₦200,000 | Annually | `PAYSTACK_PLAN_MAX_YEAR` |
+   | LeadMinder Max monthly | ₦15,000 | Monthly | `PAYSTACK_PLAN_MAX_MONTH` |
+   | LeadMinder Max yearly | ₦150,000 | Annually | `PAYSTACK_PLAN_MAX_YEAR` |
 3. In Paystack: **Settings > API Keys & Webhooks**: copy the **secret key** (`sk_test_...` first). Set the **webhook URL** to
    `https://dwjsddnptpwkddluoxpr.supabase.co/functions/v1/billing`
 4. In Supabase: **Edge Functions > Secrets**, add:

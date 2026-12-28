@@ -35,7 +35,7 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
 ];
 
 const QUESTIONS = [
-  { q: "How much does it cost?", a: `Free for ${FREE_PEOPLE} person with up to ${FREE_CLIENTS} clients, for as long as you like. Pro is ₦${PLANS.pro.price.month.toLocaleString("en-NG")} a month for unlimited clients, ${PLANS.pro.people} people, Reports and the morning email. Max is ₦${PLANS.max.price.month.toLocaleString("en-NG")} a month for ${PLANS.max.people} people, your logo on quotations, PDF downloads, a client form and Pay now. Pay yearly and get 2 months free. Cancel any time.` },
+  { q: "How much does it cost?", a: `Free for ${FREE_PEOPLE} person with up to ${FREE_CLIENTS} clients, for as long as you like. Pro is ₦${PLANS.pro.price.month.toLocaleString("en-NG")} a month for unlimited clients, ${PLANS.pro.people} people, Reports and the morning email. Max is ₦${PLANS.max.price.month.toLocaleString("en-NG")} a month${PLANS.max.was ? ` (launch price, normally ₦${PLANS.max.was.month.toLocaleString("en-NG")})` : ""} for ${PLANS.max.people} people, your logo on quotations, PDF downloads, a client form and Pay now. Pay yearly and get 2 months free. Cancel any time.` },
   { q: "Do I need the Play Store or App Store?", a: "No. It works in your phone's browser, and you can add it to your home screen so it opens like any other app." },
   { q: "Will it work on my phone?", a: "Yes, on any recent Android phone or iPhone, and on computers too. Your list is the same everywhere you sign in." },
   { q: "Is my client list private?", a: "Yes. Only the people in your business can see your clients, deals and quotations, and you can download or delete everything at any time." },

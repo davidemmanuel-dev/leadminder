@@ -6,10 +6,13 @@ export type PaidTier = Exclude<Tier, "free">;
 export type BillingPeriod = "month" | "year";
 export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_form" | "team_results" | "pay_now" | "priority_help";
 
-/** Prices in naira. A year costs 10 months: 2 months free. */
-export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number> }> = {
+/**
+ * Prices in naira. A year costs 10 months: 2 months free.
+ * `was` is the normal price, shown crossed out while a plan has a launch price. It is only shown; people pay `price`.
+ */
+export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number>; was?: Record<BillingPeriod, number> }> = {
   pro: { name: "Pro", people: 3, price: { month: 8000, year: 80000 } },
-  max: { name: "Max", people: 10, price: { month: 20000, year: 200000 } },
+  max: { name: "Max", people: 10, price: { month: 15000, year: 150000 }, was: { month: 20000, year: 200000 } },
 };
 export const FREE_CLIENTS = 50;
 export const FREE_PEOPLE = 1;
