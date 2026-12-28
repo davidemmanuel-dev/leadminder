@@ -13,8 +13,8 @@ import {
 const valid = {
   fullName: "Ada Obi",
   email: "ada@example.com",
-  password: "correct horse",
-  confirmPassword: "correct horse",
+  password: "correct horse 42",
+  confirmPassword: "correct horse 42",
   agree: "on",
 };
 
@@ -46,10 +46,10 @@ describe("signUpSchema", () => {
   it("does not trim passwords, because spaces can be part of them", () => {
     const result = signUpSchema.safeParse({
       ...valid,
-      password: " padded pw ",
-      confirmPassword: " padded pw ",
+      password: " padded pw 1 ",
+      confirmPassword: " padded pw 1 ",
     });
-    expect(result.success && result.data.password).toBe(" padded pw ");
+    expect(result.success && result.data.password).toBe(" padded pw 1 ");
   });
 
   it("requires every field", () => {
@@ -71,12 +71,19 @@ describe("signUpSchema", () => {
     );
   });
 
-  it("enforces the password length boundaries (8 to 72)", () => {
-    const at = (n: number) => "a".repeat(n);
-    expect(signUpSchema.safeParse({ ...valid, password: at(7), confirmPassword: at(7) }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...valid, password: at(8), confirmPassword: at(8) }).success).toBe(true);
+  it("enforces the password length boundaries (10 to 72)", () => {
+    const at = (n: number) => "a1".padEnd(n, "a");
+    expect(signUpSchema.safeParse({ ...valid, password: at(9), confirmPassword: at(9) }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...valid, password: at(10), confirmPassword: at(10) }).success).toBe(true);
     expect(signUpSchema.safeParse({ ...valid, password: at(72), confirmPassword: at(72) }).success).toBe(true);
     expect(signUpSchema.safeParse({ ...valid, password: at(73), confirmPassword: at(73) }).success).toBe(false);
+  });
+
+  it("needs at least one letter and one number in a password", () => {
+    const check = (password: string) => errorsFor(signUpSchema.safeParse({ ...valid, password, confirmPassword: password }));
+    expect(check("1234567890")).toEqual({ password: "Add at least one letter." });
+    expect(check("abcdefghij")).toEqual({ password: "Add at least one number." });
+    expect(signUpSchema.safeParse({ ...valid, password: "abcde12345", confirmPassword: "abcde12345" }).success).toBe(true);
   });
 
   it("reports mismatched passwords on the confirmation field", () => {
@@ -107,13 +114,13 @@ describe("other schemas", () => {
   });
 
   it("newPasswordSchema checks length and match", () => {
-    expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "longenough" }).success).toBe(true);
+    expect(newPasswordSchema.safeParse({ password: "longenough1", confirmPassword: "longenough1" }).success).toBe(true);
     expect(newPasswordSchema.safeParse({ password: "short", confirmPassword: "short" }).success).toBe(false);
-    expect(newPasswordSchema.safeParse({ password: "longenough", confirmPassword: "other" }).success).toBe(false);
+    expect(newPasswordSchema.safeParse({ password: "longenough1", confirmPassword: "other" }).success).toBe(false);
   });
 
   it("changePasswordSchema needs the current password as well as a valid new one", () => {
-    const next = { password: "longenough", confirmPassword: "longenough" };
+    const next = { password: "longenough1", confirmPassword: "longenough1" };
     expect(changePasswordSchema.safeParse({ ...next, currentPassword: "x" }).success).toBe(true);
     for (const currentPassword of [undefined, ""]) {
       const result = changePasswordSchema.safeParse({ ...next, currentPassword });

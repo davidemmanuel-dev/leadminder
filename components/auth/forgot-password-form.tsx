@@ -13,7 +13,7 @@ import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
-import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
+import { PASSWORD_HINT } from "@/lib/validation/auth";
 
 export function ForgotPasswordForm() {
   const searchParams = useSearchParams();
@@ -77,7 +77,7 @@ function EnterCode({ message, email }: { message: string; email: string }) {
           autoComplete="new-password"
           required
           maxLength={72}
-          hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+          hint={PASSWORD_HINT}
           error={errors.password}
         />
         <PasswordField
