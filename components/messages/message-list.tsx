@@ -6,7 +6,7 @@ import { unstable_rethrow } from "next/navigation";
 import { Fragment, useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentArt } from "@/components/follow-ups/moment-art";
 import { BUBBLE } from "@/components/look/bubble";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
@@ -32,7 +32,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
         <>
           <h1 className="sr-only">Ready-made messages</h1>
           <section className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 text-center">
-            <ShopDrawing />
+            <MomentArt />
             <h2 className="mt-1 look-headline text-balance">No messages yet</h2>
             <p className="look-body max-w-[300px] text-ink-2">Save the things you type to clients again and again, like a quote or a payment reminder.</p>
             <button type="button" onClick={() => setEditing("new")} className="pill pill-main pill-big mt-1.5 w-full">
