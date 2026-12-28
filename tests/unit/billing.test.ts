@@ -25,8 +25,8 @@ describe("plans", () => {
   it("prices a year as 10 months", () => {
     expect(priceKobo("pro", "month")).toBe(800000);
     expect(priceKobo("pro", "year")).toBe(8000000);
-    expect(priceKobo("max", "month")).toBe(2000000);
-    expect(priceKobo("max", "year")).toBe(20000000);
+    expect(priceKobo("max", "month")).toBe(1500000);
+    expect(priceKobo("max", "year")).toBe(15000000);
   });
 
   it("gives each plan its features", () => {

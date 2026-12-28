@@ -9,7 +9,7 @@ export type Feature = "reports" | "summary" | "quote_logo" | "pdf" | "client_for
 /** Prices in naira. A year costs 10 months: 2 months free. */
 export const PLANS: Record<PaidTier, { name: string; people: number; price: Record<BillingPeriod, number> }> = {
   pro: { name: "Pro", people: 3, price: { month: 8000, year: 80000 } },
-  max: { name: "Max", people: 10, price: { month: 20000, year: 200000 } },
+  max: { name: "Max", people: 10, price: { month: 15000, year: 150000 } },
 };
 export const FREE_CLIENTS = 50;
 export const FREE_PEOPLE = 1;
