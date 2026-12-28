@@ -18,7 +18,7 @@ export default function FieldsPage() {
         <>
           <TopBar current="/more" />
           <main id="content" className={PAGE}>
-            <BackLink href="/business">Business</BackLink>
+            <BackLink href="/more">More</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Client details</h1>
             <ListSkeleton label="Loading your client details" />
           </main>
@@ -38,7 +38,7 @@ async function Fields() {
     <>
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/business">Business</BackLink>
+        <BackLink href="/more">More</BackLink>
         <FieldList fields={fields} businessName={name} canEdit={membership.role !== "member"} />
       </main>
     </>

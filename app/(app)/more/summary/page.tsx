@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Morning summary" };
 const PAGE = "mx-auto max-w-[640px] px-4 pt-2 sm:px-6";
 const INTRO = (
   <>
-    <BackLink href="/business">Business</BackLink>
+    <BackLink href="/more">More</BackLink>
     <TitleTip title="Morning summary" tip={TIPS.summary} />
     <p className="look-body text-ink-2">An email each morning with who to contact today and who is late. Only you get yours. Teammates set their own.</p>
   </>

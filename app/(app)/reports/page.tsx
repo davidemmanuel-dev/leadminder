@@ -50,7 +50,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/reports">, "searchPara
         <TopBar current="/more" business={name} />
         <main id="content" className={PAGE}>
           <div className="lg:hidden">
-            <BackLink href="/business">Business</BackLink>
+            <BackLink href="/more">More</BackLink>
           </div>
           <DeskHeader title="Reports" tip={TIPS.reports} description={name} />
           <FeatureLocked feature="reports" title="See how your business is doing">
@@ -71,7 +71,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/reports">, "searchPara
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
         <div className="lg:hidden">
-          <BackLink href="/business">Business</BackLink>
+          <BackLink href="/more">More</BackLink>
         </div>
         <DeskHeader title="Reports" tip={TIPS.reports} description={`${range} · ${name}`} />
 

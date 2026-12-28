@@ -36,8 +36,8 @@ test("someone who signs in before setting up a business stays on Today afterward
   await page.getByLabel("Business name").fill("Ife Events");
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page).toHaveURL("/today");
-  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
-  await expect(page.locator("summary").filter({ visible: true })).toContainText("Ife Events");
+  await page.goto("/more");
+  await expect(page.locator("summary").filter({ hasText: "Ife Events" }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("a business created in one tab doesn't leave the other tab stuck on setup", async ({ page, context }) => {

@@ -78,7 +78,7 @@ test("make a quotation from a deal, with exact totals, send it, accept it and pr
   await expect(page.getByRole("link", { name: /Q-0001 · Wedding website/ })).toBeVisible();
 
   // 7. The Quotations page lists every quotation, and filters by status.
-  await page.getByRole("link", { name: "Quotations", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Quotes", exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL("/quotations");
   await expect(page.getByRole("link", { name: /Q-0001 · Wedding website/ })).toBeVisible();
   await page.getByRole("navigation", { name: "Filter by status" }).getByRole("link", { name: "Draft" }).click();

@@ -24,7 +24,7 @@ export default function PayoutsPage() {
         <>
           <TopBar current="/more" />
           <main id="content" className={PAGE}>
-            <BackLink href="/business">Business</BackLink>
+            <BackLink href="/more">More</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Getting paid</h1>
             <ListSkeleton label="Loading" />
           </main>
@@ -47,7 +47,7 @@ async function Payouts() {
     <>
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/business">Business</BackLink>
+        <BackLink href="/more">More</BackLink>
         <div className="flex min-h-11 items-center pb-2">
           <TitleTip title="Getting paid" tip={TIPS.payouts} />
         </div>

@@ -15,7 +15,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Your data" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Your data", tip: TIPS.data };
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Your data", tip: TIPS.data };
 
 const ICONS = { clients: "clients", deals: "deals", quotations: "quote", "follow-ups": "late" } as const satisfies Record<string, IconName>;
 

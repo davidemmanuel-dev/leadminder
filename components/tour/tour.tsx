@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { finishTour } from "@/lib/tour/actions";
 import { TOUR_STEPS } from "@/lib/tour/steps";
 
-/** Set by "Show me around" in Settings, read once on Today. */
+/** Set by "Show me around" on More, read once on Today. */
 export const TOUR_AGAIN_KEY = "lm-tour-again";
 /** Turns off the tour that shows by itself (the browser tests set it). */
 const TOUR_OFF_KEY = "lm-tour-off";

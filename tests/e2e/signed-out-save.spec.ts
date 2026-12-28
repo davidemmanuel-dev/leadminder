@@ -105,7 +105,7 @@ test("switching or creating a business while signed out asks you to sign in", as
   await expectSignInThenBack(page, user, "/onboarding");
 
   await page.goto("/more");
-  await page.getByRole("main").getByText("Ngozi Cakes").filter({ visible: true }).first().click();
+  await page.getByRole("main").locator("summary", { hasText: "Ngozi Cakes" }).click();
   const shop = page.getByRole("button", { name: "Ngozi Cakes" });
   await expect(shop).toBeVisible();
   await signOutElsewhere(page);

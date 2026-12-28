@@ -183,7 +183,7 @@ export default function PrivacyPage() {
         <li>complain to the Nigeria Data Protection Commission (NDPC), or your local data protection authority.</li>
       </ul>
       <p>
-        You can do much of this yourself: change your details in your profile; download your business&apos;s lists in Settings, Your data; and delete your
+        You can do much of this yourself: change your details in your profile; download your business&apos;s lists in More, Your data; and delete your
         account in your profile. For anything else, <ContactLine />. We will reply within 30 days. If you are a client of a business that uses LeadMinder,
         please contact that business first; we will help them answer you.
       </p>

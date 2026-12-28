@@ -31,7 +31,7 @@ test("create a workspace, invite a teammate, and manage roles", async ({ browser
 
   // 2. They invite a teammate and get a link to send.
   // Business (reached from the business badge) lists Team; Settings holds personal things only.
-  await ownerPage.goto("/business");
+  await ownerPage.goto("/more");
   await ownerPage.getByRole("main").getByRole("link", { name: /^Team (Just you|\d+ people)/ }).click();
   await expect(ownerPage.getByText("You are an owner")).toBeVisible();
   await ownerPage.getByLabel("Email address").fill(teammate.email);

@@ -120,7 +120,7 @@ export default function TermsPage() {
       <h2>9. Changes and availability</h2>
       <p>
         We keep improving LeadMinder, so features may change. We work hard to keep it running and your information safe, but we cannot promise it will
-        always be available or free of mistakes. Please keep your own copy of important information; you can download it in Settings, Your data.
+        always be available or free of mistakes. Please keep your own copy of important information; you can download it in More, Your data.
       </p>
 
       <h2>10. Our responsibility to you</h2>

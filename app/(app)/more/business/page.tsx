@@ -9,9 +9,9 @@ import { CURRENCY_OPTIONS, timeZoneOptions } from "@/lib/validation/workspace";
 import { getBusiness, logoUrl } from "@/lib/workspace/business";
 import { requireWorkspace } from "@/lib/workspace/current";
 
-export const metadata: Metadata = { title: "Business" };
+export const metadata: Metadata = { title: "Business details" };
 
-const PAGE = { current: "/more", back: { href: "/business", label: "Business" }, title: "Business", tip: TIPS.business };
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Business details", tip: TIPS.business };
 
 export default function BusinessPage() {
   return (

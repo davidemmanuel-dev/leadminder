@@ -28,7 +28,7 @@ test("download the business's data, delete the business, then delete the account
 
   // 1. Download the clients: a CSV with Ada in it, and a PDF.
   await page.goto("/more");
-  await page.getByRole("main").getByRole("link", { name: /^Download or delete/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Your data/ }).click();
   await expect(page).toHaveURL("/more/data");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download clients as a spreadsheet (CSV)" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^ngozi-prints-clients-\d{4}-\d{2}-\d{2}\.csv$/);
