@@ -32,7 +32,7 @@ export default function PlanPage({ searchParams }: PageProps<"/more/plan">) {
         <>
           <TopBar current="/more" />
           <main id="content" className={PAGE}>
-            <BackLink href="/business">Business</BackLink>
+            <BackLink href="/more">More</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Plan</h1>
             <ListSkeleton label="Loading your plan" />
           </main>
@@ -57,7 +57,7 @@ async function PlanContent({ searchParams }: Pick<PageProps<"/more/plan">, "sear
       {arrived && <ArrivalToast params={["paid"]} text={plan.paid && !plan.gift ? `Thank you! You're on ${TIER_NAMES[plan.tier]}.` : "Thank you! We're confirming your payment. It can take a minute."} />}
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/business">Business</BackLink>
+        <BackLink href="/more">More</BackLink>
         <div className="flex min-h-11 items-center">
           <TitleTip title="Plan" tip={TIPS.plan} />
         </div>

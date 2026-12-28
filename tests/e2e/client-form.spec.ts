@@ -20,7 +20,7 @@ test("a Max business shares its client form; a visitor sends it and becomes a le
   await expect(page).toHaveURL("/today");
 
   // 1. Below Max, the page explains the form and points to the plans.
-  await page.goto("/business");
+  await page.goto("/more");
   await page.getByRole("main").getByRole("link", { name: /^Client form/ }).click();
   await expect(page).toHaveURL("/more/form");
   await expect(page.getByRole("heading", { name: "Get new clients from Instagram and WhatsApp" })).toBeVisible();

@@ -15,7 +15,7 @@ import { requireWorkspace } from "@/lib/workspace/current";
 
 export const metadata: Metadata = { title: "Help" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Questions and answers" };
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Questions and answers" };
 
 export default function HelpPage() {
   return (

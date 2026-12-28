@@ -26,7 +26,7 @@ export default function ClientFormSettingsPage() {
         <>
           <TopBar current="/more" />
           <main id="content" className={PAGE}>
-            <BackLink href="/business">Business</BackLink>
+            <BackLink href="/more">More</BackLink>
             <h1 className="look-title flex min-h-11 items-center">Client form</h1>
             <ListSkeleton label="Loading your client form" />
           </main>
@@ -48,7 +48,7 @@ async function Settings() {
     <>
       <TopBar current="/more" business={name} />
       <main id="content" className={`${PAGE} animate-slide-in`}>
-        <BackLink href="/business">Business</BackLink>
+        <BackLink href="/more">More</BackLink>
         <div className="flex min-h-11 items-center pb-2">
           <TitleTip title="Client form" tip={TIPS.form} />
         </div>

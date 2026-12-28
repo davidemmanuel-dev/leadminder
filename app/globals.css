@@ -395,6 +395,13 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
   .desk-nav-link:hover { color: var(--on-header); background: color-mix(in oklab, var(--on-header) 8%, transparent); }
   .desk-nav-link[aria-current="page"] { background: var(--header-current); color: var(--on-header-current); }
   .desk-nav { display: flex; flex-direction: column; gap: 6px; }
+  /* The groups under the four places (components/desk/side-nav.tsx): one click opens each. */
+  .desk-nav-groups { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; margin-top: 4px; border-top: 1px solid color-mix(in oklab, var(--on-header) 12%, transparent); }
+  .desk-nav-summary { display: flex; min-height: 44px; align-items: center; gap: 10px; border-radius: 12px; padding-inline: 12px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; color: var(--header-sub); }
+  .desk-nav-summary::-webkit-details-marker { display: none; }
+  .desk-nav-summary:hover { color: var(--on-header); background: color-mix(in oklab, var(--on-header) 8%, transparent); }
+  .desk-nav-summary:focus-visible { outline: 2px solid var(--on-header); outline-offset: 2px; }
+  .desk-nav-group[open] > .desk-nav-summary { color: var(--on-header); }
   .desk-nav-heading { padding: 14px 12px 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--header-sub); }
   .desk-you { margin-top: auto; display: flex; align-items: center; gap: 8px; border-top: 1px solid color-mix(in oklab, var(--on-header) 14%, transparent); padding-top: 14px; }
   .desk-you-badge { display: flex; width: 34px; height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--badge); color: var(--on-badge); font-size: 13px; font-weight: 900; }

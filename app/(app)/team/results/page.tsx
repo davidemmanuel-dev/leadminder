@@ -47,7 +47,7 @@ async function Results({ searchParams }: Pick<PageProps<"/team/results">, "searc
   const top = (
     <>
       <div className="lg:hidden">
-        <BackLink href="/business">Business</BackLink>
+        <BackLink href="/more">More</BackLink>
       </div>
       <DeskHeader title="Team results" tip={TIPS.teamResults} description={name} />
     </>

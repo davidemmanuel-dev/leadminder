@@ -27,6 +27,6 @@ test("a business whose plan would renew is not deleted while its payments can't 
   await page.getByRole("button", { name: "Delete this business" }).click();
   await expect(page.getByText("We couldn't stop the plan's payments with Paystack, so nothing was deleted.")).toBeVisible();
 
-  await page.goto("/business");
+  await page.goto("/more");
   await expect(page.getByRole("main").getByText("Uche Tailors").first()).toBeVisible();
 });

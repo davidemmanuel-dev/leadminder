@@ -59,17 +59,17 @@ export const ANSWERS: { group: string; items: { q: string; a: string; link?: { h
     items: [
       {
         q: "Can other people use the same business?",
-        a: "Yes. Invite them from Settings, Team. Owners and admins can change settings; members can work with clients, deals and follow-ups.",
+        a: "Yes. Invite them from More, then Team. Owners and admins can change settings; members can work with clients, deals and follow-ups.",
         link: { href: "/team", label: "Go to Team" },
       },
       {
         q: "Can I get my data out?",
-        a: "Yes. Owners and admins can download clients, deals, quotations and follow-ups as PDF or spreadsheet files from Settings, Your data.",
+        a: "Yes. Owners and admins can download clients, deals, quotations and follow-ups as PDF or spreadsheet files from More, then Your data.",
         link: { href: "/more/data", label: "Go to Your data" },
       },
       {
         q: "Can I make the writing bigger?",
-        a: "Yes. Go to Settings, then your profile, and choose a text size: Small, Normal, Large or Largest. It is kept on this phone or computer.",
+        a: "Yes. Go to More, then Profile, and choose a text size: Small, Normal, Large or Largest. It is kept on this phone or computer.",
         link: { href: "/profile", label: "Choose a text size" },
       },
       {

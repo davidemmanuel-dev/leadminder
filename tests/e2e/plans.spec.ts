@@ -17,7 +17,7 @@ test("Free stops at 50 clients and one person; Pro and Max lift the limits and o
   await expect(page).toHaveURL("/today");
 
   // 1. The Plan page: where you are, and three plans to choose from, monthly or yearly.
-  await page.goto("/business");
+  await page.goto("/more");
   await page.getByRole("main").getByRole("link", { name: /^Plan/ }).click();
   await expect(page).toHaveURL("/more/plan");
   await expect(page.getByRole("heading", { name: "Free", exact: true }).first()).toBeVisible();

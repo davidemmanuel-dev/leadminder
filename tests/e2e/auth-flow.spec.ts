@@ -79,9 +79,9 @@ test("register, confirm with a code, use the app, reset password with a code", a
   await expect(page).toHaveURL("/today");
 
   // 5. The profile name can be changed, and it is kept.
-  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
+  await page.goto("/more");
   await expect(page.getByText("Ada's Studio").first()).toBeVisible();
-  await page.getByRole("link", { name: "Your profile" }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Profile/ }).click();
   await page.getByLabel("Full name").fill("Ada Okafor");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Your name has been saved.")).toBeVisible();

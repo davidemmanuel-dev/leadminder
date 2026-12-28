@@ -16,7 +16,7 @@ import { changePassword } from "./actions";
 
 export const metadata: Metadata = { title: "Profile" };
 
-const PAGE = { current: "/more", back: { href: "/more", label: "Settings" }, title: "Your profile" };
+const PAGE = { current: "/more", back: { href: "/more", label: "More" }, title: "Your profile" };
 
 export default function ProfilePage() {
   return (
