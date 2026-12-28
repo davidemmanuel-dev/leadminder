@@ -1,4 +1,4 @@
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentArt } from "@/components/follow-ups/moment-art";
 
 const PARTS = 12;
 
@@ -30,7 +30,7 @@ export function DayProgress({ done, left }: { done: number; left: number }) {
 export function DayCleared({ done, name }: { done: number; name: string | null }) {
   return (
     <div className="mx-auto flex max-w-80 animate-fade flex-col items-center px-2 pt-6 pb-5 text-center">
-      {done > 0 && <ShopDrawing moment="cleared" />}
+      {done > 0 && <MomentArt moment="cleared" />}
       <p className="look-name text-balance text-green-900">
         Everybody has heard from you.{name && ` Well done, ${name}.`}
       </p>

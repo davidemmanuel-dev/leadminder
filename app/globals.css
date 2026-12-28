@@ -513,6 +513,49 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
 .card-stack:hover > span:nth-child(2) { transform: rotate(14deg) translate(78px, 6px); }
 @keyframes glow { to { --glow-angle: 360deg; } }
 /* Busy: three dots bounce in place of a working button's words (components/ui/busy.tsx). */
+/* Moment art (components/follow-ups/moment-art.tsx): small animated scenes in black and white. */
+.moment-art { position: relative; display: block; width: 220px; max-width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; background: var(--soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ma-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 22px; }
+.ma-card { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px oklch(0 0 0 / 0.08); }
+.ma-row { display: flex; align-items: center; gap: 8px; opacity: 0; animation: ma-row-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--n) * 260ms + 150ms); }
+.ma-list .ma-row { animation-delay: calc(var(--n) * 260ms + 150ms); }
+[data-moment="imported"] .ma-row { animation-duration: 300ms; animation-delay: calc(var(--n) * 140ms + 100ms); }
+.ma-dot { flex: none; width: 22px; height: 22px; border-radius: 999px; background: var(--ink); opacity: 0.85; }
+.ma-lines { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.ma-line { display: block; height: 7px; border-radius: 999px; background: var(--ink); opacity: 0.75; }
+.ma-line-soft { opacity: 0.25; }
+.ma-tick { flex: none; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: var(--ink); color: var(--surface); transform: scale(0); animation: ma-pop-in 360ms cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(var(--n) * 420ms + 900ms); }
+.ma-tick svg { width: 13px; height: 13px; }
+.ma-bell { position: absolute; z-index: 2; right: 12px; top: 10px; display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 999px; background: var(--ink); color: var(--surface); transform-origin: 50% 20%; animation: ma-ring 4s ease-in-out 1.1s infinite; }
+.ma-bell svg { width: 16px; height: 16px; }
+.ma-plus { position: absolute; z-index: 2; right: 16px; bottom: 12px; display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 12px; background: var(--ink); color: var(--surface); font-size: 22px; font-weight: 700; line-height: 1; animation: ma-pulse 2.4s ease-in-out 1.4s infinite; }
+.ma-pop { animation: ma-pop-in 460ms cubic-bezier(0.3, 1.5, 0.5, 1) both 120ms; }
+.ma-bubble { align-self: flex-end; display: flex; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--ink); opacity: 0; animation: ma-row-in 360ms ease-out both 700ms; }
+.ma-typing { display: flex; gap: 4px; }
+.ma-typing span { width: 6px; height: 6px; border-radius: 999px; background: var(--surface); animation: busy-bounce 0.9s ease-in-out infinite; }
+.ma-typing span:nth-child(2) { animation-delay: 0.15s; }
+.ma-typing span:nth-child(3) { animation-delay: 0.3s; }
+.ma-stamp { align-self: flex-start; margin-left: 30px; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); transform: scale(0) rotate(-12deg); animation: ma-stamp 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both 600ms; }
+.ma-confetti { position: absolute; z-index: 2; left: 50%; top: 50%; display: block; }
+.ma-confetti span { position: absolute; width: 7px; height: 7px; border-radius: 2px; background: var(--ink); opacity: 0; animation: ma-burst 1.6s cubic-bezier(0.1, 0.7, 0.3, 1) calc(0.75s + (var(--i) * 0.02s)) infinite; --a: calc(var(--i) * 30deg); }
+.ma-confetti span:nth-child(odd) { border-radius: 999px; opacity: 0; width: 6px; height: 6px; }
+.ma-sun { position: absolute; left: 50%; bottom: -46px; width: 92px; height: 92px; margin-left: -46px; border-radius: 999px; background: var(--ink); opacity: 0.14; animation: ma-rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both 2.2s, ma-glow 3s ease-in-out 3.1s infinite; }
+[data-moment="cleared"] .ma-card { margin-bottom: 18px; }
+@keyframes ma-row-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ma-pop-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ma-stamp { from { transform: scale(2) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@keyframes ma-ring { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(16deg); } 78% { transform: rotate(-14deg); } 82% { transform: rotate(10deg); } 86% { transform: rotate(-6deg); } 90% { transform: rotate(0); } }
+@keyframes ma-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes ma-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.4); } 15% { opacity: 0.9; } 70% { opacity: 0.8; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scale(1); } }
+@keyframes ma-rise { from { transform: translateY(40px); } to { transform: none; } }
+@keyframes ma-glow { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.22; } }
+@media (prefers-reduced-motion: reduce) {
+  .moment-art *, .moment-art *::before { animation: none !important; }
+  .ma-row, .ma-bubble { opacity: 1; }
+  .ma-tick, .ma-pop { transform: none; }
+  .ma-stamp { transform: rotate(-8deg); opacity: 1; }
+  .ma-confetti { display: none; }
+}
 .busy { display: inline-grid; place-items: center; }
 .busy > * { grid-area: 1 / 1; }
 .busy-hidden { visibility: hidden; display: inline-flex; align-items: center; gap: inherit; }
