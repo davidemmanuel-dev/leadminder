@@ -46,7 +46,7 @@ export async function submitClientForm(_prev: FormState, formData: FormData): Pr
   const values = { fullName: get("fullName"), phone: get("phone"), email: get("email"), need: get("need") };
   // A hidden box that people never see: robots fill it in.
   if (get("website")) return { status: "success" };
-  if (!(await passesRobotCheck(get("captchaToken")))) return { status: "error", message: "Please tick the box to show you're not a robot.", values };
+  if (!(await passesRobotCheck(get("captchaToken")))) return { status: "error", message: "The security check didn't finish. Wait a moment, then try again.", values };
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_client_form", {
     form_slug: get("slug"),
