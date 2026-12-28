@@ -25,6 +25,8 @@ test("Free stops at 50 clients and one person; Pro and Max lift the limits and o
   await expect(page.getByText("1 of 1", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Pro" })).toContainText("₦8,000");
   await expect(page.getByRole("region", { name: "Max" })).toContainText("₦15,000");
+  await expect(page.getByRole("region", { name: "Max" })).toContainText("Launch price");
+  await expect(page.getByRole("region", { name: "Max" }).locator("s")).toHaveText("Normally ₦20,000");
   await page.getByRole("link", { name: "Yearly: 2 months free" }).click();
   await expect(page.getByRole("region", { name: "Pro" })).toContainText("₦80,000");
   await expect(page.getByRole("region", { name: "Max" })).toContainText("₦150,000");

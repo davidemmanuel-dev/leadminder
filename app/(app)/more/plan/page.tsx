@@ -110,14 +110,24 @@ function statusLine(plan: Plan, until: string) {
 function PlanCard({ tier, period, plan, canChange, businessName }: { tier: Tier; period: BillingPeriod; plan: Plan; canChange: boolean; businessName: string }) {
   const current = plan.tier === tier && (tier === "free" || plan.gift || plan.billing_period === period || plan.cancelled);
   const price = tier === "free" ? 0 : PLANS[tier].price[period];
+  const was = tier === "free" ? undefined : PLANS[tier].was?.[period];
   const paying = plan.paid && !plan.gift && !plan.cancelled && plan.tier === tier;
   return (
     <section aria-labelledby={`plan-${tier}`} className={`flex flex-col rounded-[20px] border bg-surface p-5 ${tier === "pro" ? "border-ink" : "border-line"}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 id={`plan-${tier}`} className="look-name">{TIER_NAMES[tier]}</h3>
         {tier === "pro" && <span className="look-chip -my-1.5">Most popular</span>}
+        {was && <span className="look-chip -my-1.5">Launch price</span>}
       </div>
-      <p className="pt-2">
+      {was && (
+        <p className="num pt-2 text-[15px] leading-5 text-ink-2">
+          <s>
+            <span className="sr-only">Normally </span>
+            {naira(was)}
+          </s>
+        </p>
+      )}
+      <p className={was ? "" : "pt-2"}>
         <span className="look-headline num">{naira(price)}</span> <span className="text-ink-2">{tier === "free" ? "for ever" : period === "year" ? "a year" : "a month"}</span>
       </p>
       {tier !== "free" && period === "year" && <p className="small text-ink-2">{naira(PLANS[tier].price.month)} a month would be {naira(PLANS[tier].price.month * 12)} a year</p>}
