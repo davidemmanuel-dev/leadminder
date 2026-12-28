@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { Section } from "@/components/look/section";
 import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
@@ -523,7 +523,7 @@ function Result({ result, onReset }: { result: ImportResult; onReset: () => void
   return (
     <div className="flex animate-fade flex-col pt-3.5">
       <div className="flex flex-col items-center gap-2 text-center">
-        {added > 0 && <ShopDrawing moment="imported" />}
+        {added > 0 && <MomentPhoto moment="imported" />}
         <h1 className="num mt-1 look-headline">{clients(added)} added</h1>
         <p className="look-body num text-ink-2">
           {skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? "row was" : "rows were"} skipped. Here is why.` : "Every row came in. Nothing was skipped."}

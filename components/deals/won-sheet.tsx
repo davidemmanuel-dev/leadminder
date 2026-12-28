@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, useTransition } from "react";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { Sheet } from "@/components/ui/sheet";
 import { showToast } from "@/components/ui/toast";
 import type { FormState } from "@/lib/auth/form-state";
@@ -56,7 +56,7 @@ export function WonHost() {
     <Sheet label="You won it!" onClose={() => set(null)}>
       <div className="relative flex flex-col items-center text-center">
         <Confetti />
-        <ShopDrawing moment="won" />
+        <MomentPhoto moment="won" />
         <h2 className="look-headline mt-2">You won it!</h2>
         <p className="look-body num mt-1 max-w-[320px] text-ink-2 wrap-anywhere">
           {win.title}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DealForm } from "@/components/deals/deal-form";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { Page } from "@/components/look/page";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { listTeammates } from "@/lib/contacts/queries";
@@ -42,7 +42,7 @@ async function NewDealForm({ searchParams }: Pick<PageProps<"/deals/new">, "sear
     return (
       <Page {...PAGE} business={membership.workspace.name}>
         <section className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 pt-2 text-center">
-          <ShopDrawing />
+          <MomentPhoto />
           <h2 className="look-headline">Add a client first</h2>
           <p className="look-body max-w-[300px] text-ink-2">Every deal is with someone. Add the person you&apos;re talking to, then add the deal.</p>
           <Link href="/contacts/new" className="pill pill-main pill-big mt-1.5 w-full">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShopDrawing, type Moment } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto, type Moment } from "@/components/follow-ups/moment-photo";
 import { ThemePicker } from "@/components/theme";
 
 export const metadata: Metadata = { title: "Special moments", robots: { index: false } };
@@ -22,7 +22,7 @@ export default function MomentsPage() {
       <ul className="mt-4 grid gap-8 sm:grid-cols-2">
         {MOMENTS.map(([moment, name]) => (
           <li key={moment} className="flex flex-col items-center gap-2 text-center">
-            <ShopDrawing moment={moment} />
+            <MomentPhoto moment={moment} />
             <p className="look-name">{name}</p>
           </li>
         ))}

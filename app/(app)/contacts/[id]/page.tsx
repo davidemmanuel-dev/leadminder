@@ -11,7 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DEAL_BOX, DealLink } from "@/components/deals/deal-link";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { DoneToast } from "@/components/follow-ups/done-toast";
 import { NextFollowUp } from "@/components/follow-ups/next-follow-up";
 import { BUBBLE } from "@/components/look/bubble";
@@ -134,7 +134,7 @@ async function ContactDetails({ params, searchParams }: Pick<PageProps<"/contact
         <BackLink href="/contacts">Clients</BackLink>
         {isFirst && (
           <div className="mb-4 flex animate-fade flex-col items-center gap-1 pb-2 text-center">
-            <ShopDrawing moment="first" />
+            <MomentPhoto moment="first" />
             <p className="look-name text-balance text-green-900">{firstName(contact.full_name)} is your first client!</p>
             <p className="look-body max-w-[320px] text-ink-2">{followUps.open.length > 0 ? "LeadMinder will remind you when it's time to reach them." : "Add a follow-up and LeadMinder will remind you."}</p>
           </div>

@@ -28,8 +28,8 @@ Steps of 4. Page edges 16-24. Row padding 10-12 vertical, 16 sides. Avatars 50, 
 - Bottom menu: Today, Clients, Deals, More.
 - Sheets slide up, paper-white, top corners 20, small handle. Toasts dark and rounded, above the menu, with Undo.
 
-## Drawings
-Flat shapes, warm skin tones, Nigerian settings, Ankara patterns in green, gold, terracotta. Only on empty screens, first-time help, "All done for today" and import success. Leave a marked placeholder slot for now.
+## Photos
+Real photos of Nigerian small businesses at work (the front page's photos in `public/landing/`), never cartoons (David, 28 Dec). Only on empty screens, first-time help, a won deal, "All done for today" and import success, in a rounded frame (`MomentPhoto`, `components/follow-ups/moment-photo.tsx`). Decorative: the heading says it all.
 
 ## Words
 Friendly business owner, short sentences, no jargon. Say who and why ("Chidi is waiting for your quote since Monday"). Urgency in words, not only colour. Buttons say what happens ("Add a client", "Pick from my phone contacts", "Open WhatsApp").
@@ -108,4 +108,4 @@ Which part to use for a choice:
 - **A date:** the usual days as buttons, then the phone's own calendar (`DateField`).
 - **Rarely needed:** `Fold`, with an arrow that turns. Deleting lives under "More options".
 
-Moving a deal always offers Undo. Winning one is a special moment, with the shopkeeper. On computers from 1024px wide, the list stays on the left and the open client or deal is on the right.
+Moving a deal always offers Undo. Winning one is a special moment, with a photo. On computers from 1024px wide, the list stays on the left and the open client or deal is on the right.

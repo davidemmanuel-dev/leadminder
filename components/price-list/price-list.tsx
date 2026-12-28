@@ -3,7 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { Sheet } from "@/components/ui/sheet";
 import { TitleTip } from "@/components/ui/title-tip";
 import { showToast } from "@/components/ui/toast";
@@ -31,7 +31,7 @@ export function PriceList({ items, currency, businessName, canEdit }: PriceListP
         <>
           <h1 className="sr-only">Products and services</h1>
           <section className="mx-auto flex max-w-[390px] flex-col items-center gap-3.5 px-2 text-center">
-            <ShopDrawing />
+            <MomentPhoto />
             <h2 className="mt-1 look-headline text-balance">No prices yet</h2>
             <p className="look-body max-w-[300px] text-ink-2">
               {canEdit

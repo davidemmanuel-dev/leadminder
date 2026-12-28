@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ShopDrawing } from "@/components/follow-ups/shop-drawing";
+import { MomentPhoto } from "@/components/follow-ups/moment-photo";
 import { Icon } from "@/components/ui/icon";
 
 /** The first thing a new business sees, on Today and on Clients. */
 export function NoClients() {
   return (
     <section data-empty className="mx-auto flex max-w-[390px] animate-fade flex-col items-center gap-3.5 px-6 pt-[22px] text-center">
-      <ShopDrawing />
+      <MomentPhoto />
       <h2 className="mt-1 look-headline text-balance">
         No clients yet. <br />
         Let&apos;s add your first one.
