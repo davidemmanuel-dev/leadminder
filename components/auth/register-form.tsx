@@ -13,7 +13,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/form-state";
-import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
+import { PASSWORD_HINT } from "@/lib/validation/auth";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(signUp, initialFormState);
@@ -52,7 +52,7 @@ export function RegisterForm() {
           autoComplete="new-password"
           required
           maxLength={72}
-          hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+          hint={PASSWORD_HINT}
           error={errors.password}
         />
         <PasswordField

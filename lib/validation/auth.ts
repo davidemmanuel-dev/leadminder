@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 /** Supabase (bcrypt) ignores password bytes beyond 72, so longer passwords are rejected. */
-export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 10;
+/** Shown under every new-password field; Supabase's own rule must match (docs/launch.md). */
+export const PASSWORD_HINT = `At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`;
 export const PASSWORD_MAX_LENGTH = 72;
 
 /** A trimmed, lower-cased email address. */
@@ -17,7 +19,9 @@ const email = emailSchema;
 const newPassword = z
   .string({ error: "Enter a password." })
   .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`)
-  .max(PASSWORD_MAX_LENGTH, `Use no more than ${PASSWORD_MAX_LENGTH} characters.`);
+  .max(PASSWORD_MAX_LENGTH, `Use no more than ${PASSWORD_MAX_LENGTH} characters.`)
+  .regex(/[A-Za-z]/, "Add at least one letter.")
+  .regex(/[0-9]/, "Add at least one number.");
 
 const fullName = z
   .string({ error: "Enter your full name." })

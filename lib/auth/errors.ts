@@ -7,7 +7,7 @@ const MESSAGES: Record<string, string> = {
   email_not_confirmed:
     "Please confirm your email address first. Create your account again with the same email and we'll send you a new code.",
   weak_password:
-    "That password is too easy to guess. Try a longer one, mixing words, numbers or symbols.",
+    "That password is too easy to guess. Use at least 10 characters, with a letter and a number.",
   same_password: "Your new password must be different from your current one.",
   over_email_send_rate_limit:
     "We've sent several emails recently. Please wait a few minutes before trying again.",
