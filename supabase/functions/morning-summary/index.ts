@@ -36,8 +36,17 @@ async function send(payload: Payload, idempotencyKey: string) {
     body: JSON.stringify({ from: Deno.env.get("SUMMARY_FROM") ?? "LeadMinder <onboarding@resend.dev>", to: [payload.email], subject, html, text }),
     signal: AbortSignal.timeout(10_000),
   });
-  // The status is enough to find the problem; the body could hold an address.
-  if (!response.ok) throw new Error(`Email service answered ${response.status}`);
+  if (!response.ok) {
+    // Resend's reason (for example "domain is not verified") finds the problem; email addresses are
+    // taken out first, so the log never holds anyone's address.
+    const body = (await response.json().catch(() => ({}))) as { name?: unknown; message?: unknown };
+    const reason = [body.name, body.message]
+      .filter((part): part is string => typeof part === "string")
+      .join(": ")
+      .replace(/[^\s<>()@,;:"]+@[^\s<>()@,;:"]+/g, "[address]")
+      .slice(0, 300);
+    throw new Error(`Email service answered ${response.status}${reason ? ` (${reason})` : ""}`);
+  }
 }
 
 /** Compares without giving away how much of the secret was right. */
