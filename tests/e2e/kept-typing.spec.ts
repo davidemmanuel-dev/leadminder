@@ -151,7 +151,10 @@ test("kept typing is never shown to someone else, or after signing out on purpos
 
   // Typing, then choosing Sign out, forgets it. (Leaving the form does too.)
   await seen(page, "Full name").fill("Another Client");
-  await page.getByRole("link", { name: "Profile", exact: true }).filter({ visible: true }).click();
+  // On a computer, Profile is under "You and help" in the side bar: open the group, then Profile.
+  const side = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  await side.locator("summary", { hasText: "You and help" }).click();
+  await side.getByRole("link", { name: "Profile", exact: true }).click();
   await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("You've been signed out.")).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain("Another Client");
