@@ -510,14 +510,10 @@ html[data-touring] .fab[data-away][data-away] { transform: none; }
 .face-row > span:first-child { margin-left: 0; }
 .face-row > span:hover { transform: translateY(-6px); }
 .face-row > span:has(+ span:hover), .face-row > span:hover + span { transform: translateY(-3px); }
-/* Three small cards on top of each other; pointing at them fans them out with a little overshoot. */
-.card-stack { position: relative; display: grid; width: 132px; height: 64px; margin-block: 4px; }
-.card-stack > span { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 12px; font-weight: 800; color: var(--ink-2); box-shadow: var(--float); transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1); }
-.card-stack > span:nth-child(1) { transform: rotate(-6deg) translateX(-6px); }
-.card-stack > span:nth-child(2) { transform: rotate(4deg) translateX(5px); }
-.card-stack > span:nth-child(3) { color: var(--ink); }
-.card-stack:hover > span:nth-child(1) { transform: rotate(-14deg) translate(-78px, 6px); }
-.card-stack:hover > span:nth-child(2) { transform: rotate(14deg) translate(78px, 6px); }
+/* Three small cards in a row; the one you point at lifts a little. */
+.card-stack { display: flex; gap: 8px; margin-block: 4px; }
+.card-stack > span { display: flex; width: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-block: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 12px; font-weight: 800; color: var(--ink); box-shadow: 0 4px 12px oklch(0 0 0 / 0.08); transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+.card-stack > span:hover { transform: translateY(-3px); }
 @keyframes glow { to { --glow-angle: 360deg; } }
 /* Busy: three dots bounce in place of a working button's words (components/ui/busy.tsx). */
 /* Moment art (components/follow-ups/moment-art.tsx): small animated scenes in black and white. */
