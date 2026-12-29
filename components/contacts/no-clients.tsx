@@ -11,7 +11,7 @@ export function NoClients() {
         No clients yet. <br />
         Let&apos;s add your first one.
       </h2>
-      {/* What you'll do for each client: point at the cards and they fan out. */}
+      {/* What you'll do for each client: three small cards in a row. */}
       <div aria-hidden="true" className="card-stack">
         <span><Icon name="whatsapp" className="size-4" />WhatsApp</span>
         <span><Icon name="call" className="size-4" />Call</span>
