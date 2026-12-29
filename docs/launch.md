@@ -52,7 +52,7 @@ Without the secret, or if the database can't answer, sign-in works as before wit
 - **Authentication → Attack Protection**: **Prevent use of leaked passwords** on (needs Pro).
 - **Authentication → Rate Limits**: emails per hour `30` to `100`, sign-ups and sign-ins left at Supabase's defaults.
 - **Authentication → Sign In / Providers → Email**: OTP length `6`, OTP expiration `300`, Confirm email on.
-- **Authentication → Sign In / Providers → Email**: Minimum password length `10`, Password requirements **Letters and digits**. The app asks for the same (`lib/validation/auth.ts`), so change both together.
+- **Authentication → Sign In / Providers → Email**: Minimum password length `6`, Password requirements **Letters and digits**. The app asks for the same (`lib/validation/auth.ts`), so change both together.
 - **Authentication → URL Configuration**: Site URL `https://leadminder.com.ng`; Redirect URLs `https://leadminder.com.ng/**`, `https://www.leadminder.com.ng/**`, `https://leadminder.vercel.app/**`.
 - **Database → Backups** (Pro): check that a backup from yesterday is listed.
 - Apply the launch index migration (`20261225090000_launch_indexes.sql`). It only adds indexes, deletes nothing, and needs David's OK.

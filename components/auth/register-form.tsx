@@ -53,6 +53,7 @@ export function RegisterForm() {
           required
           maxLength={72}
           hint={PASSWORD_HINT}
+          meter
           error={errors.password}
         />
         <PasswordField

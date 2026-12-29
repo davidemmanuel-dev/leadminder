@@ -71,10 +71,10 @@ describe("signUpSchema", () => {
     );
   });
 
-  it("enforces the password length boundaries (10 to 72)", () => {
+  it("enforces the password length boundaries (6 to 72)", () => {
     const at = (n: number) => "a1".padEnd(n, "a");
-    expect(signUpSchema.safeParse({ ...valid, password: at(9), confirmPassword: at(9) }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...valid, password: at(10), confirmPassword: at(10) }).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...valid, password: at(5), confirmPassword: at(5) }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...valid, password: at(6), confirmPassword: at(6) }).success).toBe(true);
     expect(signUpSchema.safeParse({ ...valid, password: at(72), confirmPassword: at(72) }).success).toBe(true);
     expect(signUpSchema.safeParse({ ...valid, password: at(73), confirmPassword: at(73) }).success).toBe(false);
   });

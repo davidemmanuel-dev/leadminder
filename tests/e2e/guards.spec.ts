@@ -135,7 +135,7 @@ test.describe("public pages", () => {
 
     await expect(alert(page, "fix the highlighted fields")).toBeVisible();
     await expect(page.getByText("Enter a valid email address")).toBeVisible();
-    await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
+    await expect(page.getByText("Use at least 6 characters.")).toBeVisible();
     await expect(page.getByText("The passwords don't match.")).toBeVisible();
     await expect(page.getByLabel("Full name")).toHaveValue("Ada Obi");
     await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
