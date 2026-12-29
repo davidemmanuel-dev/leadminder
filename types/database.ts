@@ -981,9 +981,20 @@ export type Database = {
         Args: { target_quotation_id: string }
         Returns: string
       }
+      forget_sign_in: {
+        Args: { attempt: string; signed_in: boolean }
+        Returns: undefined
+      }
       plan_renews: {
         Args: { target_workspace_id: string }
         Returns: boolean
+      }
+      start_sign_in: {
+        Args: { ip: string; pair: string }
+        Returns: {
+          attempt: string
+          wait_seconds: number
+        }[]
       }
       quotation_pay_page: {
         Args: { token: string }

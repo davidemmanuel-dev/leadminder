@@ -32,6 +32,8 @@ export default defineConfig({
     // Tests run against a production build: run `npm run build` first.
     command: `npx next start --port ${PORT}`,
     url: baseURL,
+    // Switches the sign-in lockout on (lib/auth/lockout.ts); not a real secret.
+    env: { LOGIN_GUARD_SECRET: "browser-tests-only" },
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

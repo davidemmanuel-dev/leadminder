@@ -1,8 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authErrorMessage, WRONG_CODE } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
+import { lockoutMessage, startSignIn } from "@/lib/auth/lockout";
 import { DEFAULT_SIGNED_IN_PATH, safeNextPath } from "@/lib/auth/redirect";
 import { TERMS_VERSION } from "@/lib/legal/info";
 import { siteOrigin } from "@/lib/site-origin";
@@ -103,7 +105,15 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
 
   const supabase = await createClient();
+  const guard = await startSignIn(supabase, parsed.data.email, await headers());
+  if (guard.wait > 0) {
+    return { status: "error", message: lockoutMessage(guard.wait), values };
+  }
   const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: captchaToken(formData) } });
+  // Only a wrong password stays counted.
+  if (guard.attempt && error?.code !== "invalid_credentials") {
+    await supabase.rpc("forget_sign_in", { attempt: guard.attempt, signed_in: !error });
+  }
   if (error) {
     return { status: "error", message: authErrorMessage(error), values };
   }
