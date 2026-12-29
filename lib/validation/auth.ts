@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Supabase (bcrypt) ignores password bytes beyond 72, so longer passwords are rejected. */
-export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 6;
 /** Shown under every new-password field; Supabase's own rule must match (docs/launch.md). */
 export const PASSWORD_HINT = `At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`;
 export const PASSWORD_MAX_LENGTH = 72;

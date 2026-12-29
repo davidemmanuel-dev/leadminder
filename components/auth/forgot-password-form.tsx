@@ -78,6 +78,7 @@ function EnterCode({ message, email }: { message: string; email: string }) {
           required
           maxLength={72}
           hint={PASSWORD_HINT}
+          meter
           error={errors.password}
         />
         <PasswordField

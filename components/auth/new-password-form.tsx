@@ -40,6 +40,7 @@ export function NewPasswordForm({ action, submitLabel, askCurrent = false }: New
         required
         maxLength={72}
         hint={PASSWORD_HINT}
+        meter
         error={errors.password}
       />
       <PasswordField
