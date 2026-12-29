@@ -2,7 +2,7 @@ import { TABS } from "@/components/look/tabs";
 
 /** The menu item a page belongs to: a client's page is under Clients. */
 export function tabOf(pathname: string) {
-  if (pathname === "/team" || pathname === "/profile" || pathname === "/business" || pathname === "/reports") return "/more";
+  if (pathname === "/team" || pathname.startsWith("/team/") || pathname === "/profile" || pathname === "/business" || pathname === "/reports") return "/more";
   return TABS.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))?.href ?? "/today";
 }
 
