@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Captcha } from "@/components/auth/captcha";
 import { PasswordField } from "@/components/ui/password-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -49,6 +50,8 @@ export function NewPasswordForm({ action, submitLabel, askCurrent = false }: New
         maxLength={72}
         error={errors.confirmPassword}
       />
+      {/* The current password is checked by signing in, which needs the robot check. */}
+      {askCurrent && <Captcha resetKey={state} />}
       <SubmitButton pending={pending} pendingLabel="Saving…" variant={askCurrent ? "secondary" : "primary"}>
         {submitLabel}
       </SubmitButton>

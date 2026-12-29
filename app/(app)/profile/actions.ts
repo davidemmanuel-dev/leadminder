@@ -43,6 +43,7 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   const { error: currentError } = await supabase.auth.signInWithPassword({
     email: user.email,
     password: parsed.data.currentPassword,
+    options: { captchaToken: String(formData.get("captchaToken") ?? "") || undefined },
   });
   if (currentError?.code === "invalid_credentials") {
     return { status: "error", fieldErrors: { currentPassword: "That isn't your current password." } };
