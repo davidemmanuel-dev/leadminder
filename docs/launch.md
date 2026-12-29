@@ -38,6 +38,15 @@ Do steps 4 and 5 before step 6. If Supabase asks for the check before the app sh
 
 The client form only checks once **both** Vercel keys are there, so a half-finished setup never locks visitors out. Preview deployments (`*.vercel.app`) aren't on the widget's hostname list, so keep the keys on **Production** only. Once Supabase's captcha is on, signing in on a preview won't work. Test on the live site instead.
 
+## Turn on the sign-in lockout (David, free)
+
+5 wrong passwords for one email from one internet address, or 20 from one address, means a 15-minute wait. It needs the `20261229120000_sign_in_lockout.sql` migration on the live database, then:
+
+1. Vercel → project **leadminder** → **Settings** → **Environment Variables**. Add `LOGIN_GUARD_SECRET` for **Production**: any long random text (for example, 40 characters from a password manager). Tick **Sensitive**.
+2. Vercel → **Deployments** → the newest Production one → **⋯** → **Redeploy**.
+
+Without the secret, or if the database can't answer, sign-in works as before with no lockout. It only covers signing in through LeadMinder; the robot check (above) is what stops someone calling Supabase directly.
+
 ## 3. Supabase settings (David)
 
 - **Authentication → Attack Protection**: **Prevent use of leaked passwords** on (needs Pro).
