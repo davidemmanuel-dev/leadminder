@@ -224,6 +224,7 @@
   @media (prefers-reduced-motion: reduce) { .tour-card { animation: none; } .tour-spot { transition: none; } }
   .tip-button { display: inline-flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; color: var(--ink-2); transition: background-color 160ms ease, color 160ms ease; }
   .tip-button:hover, .tip-button[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+  .watch-how { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding-inline: 12px; font-size: 13px; font-weight: 800; color: var(--ink); }
   .tip-panel { margin-top: 6px; margin-bottom: 8px; max-width: 560px; border-radius: 14px; background: var(--soft); padding: 12px 14px 2px; animation: open 180ms ease both; }
   .settings-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
   .settings-card > li + li { border-top: 1px solid var(--line); }
