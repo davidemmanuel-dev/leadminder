@@ -1,5 +1,6 @@
 "use client";
 
+import { WatchHow } from "@/components/help/watch-how";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -220,6 +221,7 @@ function ChooseSource({ onChoose, onList }: { onChoose: (file: File | undefined)
     <>
       <h1 className="look-title">Add many clients at once</h1>
       <p className="look-body -mt-2 text-ink-2">Pick the easiest way for you. You will see everyone before anything is added.</p>
+      <WatchHow className="self-start" />
 
       <ul className="settings-card">
         {phone && (

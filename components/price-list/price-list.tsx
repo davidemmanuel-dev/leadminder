@@ -1,5 +1,6 @@
 "use client";
 
+import { WatchHow } from "@/components/help/watch-how";
 import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { forgetDraft, useDraft, useReopen } from "@/components/drafts";
@@ -43,6 +44,7 @@ export function PriceList({ items, currency, businessName, canEdit }: PriceListP
                 Add a product or service
               </button>
             )}
+            <WatchHow />
           </section>
         </>
       ) : (

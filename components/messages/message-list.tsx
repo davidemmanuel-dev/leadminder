@@ -1,5 +1,6 @@
 "use client";
 
+import { WatchHow } from "@/components/help/watch-how";
 import { TitleTip } from "@/components/ui/title-tip";
 import { TIPS } from "@/lib/help/tips";
 import { unstable_rethrow } from "next/navigation";
@@ -38,6 +39,7 @@ export function MessageList({ messages, businessName, sampleName }: MessageListP
             <button type="button" onClick={() => setEditing("new")} className="pill pill-main pill-big mt-1.5 w-full">
               New message
             </button>
+            <WatchHow />
           </section>
         </>
       ) : (

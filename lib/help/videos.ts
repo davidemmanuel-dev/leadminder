@@ -1,0 +1,20 @@
+/** The short how-to videos in public/howto/, by page address. A page without one shows no button. */
+export const VIDEOS: Record<string, { file: string; title: string }> = {
+  "/today": { file: "today", title: "Today" },
+  "/contacts": { file: "clients", title: "Clients" },
+  "/deals": { file: "deals", title: "Deals" },
+  "/quotations": { file: "quotes", title: "Quotations" },
+  "/reports": { file: "reports", title: "Reports" },
+  "/team/results": { file: "team-results", title: "Team results" },
+  "/more/summary": { file: "morning-summary", title: "Morning summary" },
+  "/more/prices": { file: "prices", title: "Products and services" },
+  "/more/messages": { file: "messages", title: "Ready-made messages" },
+  "/contacts/import": { file: "add-many", title: "Add many clients" },
+  "/more/fields": { file: "client-details", title: "Client details" },
+  "/more/form": { file: "client-form", title: "Client form" },
+  "/more/stages": { file: "stages", title: "Business type and stages" },
+  "/more/business": { file: "business", title: "Business details" },
+  "/team": { file: "team", title: "Team" },
+  "/more/plan": { file: "plan", title: "Plan" },
+  "/more/payouts": { file: "getting-paid", title: "Getting paid" },
+};

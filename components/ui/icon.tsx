@@ -31,6 +31,7 @@ import {
   MessageCircle,
   Moon,
   Phone,
+  Play,
   Plus,
   Printer,
   FileText,
@@ -90,6 +91,7 @@ const ICONS = {
   form: ClipboardList,
   results: Medal,
   payouts: Landmark,
+  play: Play,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

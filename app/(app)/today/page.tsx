@@ -1,3 +1,4 @@
+import { WatchHow } from "@/components/help/watch-how";
 import type { Metadata } from "next";
 import { TIPS } from "@/lib/help/tips";
 import Link from "next/link";
@@ -123,6 +124,8 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
           )}
         </div>
           <TodayFigures figures={figures} currency={currency} />
+          {/* Computers have it beside the title; phones show no title. */}
+          <WatchHow className="mt-2.5 lg:hidden!" />
         </div>
         <div className="desk-split">
         <div className="min-w-0">
