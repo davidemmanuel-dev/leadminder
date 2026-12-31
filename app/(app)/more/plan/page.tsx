@@ -114,7 +114,7 @@ function PlanCard({ tier, period, plan, canChange, renews, businessName }: { tie
   const sameTier = plan.paid && !plan.gift && plan.tier === tier;
   const stepDown = plan.paid && !plan.gift && plan.tier === "max" && tier === "pro";
   return (
-    <section aria-labelledby={`plan-${tier}`} className={`flex flex-col rounded-[20px] border bg-surface p-5 ${tier === "pro" ? "border-ink" : "border-line"}`}>
+    <section aria-labelledby={`plan-${tier}`} className={`flex flex-col rounded-[20px] border bg-surface p-5 ${plan.tier === tier ? "border-ink" : "border-line"}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 id={`plan-${tier}`} className="look-name">{TIER_NAMES[tier]}</h3>
         {tier === "pro" && <span className="look-chip -my-1.5">Most popular</span>}
