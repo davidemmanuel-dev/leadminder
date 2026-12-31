@@ -76,6 +76,9 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
   const openCount = open.reduce((sum, row) => sum + row.deal_count, 0);
   const openValue = open.length ? open.map((row) => formatMoney(row.total_value, row.currency)).join(" + ") : formatMoney("0", membership.workspace.currency);
 
+  // Phones have a narrow box for this, so they get the short form (₦570K).
+  const openShort = open.length ? open.map((row) => formatMoney(row.total_value, row.currency, { compact: true })).join(" + ") : openValue;
+
   return (
     <>
       {first(raw.deleted) && <ArrivalToast params={["deleted"]} text="The deal was deleted." />}
@@ -101,10 +104,10 @@ async function DealsContent({ searchParams }: Pick<PageProps<"/deals">, "searchP
                 }
               />
               <StatGrid>
-                <StatCard main label="Open pipeline" value={openValue} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />
+                <StatCard main label="Open pipeline" value={openValue} short={openShort} hint={`${openCount} open ${openCount === 1 ? "deal" : "deals"}`} icon={<Icon name="pipeline" className="size-4" />} />
                 <StatCard label="Overdue" value={late} hint="Open deals past their expected close date" icon={<Icon name="late" className="size-4" />} />
                 <StatCard label="Won" value={stageValue(totals.won) || formatMoney("0", membership.workspace.currency)} hint={`${totals.won.count} ${totals.won.count === 1 ? "deal" : "deals"}`} icon={<Icon name="won" className="size-4" />} />
-                <StatCard label="Lost" value={totals.lost.count} hint={totals.lost.count === 1 ? "1 deal" : `${totals.lost.count} deals`} icon={<Icon name="lost" className="size-4" />} />
+                <StatCard desk label="Lost" value={totals.lost.count} hint={totals.lost.count === 1 ? "1 deal" : `${totals.lost.count} deals`} icon={<Icon name="lost" className="size-4" />} />
               </StatGrid>
             </div>
             <nav aria-label="View" className="segments">
