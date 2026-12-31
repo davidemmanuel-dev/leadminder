@@ -25,6 +25,10 @@ Running costs to cover (roughly): Supabase Pro ₦40,000, Vercel Pro ₦32,000, 
 
 **Deleting a business** (or an account that takes its businesses with it) first asks the `billing` function to stop the plan (`cancel`: owners only; Paystack's `/subscription/disable`, then `cancelled = true`). If that fails while the plan would still renew, nothing is deleted and the owner is asked to try again or cancel on the Plan page.
 
+## Paying by bank transfer (once)
+
+Paystack subscriptions take only cards and direct debit, so each paid plan also has **Pay by bank transfer**: a one-time payment for one month or one year (`action: "transfer"`, channel `bank_transfer`). The customer gets an account number and can send from any bank app, including OPay and Moniepoint. The webhook turns the plan on (`cancelled = true`, so nothing renews) and keeps time already paid for on the same plan; `last_transfer_reference` stops a repeated message adding time twice. It isn't offered while a card subscription is renewing. **Pay with Transfer** must be on in Paystack's payment channel settings.
+
 ## Switching it on (owner steps)
 
 Start in **test mode** (Paystack's test keys, no real money), then repeat with the live keys.

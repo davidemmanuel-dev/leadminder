@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { hasFeature, isPaystackSignature, nairaToKobo, paidUntilAfter, planOfCode, priceKobo, readBillingEvent, readQuotationPayment, type PlanCodes } from "@/supabase/functions/_shared/billing";
+import { hasFeature, isPaystackSignature, nairaToKobo, paidUntilAfter, planOfCode, priceKobo, readBillingEvent, readPlanTransfer, readQuotationPayment, transferPaidUntil, type PlanCodes } from "@/supabase/functions/_shared/billing";
 
 const SECRET = "sk_test_example";
 const sign = (body: string, key = SECRET) => createHmac("sha512", key).update(body).digest("hex");
@@ -116,5 +116,31 @@ describe("Pay now", () => {
     expect(nairaToKobo("45000")).toBe(4500000);
     expect(nairaToKobo("0.1")).toBe(10);
     expect(() => nairaToKobo("1e5")).toThrow();
+  });
+});
+
+describe("paying for a plan by bank transfer (once)", () => {
+  const once = (data: Record<string, unknown> = {}, meta: Record<string, unknown> = {}) =>
+    charge({ plan: {}, reference: "ref_1", metadata: { kind: "plan_once", workspace_id: WS, plan: "pro", period: "month", ...meta }, ...data });
+
+  it("reads the payment", () => {
+    expect(readPlanTransfer(once())).toEqual({ workspaceId: WS, customerCode: "CUS_1", plan: "pro", period: "month", reference: "ref_1", paidAt: "2027-01-31T10:00:00.000Z" });
+  });
+
+  it("ignores too little money, other currencies and other payments", () => {
+    expect(readPlanTransfer(once({ amount: priceKobo("pro", "month") - 1 }))).toBeNull();
+    expect(readPlanTransfer(once({ currency: "USD" }))).toBeNull();
+    expect(readPlanTransfer(once({}, { plan: "max" }))).toBeNull();
+    expect(readPlanTransfer(once({}, { kind: "quotation" }))).toBeNull();
+    expect(readPlanTransfer(charge())).toBeNull();
+  });
+
+  it("starts from the payment, or adds to time already paid for on the same plan", () => {
+    const paidAt = "2027-01-10T10:00:00.000Z";
+    const pay = { plan: "pro" as const, period: "month" as const, paidAt };
+    expect(transferPaidUntil(null, pay)).toBe(paidUntilAfter(paidAt));
+    expect(transferPaidUntil({ plan: "pro", gift: false, paid_until: "2027-01-23T10:00:00.000Z" }, pay)).toBe("2027-02-23T10:00:00.000Z");
+    expect(transferPaidUntil({ plan: "max", gift: false, paid_until: "2027-06-01T10:00:00.000Z" }, pay)).toBe(paidUntilAfter(paidAt));
+    expect(transferPaidUntil({ plan: "pro", gift: true, paid_until: "2027-03-01T10:00:00.000Z" }, pay)).toBe(paidUntilAfter(paidAt));
   });
 });

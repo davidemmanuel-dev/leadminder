@@ -15,7 +15,7 @@
 // PAYSTACK_PLAN_PRO_YEAR, PAYSTACK_PLAN_MAX_MONTH, PAYSTACK_PLAN_MAX_YEAR. APP_URL is optional.
 // PAYSTACK_API_URL is only for trying it out locally against a stand-in.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { isPaystackSignature, nairaToKobo, priceKobo, readBillingEvent, readQuotationPayment, type PlanCodes } from "../_shared/billing.ts";
+import { isPaystackSignature, nairaToKobo, priceKobo, readBillingEvent, readPlanTransfer, readQuotationPayment, transferPaidUntil, type PlanCodes } from "../_shared/billing.ts";
 
 const LIVE_SITE = "https://leadminder.com.ng";
 
@@ -68,10 +68,39 @@ async function handleQuotationPayment(admin: SupabaseClient, payment: NonNullabl
   return reply(200, { ok: true });
 }
 
+/** A plan paid once by bank transfer: on until the new date, with nothing to renew. */
+async function handlePlanTransfer(admin: SupabaseClient, payment: NonNullable<ReturnType<typeof readPlanTransfer>>) {
+  const { data: current, error: readError } = await admin
+    .from("workspace_billing")
+    .select("paid_until, plan, gift, last_transfer_reference")
+    .eq("workspace_id", payment.workspaceId)
+    .maybeSingle();
+  if (readError) throw new Error(`Could not read the plan (${readError.code})`);
+  // Paystack can send the same message again: it must not add time twice.
+  if (current?.last_transfer_reference === payment.reference) return reply(200, { ok: true });
+  const { error } = await admin.from("workspace_billing").upsert({
+    workspace_id: payment.workspaceId,
+    plan: payment.plan,
+    billing_period: payment.period,
+    gift: false,
+    cancelled: true,
+    paid_until: transferPaidUntil(current, payment),
+    paystack_customer_code: payment.customerCode,
+    paystack_subscription_code: null,
+    paystack_email_token: null,
+    last_transfer_reference: payment.reference,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(`Could not save the payment (${error.code})`);
+  return reply(200, { ok: true });
+}
+
 async function handleEvent(admin: SupabaseClient, raw: string) {
   const event = JSON.parse(raw);
   const payment = readQuotationPayment(event);
   if (payment) return handleQuotationPayment(admin, payment);
+  const transfer = readPlanTransfer(event);
+  if (transfer) return handlePlanTransfer(admin, transfer);
   const update = readBillingEvent(event, planCodes());
   if (update.kind === "ignore") return reply(200, { ok: true });
 
@@ -236,7 +265,7 @@ async function handleUser(admin: SupabaseClient, request: Request) {
   const { data: auth } = await admin.auth.getUser(token);
   if (!auth.user?.email) return reply(401, { error: "unauthorized" });
   const { action, workspaceId, plan, period } = body as { action?: string; workspaceId?: unknown; plan?: "pro" | "max"; period?: "month" | "year" };
-  if (typeof workspaceId !== "string" || !["checkout", "manage", "banks", "payout", "cancel"].includes(String(action))) return reply(400, { error: "bad_request" });
+  if (typeof workspaceId !== "string" || !["checkout", "transfer", "manage", "banks", "payout", "cancel"].includes(String(action))) return reply(400, { error: "bad_request" });
 
   const { data: member, error: memberError } = await admin.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", auth.user.id).maybeSingle();
   if (memberError) throw new Error(`Could not read the membership (${memberError.code}: ${memberError.message})`);
@@ -264,6 +293,24 @@ async function handleUser(admin: SupabaseClient, request: Request) {
   }
 
   if (!plan || !period || !["pro", "max"].includes(plan) || !["month", "year"].includes(period)) return reply(400, { error: "bad_request" });
+  if (action === "transfer") {
+    // Never on top of a plan that renews by card, and never down from Max time already paid for.
+    const renews = paid && !billing?.cancelled && Boolean(billing?.paystack_subscription_code);
+    const stepDown = paid && !billing?.gift && billing?.plan === "max" && plan === "pro";
+    if (renews || stepDown) return reply(409, { error: "already_paid" });
+    const data = await paystack("/transaction/initialize", {
+      method: "POST",
+      body: JSON.stringify({
+        email: auth.user.email,
+        amount: priceKobo(plan, period),
+        currency: "NGN",
+        channels: ["bank_transfer"],
+        callback_url: `${site}/more/plan?paid=1`,
+        metadata: { kind: "plan_once", workspace_id: workspaceId, plan, period },
+      }),
+    });
+    return reply(200, { url: data.authorization_url });
+  }
   // Already on exactly this plan and paying: nothing to buy.
   if (paid && !billing?.cancelled && !billing?.gift && billing?.plan === plan && billing?.billing_period === period) return reply(409, { error: "already_paid" });
   const code = planCodes()[`${plan}_${period}`];
