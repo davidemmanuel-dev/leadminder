@@ -26,6 +26,14 @@ export async function getPlan(workspaceId: string): Promise<Plan> {
   return planRow.parse(data);
 }
 
+/** Whether Paystack will charge this business again by itself. */
+export async function getPlanRenews(workspaceId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("plan_renews", { target_workspace_id: workspaceId });
+  if (error) throw new Error("Could not load the plan.");
+  return data === true;
+}
+
 /** How many more clients fit, or null when there is no limit. */
 export function clientRoom(plan: Plan) {
   return plan.client_limit === null ? null : Math.max(0, plan.client_limit - plan.clients);

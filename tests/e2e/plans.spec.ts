@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addClients, setPlan } from "./database";
+import { addClients, setPlan, setSubscription } from "./database";
 import { registerAndConfirm } from "./helpers";
 import { hasLocalSupabase } from "./mailpit";
 
@@ -62,7 +62,14 @@ test("Free stops at 50 clients and one person; Pro and Max lift the limits and o
   await expect(page.getByRole("heading", { name: "Pro", exact: true }).first()).toBeVisible();
   await expect(page.getByText("50, no limit", { exact: true })).toBeVisible();
   await expect(page.getByText("1 of 3", { exact: true })).toBeVisible();
+  // Paid once (no subscription): no card to change, and another month can be added.
+  await expect(page.getByRole("button", { name: "Change card or cancel" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Pro" }).getByRole("button", { name: "Add another month" })).toBeVisible();
+  // A card subscription renews by itself: the card can be changed, and transfer isn't offered.
+  setSubscription(email);
+  await page.reload();
   await expect(page.getByRole("button", { name: "Change card or cancel" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add another month" })).toHaveCount(0);
   await page.goto("/contacts/new");
   await expect(page.getByLabel("Full name")).toBeVisible();
   await page.goto("/more/summary");

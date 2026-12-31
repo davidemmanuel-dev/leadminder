@@ -155,6 +155,47 @@ export function readQuotationPayment(event: unknown): QuotationPayment | null {
   return { quotationId: quotationId.toLowerCase(), workspaceId: workspaceId.toLowerCase(), reference, amountKobo: data.amount, paidAt };
 }
 
+export type PlanTransfer = { workspaceId: string; customerCode: string; plan: PaidTier; period: BillingPeriod; reference: string; paidAt: string };
+
+/** A one-time payment for a plan, if this Paystack event is one. It never renews by itself. */
+export function readPlanTransfer(event: unknown): PlanTransfer | null {
+  if (!event || typeof event !== "object") return null;
+  const { event: name, data } = event as { event?: unknown; data?: Record<string, unknown> };
+  if (name !== "charge.success" || !data || typeof data !== "object") return null;
+  let metadata: unknown = data.metadata;
+  if (typeof metadata === "string") {
+    try {
+      metadata = JSON.parse(metadata);
+    } catch {
+      return null;
+    }
+  }
+  const meta = (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>;
+  const { plan, period } = meta;
+  if (meta.kind !== "plan_once" || (plan !== "pro" && plan !== "max") || (period !== "month" && period !== "year")) return null;
+  const workspaceId = workspaceOf(meta);
+  const customerCode = text(((data.customer ?? {}) as Record<string, unknown>).customer_code);
+  const reference = text(data.reference);
+  const paidAt = text(data.paid_at) ?? text(data.paidAt) ?? text(data.created_at);
+  if (!workspaceId || !customerCode || !reference || !paidAt) return null;
+  if (data.status !== "success" || data.currency !== "NGN" || typeof data.amount !== "number" || data.amount < priceKobo(plan, period)) return null;
+  return { workspaceId, customerCode, plan, period, reference, paidAt };
+}
+
+/** The new end date after a one-time payment: time already paid for on the same plan is kept. */
+export function transferPaidUntil(
+  current: { plan: string | null; gift: boolean; paid_until: string | null } | null,
+  payment: { plan: PaidTier; period: BillingPeriod; paidAt: string },
+): string {
+  let from = payment.paidAt;
+  if (current && !current.gift && current.plan === payment.plan && current.paid_until) {
+    // The stored date already includes the grace days, so they aren't added twice.
+    const end = new Date(new Date(current.paid_until).getTime() - GRACE_DAYS * 86_400_000);
+    if (end > new Date(payment.paidAt)) from = end.toISOString();
+  }
+  return paidUntilAfter(from, payment.period);
+}
+
 /** Naira as an exact decimal string ("45000.50") to kobo, without floating-point rounding. */
 export function nairaToKobo(amount: string) {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(amount.trim());
