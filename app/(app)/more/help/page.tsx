@@ -4,6 +4,7 @@ import { getTier } from "@/lib/plans/queries";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { hasFeature } from "@/supabase/functions/_shared/billing";
 import { Suspense } from "react";
+import { WatchHow } from "@/components/help/watch-how";
 import { Page } from "@/components/look/page";
 import { SettingsIcon } from "@/components/look/settings-list";
 import { TourAgain } from "@/components/tour/tour-again";
@@ -37,6 +38,9 @@ async function Help() {
   const mail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Priority help: ${membership.workspace.name}`)}`;
   return (
     <Page {...PAGE} business={membership.workspace.name}>
+      <div className="pb-3">
+        <WatchHow />
+      </div>
       {priority ? (
         <section aria-labelledby="priority-help" className="mb-5 rounded-[20px] border border-line bg-surface p-5">
           <p className="small font-bold text-ink-2">On Max</p>

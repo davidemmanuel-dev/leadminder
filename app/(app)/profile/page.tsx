@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { WatchHow } from "@/components/help/watch-how";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { ProfileForm } from "@/components/auth/profile-form";
 import { Page } from "@/components/look/page";
@@ -38,6 +39,9 @@ async function Profile() {
   const { user, membership } = await requireWorkspace("/profile");
   return (
     <Page {...PAGE} business={membership.workspace.name}>
+      <div className="pb-3">
+        <WatchHow />
+      </div>
       <div className="settings-panel flex items-center gap-3.5">
         <PersonAvatar id={user.id} name={user.fullName || user.email} size="large" />
         <div className="min-w-0">

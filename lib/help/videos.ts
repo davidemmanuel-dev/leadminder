@@ -17,4 +17,7 @@ export const VIDEOS: Record<string, { file: string; title: string }> = {
   "/team": { file: "team", title: "Team" },
   "/more/plan": { file: "plan", title: "Plan" },
   "/more/payouts": { file: "getting-paid", title: "Getting paid" },
+  "/more/data": { file: "your-data", title: "Your data" },
+  "/more/help": { file: "help", title: "Questions and answers" },
+  "/profile": { file: "profile", title: "Profile" },
 };
