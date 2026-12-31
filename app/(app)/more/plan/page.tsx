@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TopBar } from "@/components/look/top-bar";
-import { ManageButton, TransferButton, UpgradeButton } from "@/components/plans/plan-buttons";
+import { ManageButton, UpgradeButton } from "@/components/plans/plan-buttons";
 import { BackLink } from "@/components/ui/back-link";
 import { Icon } from "@/components/ui/icon";
 import { ListSkeleton } from "@/components/ui/skeleton";
@@ -95,7 +95,7 @@ async function PlanContent({ searchParams }: Pick<PageProps<"/more/plan">, "sear
           ))}
         </div>
 
-        <p className="small px-1 pt-5 text-ink-2">Payments are made on Paystack&apos;s secure page, by card or bank transfer. LeadMinder never sees your card. A card payment renews by itself and you can cancel any time; a bank transfer pays once. Nothing is deleted when a plan ends.</p>
+        <p className="small px-1 pt-5 text-ink-2">Payments are made on Paystack&apos;s secure page: by bank transfer from your bank app, or by card if you&apos;re abroad. LeadMinder never sees your card. Each payment is for one month or one year and doesn&apos;t renew by itself; nothing is deleted when a plan ends.</p>
       </main>
     </>
   );
@@ -103,15 +103,15 @@ async function PlanContent({ searchParams }: Pick<PageProps<"/more/plan">, "sear
 
 function statusLine(plan: Plan, until: string) {
   if (plan.gift) return `Max is free until ${until}, as a thank-you for being one of the first. Choose a plan before then to keep everything.`;
-  if (plan.cancelled) return `Won't renew by itself. It stays on ${TIER_NAMES[plan.tier]} until ${until}, then goes back to Free unless you pay again. Nothing is deleted.`;
+  if (plan.cancelled) return `Paid until ${until}. Pay again before then to stay on ${TIER_NAMES[plan.tier]}. Nothing is deleted if it ends.`;
   return `Paid ${plan.billing_period === "year" ? "yearly" : "monthly"}. Renews by itself around ${until}.`;
 }
 
 function PlanCard({ tier, period, plan, canChange, renews, businessName }: { tier: Tier; period: BillingPeriod; plan: Plan; canChange: boolean; renews: boolean; businessName: string }) {
-  const current = plan.tier === tier && (tier === "free" || plan.gift || plan.billing_period === period || plan.cancelled);
+  const current = plan.tier === tier && (tier === "free" || plan.gift || plan.billing_period === period);
   const price = tier === "free" ? 0 : PLANS[tier].price[period];
   const was = tier === "free" ? undefined : PLANS[tier].was?.[period];
-  const paying = plan.paid && !plan.gift && !plan.cancelled && plan.tier === tier;
+  const sameTier = plan.paid && !plan.gift && plan.tier === tier;
   const stepDown = plan.paid && !plan.gift && plan.tier === "max" && tier === "pro";
   return (
     <section aria-labelledby={`plan-${tier}`} className={`flex flex-col rounded-[20px] border bg-surface p-5 ${tier === "pro" ? "border-ink" : "border-line"}`}>
@@ -143,17 +143,15 @@ function PlanCard({ tier, period, plan, canChange, renews, businessName }: { tie
       <div className="mt-5">
         {tier === "free" ? (
           plan.tier === "free" ? <p className="look-body font-semibold">Your plan</p> : <p className="small text-ink-2">Where a business goes when it stops paying. Nothing is deleted.</p>
-        ) : current && !plan.gift ? (
-          <p className="look-body font-semibold">Your plan</p>
+        ) : (current && !plan.gift && renews) || stepDown ? (
+          <p className="look-body font-semibold">{stepDown ? "Included in Max" : "Your plan"}</p>
         ) : canChange ? (
-          <UpgradeButton plan={tier} period={period} main={tier === "pro"} label={paying ? `Switch to ${period === "year" ? "yearly" : "monthly"}` : `Choose ${TIER_NAMES[tier]}`} />
+          <div className="flex flex-col gap-2">
+            <UpgradeButton plan={tier} period={period} main={tier === "pro"} label={sameTier ? `Add another ${period}` : `Choose ${TIER_NAMES[tier]}`} />
+            <p className="small text-center text-ink-2">Pays for one {period}, by bank transfer or card.</p>
+          </div>
         ) : (
           <p className="small text-ink-2">Ask the owner of {businessName} to choose a plan.</p>
-        )}
-        {tier !== "free" && canChange && !renews && !stepDown && (
-          <div className="mt-3">
-            <TransferButton plan={tier} period={period} />
-          </div>
         )}
       </div>
     </section>

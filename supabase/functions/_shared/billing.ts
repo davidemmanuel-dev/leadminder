@@ -157,7 +157,7 @@ export function readQuotationPayment(event: unknown): QuotationPayment | null {
 
 export type PlanTransfer = { workspaceId: string; customerCode: string; plan: PaidTier; period: BillingPeriod; reference: string; paidAt: string };
 
-/** A one-time payment for a plan by bank transfer, if this Paystack event is one. It never renews by itself. */
+/** A one-time payment for a plan, if this Paystack event is one. It never renews by itself. */
 export function readPlanTransfer(event: unknown): PlanTransfer | null {
   if (!event || typeof event !== "object") return null;
   const { event: name, data } = event as { event?: unknown; data?: Record<string, unknown> };

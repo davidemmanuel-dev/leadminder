@@ -67,26 +67,26 @@ export default function TermsPage() {
           also apply.
         </li>
         <li>
-          A paid plan renews by itself at the end of each month or year, at the price you agreed to, until you cancel. If we ever change a price, we
-          will tell you at least 30 days before it applies to you.
+          Each payment is for one month or one year of a plan. It does not renew by itself: to keep the plan, pay again on the Plan page. If we ever
+          change a price, we will tell you at least 30 days before it applies.
         </li>
         <li>
-          You can cancel at any time on the Plan page (Change card or cancel). Your plan keeps working until the end of the month or year you have
-          already paid for, then your business goes back to Free.
+          An older card subscription that still renews can be cancelled at any time on the Plan page (Change card or cancel). Your plan keeps
+          working until the end of the time you have already paid for.
         </li>
         <li>
           <strong>Payments are not refunded</strong>, including for the unused part of a month or year, unless we charged you by mistake or the law
           requires a refund.
         </li>
         <li>
-          If a renewal payment fails, your plan keeps working for {GRACE_DAYS} more days while it is tried again. After that your business goes back
-          to Free. You keep all your information, but you cannot add more than Free allows until you choose a plan again.
+          Your plan keeps working for {GRACE_DAYS} days after its month or year ends. After that your business goes back to Free. You keep all your
+          information, but you cannot add more than Free allows until you pay for a plan again.
         </li>
         <li>
           A free period we give you (for example a thank-you gift) ends on the date shown on the Plan page. You are never charged for it, and nothing
           is charged afterwards unless you choose a plan.
         </li>
-        <li>Deleting a business also cancels its paid plan with Paystack, so you are not charged again.</li>
+        <li>Deleting a business also cancels any card subscription with Paystack, so you are not charged again.</li>
       </ul>
 
       <h2>7. Getting paid by your customers (Pay now)</h2>
